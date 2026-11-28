@@ -1,0 +1,50 @@
+/* P9 阅读层：只作用于文章页，全部 mz- 前缀，避免与主题原有样式打架 */
+:root{}
+
+/* 顶部阅读进度：一条 2px 的金线，滚到底即长满 */
+#mz-progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:9999;pointer-events:none;background:transparent}
+#mz-progress-bar{height:100%;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#c9a227,#f0e6cc);transition:transform .12s linear}
+
+/* 目录：宽屏走右侧固定栏，窄屏收成正文顶部一张折叠卡 */
+.mz-toc{margin:0 0 26px;border:1px solid rgba(140,140,140,.18);border-radius:10px;background:rgba(140,140,140,.04);padding:0}
+.mz-toc summary{cursor:pointer;list-style:none;padding:12px 18px;font-size:13px;letter-spacing:2px;opacity:.82;user-select:none}
+.mz-toc summary::-webkit-details-marker{display:none}
+.mz-toc summary::after{content:"展开";float:right;font-size:11px;letter-spacing:0;opacity:.55}
+.mz-toc[open] summary::after{content:"收起"}
+.mz-toc ol{margin:0;padding:2px 18px 14px 34px;list-style:none;counter-reset:mztoc}
+.mz-toc ol li{counter-increment:mztoc;padding:7px 0;border-top:1px solid rgba(140,140,140,.1)}
+.mz-toc ol li a{display:block;font-size:14px;line-height:1.5;text-decoration:none;opacity:.8}
+.mz-toc ol li a::before{content:counter(mztoc,decimal-leading-zero) "  ";font-size:11px;opacity:.5;letter-spacing:1px}
+.mz-toc ol li a:hover,.mz-toc ol li a.on{opacity:1;color:#c9a227}
+
+.mz-toc-side{position:fixed;top:120px;right:calc((100vw - 780px) / 2 - 250px);width:210px;max-height:64vh;overflow:auto;display:none}
+.mz-toc-side .mz-toc{margin:0;border:0;background:transparent;padding:0}
+.mz-toc-side .mz-toc summary{display:none}
+.mz-toc-side .mz-toc ol{padding:0 0 0 14px;border-left:1px solid rgba(140,140,140,.2)}
+.mz-toc-side .mz-toc ol li{border-top:0;padding:6px 0}
+.mz-toc-side .mz-toc ol li a{font-size:12.5px;line-height:1.45}
+.mz-toc-side .mz-toc ol li a::before{content:""}
+
+/* 正文排版微调：长文读起来更松一点 */
+.mz-read article p,.mz-read #article-container p{line-height:2;margin:0 0 1.05em}
+.mz-read #article-container h2{margin:2.2em 0 .9em;padding-top:.2em}
+
+/* 主题目录同步点亮（宽屏复用站内已有目录卡，不再另起一份） */
+.toc-link.mz-on{color:#c9a227 !important}
+
+/* 回到顶部 */
+.mz-top{position:fixed;right:26px;bottom:26px;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;text-decoration:none;color:#c9a227;background:rgba(20,24,30,.85);border:1px solid rgba(201,162,39,.4);opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s;pointer-events:none;z-index:9998}
+.mz-top.show{opacity:1;transform:none;pointer-events:auto}
+.mz-top:hover{color:#f0e6cc;border-color:rgba(201,162,39,.8)}
+
+@media (min-width:1360px){
+  .mz-toc-inline{display:none}
+  .mz-toc-side{display:block}
+}
+@media (max-width:1359px){
+  .mz-toc-side{display:none}
+}
+@media (max-width:768px){
+  .mz-top{right:14px;bottom:14px;width:38px;height:38px}
+  .mz-read #article-container p{line-height:1.95}
+}
