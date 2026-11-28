@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>搜索 | MedianiGray的博客hub</title>
+<meta name="description" content="在 MedianiGray 的思想随笔里搜标题、正文、分类与标签。">
+<meta name="theme-color" content="#0d1014">
+<link rel="canonical" href="https://medianigray.github.io/search/">
+<style>
+  :root {
+    --bg:#0d1014; --panel:#141821; --line:#2a3140; --line-soft:#20262f;
+    --ink:#e8eaed; --sub:#9aa4b2; --mute:#6f7887; --gold:#c9a227;
+    --serif:"Songti SC","Noto Serif SC",Georgia,"Times New Roman",serif;
+    --sans:"Microsoft YaHei","PingFang SC",system-ui,-apple-system,sans-serif;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; }
+  body {
+    background:
+      radial-gradient(1100px 520px at 18% -12%, rgba(201,168,106,.10), transparent 62%),
+      var(--bg);
+    color:var(--ink); font:16px/1.75 var(--sans);
+    -webkit-font-smoothing:antialiased;
+  }
+  a { color:inherit; }
+  .wrap { max-width:760px; margin:0 auto; padding:0 20px 72px; }
+
+  header.top {
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+    padding:22px 0 18px; border-bottom:1px solid var(--line-soft);
+  }
+  .brand { font-family:var(--serif); font-size:19px; letter-spacing:.02em; text-decoration:none; }
+  .brand b { color:var(--gold); font-weight:400; }
+  .top nav { margin-left:auto; display:flex; gap:18px; font-size:13.5px; color:var(--sub); }
+  .top nav a { text-decoration:none; }
+  .top nav a:hover { color:var(--gold); }
+
+  .hero { padding:46px 0 26px; }
+  .eyebrow { font:600 11px/1 var(--sans); letter-spacing:.32em; color:var(--gold); margin-bottom:16px; }
+  h1 { font-family:var(--serif); font-weight:400; font-size:38px; margin:0 0 10px; letter-spacing:.04em; }
+  .lede { color:var(--sub); font-size:14.5px; margin:0 0 30px; }
+  .lede b { color:var(--ink); font-weight:600; }
+
+  .field { position:relative; }
+  .field input {
+    width:100%; padding:16px 52px 16px 20px; font:16px/1.5 var(--sans);
+    color:var(--ink); background:var(--panel); border:1px solid var(--line);
+    border-radius:12px; outline:none; transition:border-color .18s, box-shadow .18s;
+  }
+  .field input::placeholder { color:var(--mute); }
+  .field input:focus { border-color:rgba(201,168,106,.55); box-shadow:0 0 0 4px rgba(201,168,106,.10); }
+  .field .key {
+    position:absolute; right:16px; top:50%; transform:translateY(-50%);
+    font-size:11.5px; color:var(--mute); border:1px solid var(--line);
+    border-radius:6px; padding:2px 7px; background:#0f1319;
+  }
+  .tools { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:14px 0 0; min-height:26px; }
+  .chip {
+    font-size:12.5px; color:var(--sub); background:transparent; border:1px solid var(--line);
+    border-radius:999px; padding:4px 12px; cursor:pointer; transition:all .15s;
+  }
+  .chip:hover { color:var(--ink); border-color:#3a4354; }
+  .chip[aria-pressed="true"] { color:#141821; background:var(--gold); border-color:var(--gold); }
+  .count { margin-left:auto; font-size:12.5px; color:var(--mute); }
+
+  ul.results { list-style:none; margin:26px 0 0; padding:0; }
+  li.hit {
+    padding:20px 20px 18px; border:1px solid var(--line-soft); border-radius:12px;
+    background:var(--panel); margin-bottom:12px; transition:border-color .18s, transform .18s;
+  }
+  li.hit:hover { border-color:#39414f; }
+  li.hit a.t { font-family:var(--serif); font-size:20px; text-decoration:none; display:inline-block; margin-bottom:8px; }
+  li.hit a.t:hover { color:var(--gold); }
+  .meta { font-size:12.5px; color:var(--mute); margin-bottom:10px; }
+  .meta .dot { margin:0 7px; opacity:.5; }
+  .snip { font-size:14px; color:#b9c1cd; line-height:1.85; }
+  .snip mark { background:rgba(201,168,106,.22); color:#f3ead3; padding:0 2px; border-radius:3px; }
+  .tags { margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; }
+  .tags span { font-size:11.5px; color:var(--sub); border:1px solid var(--line); border-radius:4px; padding:1px 8px; }
+
+  .state { padding:34px 20px; text-align:center; color:var(--sub); font-size:14px; border:1px dashed var(--line); border-radius:12px; margin-top:26px; }
+  .state b { color:var(--ink); }
+  footer { margin-top:40px; padding-top:18px; border-top:1px solid var(--line-soft); color:var(--mute); font-size:12.5px; display:flex; gap:16px; flex-wrap:wrap; }
+  footer a { text-decoration:none; }
+  footer a:hover { color:var(--gold); }
+  @media (max-width:560px) {
+    h1 { font-size:28px; }
+    .hero { padding:32px 0 18px; }
+    li.hit { padding:16px; }
+  }
+</style>
+<meta property="og:type" content="website"><meta property="og:title" content="搜索"><meta property="og:url" content="https://medianigray.github.io/search/"><meta property="og:site_name" content="MedianiGray的博客hub"><meta property="og:description" content="技术是载体，哲学是内核，人是终极。MedianiGray 的思想随笔：向内观照的思考，也留技术折腾的痕迹。"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://medianigray.github.io/img/og-cover.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="MedianiGray的博客hub — 技术是载体，哲学是内核，人是终极"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="搜索"><meta name="twitter:description" content="技术是载体，哲学是内核，人是终极。MedianiGray 的思想随笔：向内观照的思考，也留技术折腾的痕迹。"><meta name="twitter:image" content="https://medianigray.github.io/img/og-cover.png"><meta name="theme-color" content="#0d1014"><link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://medianigray.github.io/"}, {"@type": "ListItem", "position": 2, "name": "搜索", "item": "https://medianigray.github.io/search/"}]}</script></head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/">MedianiGray<b>的博客hub</b></a>
+    <nav>
+      <a href="/home/">门廊</a>
+      <a href="/">思想</a>
+      <a href="/archives/">归档</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">SEARCH</div>
+    <h1>搜一句话，看它落在哪篇里</h1>
+    <p class="lede">索引来自 <b id="idx-count">—</b> 篇文章的标题、正文、分类与标签，全部在本地跑，没有后端。</p>
+    <div class="field">
+      <input id="q" type="search" autocomplete="off" spellcheck="false"
+             placeholder="例如「观照」「不偏不倚」「宇宙观想」">
+      <span class="key" id="key-hint">/</span>
+    </div>
+    <div class="tools" id="chips"></div>
+  </section>
+
+  <div id="stage">
+    <div class="state" id="loading">正在读索引…</div>
+  </div>
+
+  <footer>
+    <a href="/">← 回思想</a>
+    <a href="/home/">门廊</a>
+    <a href="/atom.xml">订阅</a>
+    <span>搜不到的时候，顺着「同脉络 · 继续读」往下走，通常比搜更快。</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var input = document.getElementById('q');
+  var stage = document.getElementById('stage');
+  var chips = document.getElementById('chips');
+  var idxCount = document.getElementById('idx-count');
+  var keyHint = document.getElementById('key-hint');
+
+  var docs = [];
+  var activeCat = '';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function norm(s) { return String(s || '').toLowerCase(); }
+
+  function hay(d) {
+    return norm(d.title) + ' ' + norm(d.content) + ' ' + norm((d.categories || []).join(' '))
+      + ' ' + norm((d.tags || []).join(' '));
+  }
+
+  function load() {
+    fetch('/search.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (data) {
+        docs = (Array.isArray(data) ? data : []).map(function (d) {
+          return { title: d.title, url: d.url, content: d.content || '',
+                   categories: d.categories || [], tags: d.tags || [] };
+        });
+        docs.forEach(function (d) { d._h = hay(d); });
+        idxCount.textContent = String(docs.length);
+        buildChips();
+        run();
+      })
+      .catch(function (e) { stage.innerHTML = '<div class="state">索引没读出来（' + esc(e.message) + '）。刷新一次，或回 <a href="/">思想</a>。</div>'; });
+  }
+
+  function buildChips() {
+    var cats = {};
+    docs.forEach(function (d) { (d.categories || []).forEach(function (c) { if (c) { cats[c] = 1; } }); });
+    var names = Object.keys(cats);
+    if (!names.length) { return; }
+    chips.innerHTML = '';
+    var all = document.createElement('button');
+    all.className = 'chip'; all.type = 'button'; all.textContent = '全部';
+    all.setAttribute('aria-pressed', 'true');
+    all.onclick = function () { activeCat = ''; sync(); };
+    chips.appendChild(all);
+    names.forEach(function (c) {
+      var b = document.createElement('button');
+      b.className = 'chip'; b.type = 'button'; b.textContent = c;
+      b.setAttribute('aria-pressed', 'false');
+      b.onclick = function () { activeCat = (activeCat === c ? '' : c); sync(); };
+      chips.appendChild(b);
+    });
+    var count = document.createElement('span');
+    count.className = 'count'; count.id = 'res-count';
+    chips.appendChild(count);
+  }
+
+  function sync() {
+    Array.prototype.forEach.call(chips.querySelectorAll('.chip'), function (b) {
+      var isAll = b.textContent === '全部';
+      b.setAttribute('aria-pressed', String(isAll ? activeCat === '' : b.textContent === activeCat));
+    });
+  }
+
+  function snippet(text, tokens) {
+    var raw = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!raw) { return ''; }
+    var at = -1, hit = '';
+    for (var i = 0; i < tokens.length; i++) {
+      var p = raw.toLowerCase().indexOf(tokens[i]);
+      if (p >= 0 && (at < 0 || p < at)) { at = p; hit = tokens[i]; }
+    }
+    var from = at > 40 ? at - 40 : 0;
+    var body = raw.slice(from, from + 118);
+    var out = esc(body);
+    if (hit) {
+      var re = new RegExp('(' + esc(hit).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+      out = out.replace(re, '<mark>$1</mark>');
+    }
+    return (from > 0 ? '…' : '') + out + (from + 118 < raw.length ? '…' : '');
+  }
+
+  function run() {
+    var q = input.value.trim();
+    var terms = q ? norm(q).split(/\s+/) : [];
+
+    var pool = docs.filter(function (d) {
+      return !activeCat || (d.categories || []).indexOf(activeCat) >= 0;
+    });
+
+    var scored = [];
+    pool.forEach(function (d) {
+      var score = 0, ok = true;
+      for (var i = 0; i < terms.length; i++) {
+        var t = terms[i];
+        if (d._h.indexOf(t) < 0) { ok = false; break; }
+        if (norm(d.title).indexOf(t) >= 0) { score += 6; }
+        if (norm((d.tags || []).join(' ')).indexOf(t) >= 0) { score += 3; }
+        if (norm((d.categories || []).join(' ')).indexOf(t) >= 0) { score += 2; }
+        score += 1;
+      }
+      if (ok) { scored.push({ d: d, s: score }); }
+    });
+
+    scored.sort(function (a, b) { return b.s - a.s; });
+
+    var rc = document.getElementById('res-count');
+    if (rc) { rc.textContent = (q || activeCat) ? scored.length + ' 篇命中' : docs.length + ' 篇可搜'; }
+
+    if (!q && !activeCat) {
+      stage.innerHTML = '';
+      var hint = document.createElement('div');
+      hint.className = 'state';
+      hint.innerHTML = '输入关键词开始。<b>标题命中排前面，正文命中带上下文</b>；分类也可以直接点上面的 chip。';
+      stage.appendChild(hint);
+      return;
+    }
+
+    if (!scored.length) {
+      stage.innerHTML = '<div class="state">没找到「<b>' + esc(q || activeCat) + '</b>」。换个词试试，或者从 <a href="/">思想</a> 顺着脉络往下读。</div>';
+      return;
+    }
+
+    var ul = document.createElement('ul');
+    ul.className = 'results';
+    scored.forEach(function (o) {
+      var d = o.d;
+      var li = document.createElement('li');
+      li.className = 'hit';
+      var meta = [];
+      if (d.categories && d.categories.length) { meta.push(esc(d.categories.join(' / '))); }
+      meta.push('正文 ' + (String(d.content).replace(/\s+/g, '').length) + ' 字');
+      var tagHtml = (d.tags || []).length
+        ? '<div class="tags">' + d.tags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>'
+        : '';
+      li.innerHTML =
+        '<a class="t" href="' + esc(d.url) + '">' + esc(d.title) + '</a>' +
+        '<div class="meta">' + meta.join('<span class="dot">·</span>') + '</div>' +
+        '<div class="snip">' + (snippet(d.content, terms) || esc(String(d.content).slice(0, 100))) + '</div>' +
+        tagHtml;
+      ul.appendChild(li);
+    });
+    stage.innerHTML = '';
+    stage.appendChild(ul);
+  }
+
+  var timer = null;
+  input.addEventListener('input', function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      run();
+      try {
+        var u = '/search/' + (input.value.trim() ? '?q=' + encodeURIComponent(input.value.trim()) : '');
+        history.replaceState(null, '', u);
+      } catch (e) {}
+    }, 130);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { input.value = ''; activeCat = ''; sync(); run(); }
+    if (e.key === '/' && document.activeElement !== input &&
+        !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+      e.preventDefault(); input.focus();
+    }
+  });
+
+  input.addEventListener('focus', function () { if (keyHint) { keyHint.style.opacity = '.35'; } });
+  input.addEventListener('blur', function () { if (keyHint) { keyHint.style.opacity = '1'; } });
+
+  var q0 = '';
+  try {
+    var m = location.search.match(/[?&]q=([^&]*)/);
+    if (m) { q0 = decodeURIComponent(m[1].replace(/\+/g, ' ')); }
+  } catch (e) {}
+  if (q0) { input.value = q0; }
+
+  load();
+})();
+</script>
+</body>
+</html>
