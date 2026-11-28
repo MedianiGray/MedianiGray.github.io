@@ -1,0 +1,68 @@
+{
+  "site": "https://medianigray.github.io",
+  "count": 4,
+  "hidden": [
+    "a54cf915"
+  ],
+  "posts": [
+    {
+      "id": "a54cf915",
+      "title": "媒体功能测试",
+      "date": "2026-09-20",
+      "updated": "2026-09-20",
+      "category": "测试",
+      "tags": [
+        "媒体",
+        "测试"
+      ],
+      "path": "/posts/a54cf915",
+      "listed": false,
+      "words": 0
+    },
+    {
+      "id": "f921d911",
+      "title": "宇宙观想：在宏大与微小之间",
+      "date": "2026-09-20",
+      "updated": "2026-09-21",
+      "category": "宇宙观想",
+      "tags": [
+        "宇宙",
+        "观照",
+        "合一"
+      ],
+      "path": "/posts/f921d911",
+      "listed": true,
+      "words": 0
+    },
+    {
+      "id": "a452e502",
+      "title": "衡：不偏不倚的中间",
+      "date": "2026-09-20",
+      "updated": "2026-09-21",
+      "category": "哲学随笔",
+      "tags": [
+        "衡",
+        "平衡",
+        "中道"
+      ],
+      "path": "/posts/a452e502",
+      "listed": true,
+      "words": 0
+    },
+    {
+      "id": "e378063f",
+      "title": "观照：一种永远在超越的态度",
+      "date": "2026-09-20",
+      "updated": "2026-09-21",
+      "category": "思想文章",
+      "tags": [
+        "观照",
+        "自反",
+        "超越"
+      ],
+      "path": "/posts/e378063f",
+      "listed": true,
+      "words": 0
+    }
+  ]
+}
