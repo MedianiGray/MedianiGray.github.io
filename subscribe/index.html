@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>订阅 | MedianiGray的博客hub</title>
+<meta name="description" content="这里只有两种订阅方式：RSS 与 JSON Feed，都带全文。没有邮件列表，没有推送后端。">
+<meta name="theme-color" content="#0d1014">
+<link rel="canonical" href="https://medianigray.github.io/subscribe/">
+<style>
+  :root {
+    --bg:#0d1014; --panel:#141821; --line:#2a3140; --line-soft:#20262f;
+    --ink:#e8eaed; --sub:#9aa4b2; --mute:#6f7887; --gold:#c9a227;
+    --serif:"Songti SC","Noto Serif SC",Georgia,"Times New Roman",serif;
+    --sans:"Microsoft YaHei","PingFang SC",system-ui,-apple-system,sans-serif;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; }
+  body {
+    background: radial-gradient(1000px 480px at 18% -12%, rgba(201,168,106,.10), transparent 62%), var(--bg);
+    color:var(--ink); font:16px/1.75 var(--sans); -webkit-font-smoothing:antialiased;
+  }
+  a { color:inherit; }
+  .wrap { max-width:760px; margin:0 auto; padding:0 20px 72px; }
+  header.top { display:flex; align-items:center; gap:16px; flex-wrap:wrap; padding:22px 0 18px; border-bottom:1px solid var(--line-soft); }
+  .brand { font-family:var(--serif); font-size:19px; text-decoration:none; }
+  .brand b { color:var(--gold); font-weight:400; }
+  .top nav { margin-left:auto; display:flex; gap:18px; font-size:13.5px; color:var(--sub); }
+  .top nav a { text-decoration:none; }
+  .top nav a:hover { color:var(--gold); }
+
+  .hero { padding:46px 0 12px; }
+  .eyebrow { font:600 11px/1 var(--sans); letter-spacing:.32em; color:var(--gold); margin-bottom:16px; }
+  h1 { font-family:var(--serif); font-weight:400; font-size:36px; margin:0 0 12px; letter-spacing:.04em; }
+  .lede { color:var(--sub); font-size:14.5px; margin:0; max-width:58ch; }
+
+  .feeds { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:34px 0 0; }
+  .feed { border:1px solid var(--line-soft); border-radius:12px; background:var(--panel); padding:22px 20px 18px; }
+  .feed h2 { font-family:var(--serif); font-weight:400; font-size:20px; margin:0 0 4px; letter-spacing:.03em; }
+  .feed .k { font:600 9.5px/1 var(--sans); letter-spacing:.26em; color:var(--mute); display:block; margin-bottom:10px; }
+  .feed p { font-size:13px; color:var(--sub); margin:0 0 14px; line-height:1.85; }
+  .feed code { font-size:12px; color:#d8cba6; background:#0f1319; border:1px solid var(--line); border-radius:6px; padding:3px 7px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  .btn {
+    font:13px/1.5 var(--sans); color:var(--ink); background:transparent; border:1px solid var(--line);
+    border-radius:8px; padding:7px 13px; cursor:pointer; text-decoration:none; display:inline-block;
+  }
+  .btn:hover { border-color:rgba(201,168,106,.6); color:var(--gold); }
+  .btn.primary { border-color:rgba(201,168,106,.55); color:#f0e6cc; background:rgba(201,168,106,.10); }
+
+  .steps { margin:38px 0 0; }
+  h3 { font-family:var(--serif); font-weight:400; font-size:17px; margin:0 0 8px; letter-spacing:.04em; }
+  ol { margin:0; padding-left:22px; color:var(--sub); font-size:13.5px; line-height:2; }
+  ol b { color:var(--ink); font-weight:600; }
+
+  .note { margin-top:34px; font-size:12.5px; color:var(--mute); line-height:1.9; border-top:1px solid var(--line-soft); padding-top:16px; }
+  footer { margin-top:26px; color:var(--mute); font-size:12.5px; display:flex; gap:16px; flex-wrap:wrap; }
+  footer a { text-decoration:none; }
+  footer a:hover { color:var(--gold); }
+  .toast { position:fixed; left:50%; bottom:36px; transform:translate(-50%,20px); background:#1b2029; border:1px solid var(--line); color:var(--ink); font-size:12.5px; padding:8px 16px; border-radius:999px; opacity:0; transition:.25s; pointer-events:none; }
+  .toast.on { opacity:1; transform:translate(-50%,0); }
+  @media (max-width:620px) { .feeds { grid-template-columns:1fr; } h1 { font-size:27px; } }
+</style>
+<meta property="og:type" content="website"><meta property="og:title" content="订阅"><meta property="og:url" content="https://medianigray.github.io/subscribe/"><meta property="og:site_name" content="MedianiGray的博客hub"><meta property="og:description" content="技术是载体，哲学是内核，人是终极。MedianiGray 的思想随笔：向内观照的思考，也留技术折腾的痕迹。"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://medianigray.github.io/img/og-cover.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="MedianiGray的博客hub — 技术是载体，哲学是内核，人是终极"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="订阅"><meta name="twitter:description" content="技术是载体，哲学是内核，人是终极。MedianiGray 的思想随笔：向内观照的思考，也留技术折腾的痕迹。"><meta name="twitter:image" content="https://medianigray.github.io/img/og-cover.png"><meta name="theme-color" content="#0d1014"><link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://medianigray.github.io/"}, {"@type": "ListItem", "position": 2, "name": "订阅", "item": "https://medianigray.github.io/subscribe/"}]}</script></head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/">MedianiGray<b>的博客hub</b></a>
+    <nav>
+      <a href="/home/">门廊</a>
+      <a href="/">思想</a>
+      <a href="/map/">脉络</a>
+      <a href="/search/">搜索</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">FEED · 订阅</div>
+    <h1>订阅是这个站唯一的推送</h1>
+    <p class="lede">没有邮件列表，没有推送后端。新文写出来，只会出现在你自己那个阅读器里——什么时候读，由你决定。</p>
+  </section>
+
+  <div class="feeds">
+    <div class="feed">
+      <span class="k">ATOM 1.0</span>
+      <h2>RSS 订阅</h2>
+      <p>最通用的一种，几乎所有阅读器都认。带全文，摘要里不会只有一句「阅读更多」。</p>
+      <code>/atom.xml</code>
+      <div class="row" style="margin-top:14px">
+        <button class="btn primary" type="button" data-copy="https://medianigray.github.io/atom.xml">复制链接</button>
+        <a class="btn" href="/atom.xml">直接打开</a>
+      </div>
+    </div>
+    <div class="feed">
+      <span class="k">JSON FEED 1.1</span>
+      <h2>JSON 订阅</h2>
+      <p>同样是全文，结构更直白：标题、正文 HTML、标签、发布日期都是字段，方便自己写脚本抓。</p>
+      <code>/feed.json</code>
+      <div class="row" style="margin-top:14px">
+        <button class="btn primary" type="button" data-copy="https://medianigray.github.io/feed.json">复制链接</button>
+        <a class="btn" href="/feed.json">直接打开</a>
+      </div>
+    </div>
+  </div>
+
+  <section class="steps">
+    <h3>怎么用</h3>
+    <ol>
+      <li>挑一个阅读器：<b>Feedly</b>、<b>Inoreader</b>、<b>NetNewsWire</b>（Mac）、<b>Fluent Reader</b>（Windows），或者浏览器自带的订阅功能。</li>
+      <li>在阅读器里选「添加订阅源 / Add feed」，把上面复制的链接粘进去。</li>
+      <li>以后不用再回来打开本站——新文会顺着 feed 到你手上。想取消，就在阅读器里删掉这一条。</li>
+    </ol>
+  </section>
+
+  <div class="note">
+    两种 feed 都由文章页现生成：标题、正文、分类、标签、发布时间直接取自页面本身，不另存一份内容。所以它们不会跟站点正文不一致——这也是不给邮件列表的原因：多一条分发路径，就多一处可能过期的副本。
+  </div>
+
+  <footer>
+    <a href="/">← 回思想</a>
+    <a href="/map/">脉络</a>
+    <a href="/stats/">数据</a>
+    <a href="/about/">关于</a>
+  </footer>
+</div>
+
+<div class="toast" id="toast">已复制</div>
+<script>
+(function () {
+  var toast = document.getElementById('toast');
+  var timer = null;
+  function show(msg) {
+    toast.textContent = msg;
+    toast.classList.add('on');
+    clearTimeout(timer);
+    timer = setTimeout(function () { toast.classList.remove('on'); }, 1800);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function (b) {
+    b.addEventListener('click', function () {
+      var text = b.getAttribute('data-copy');
+      function fallback() {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); show('已复制：' + text); }
+        catch (e) { show('复制失败，请手动选中：' + text); }
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { show('已复制：' + text); }, fallback);
+      } else { fallback(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
