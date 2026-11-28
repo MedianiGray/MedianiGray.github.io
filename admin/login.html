@@ -162,10 +162,29 @@
         const SUPABASE_ANON_KEY = "sb_publishable_Vu7vCurGlKENUEo2i8cl9w_jHo36hjG";
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        // 检查是否已登录
-        sb.auth.getSession().then(({ data: { session } }) => {
-            if (session) window.location.href = 'index.html';
-        });
+        // 先探测后端是否可达；不可达时直接进入维护提示，避免按钮点了只报网络错误
+        function markServiceDown() {
+            var card = document.querySelector('.login-card');
+            if (!card || document.getElementById('svc-down-tip')) return;
+            var tip = document.createElement('div');
+            tip.id = 'svc-down-tip';
+            tip.setAttribute('style', 'margin:0 0 18px;padding:12px 14px;border-radius:12px;background:#fff7ed;border:1px solid #f2dcc4;color:#8a5a33;font-size:.85rem;line-height:1.7;');
+            tip.innerHTML = '<b>🛠 登录服务维护中</b><br>后端暂时不可用，登录与注册已暂停。恢复后刷新本页即可继续。';
+            card.insertBefore(tip, card.firstChild);
+            Array.prototype.forEach.call(card.querySelectorAll('button.btn'), function (b) {
+                b.disabled = true;
+                b.style.opacity = '.55';
+                b.style.cursor = 'not-allowed';
+            });
+        }
+        fetch(SUPABASE_URL + '/auth/v1/health', { cache: 'no-store' })
+            .then(function (r) {
+                if (!r.ok) { markServiceDown(); return; }
+                return sb.auth.getSession().then(function (res) {
+                    if (res && res.data && res.data.session) window.location.href = 'index.html';
+                }).catch(function () { markServiceDown(); });
+            })
+            .catch(function () { markServiceDown(); });
 
         function showRegister() {
             document.getElementById('login-form').style.display = 'none';
