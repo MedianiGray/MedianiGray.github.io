@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>站内数据 | MedianiGray的博客hub</title>
+<meta name="description" content="把 MedianiGray 博客自己的账摊开：篇数、字数、每月落笔、标签用量，全部由文章现算。">
+<meta name="theme-color" content="#0d1014">
+<link rel="canonical" href="https://medianigray.github.io/stats/">
+<style>
+  :root {
+    --bg:#0d1014; --panel:#141821; --line:#2a3140; --line-soft:#20262f;
+    --ink:#e8eaed; --sub:#9aa4b2; --mute:#6f7887; --gold:#c9a227;
+    --serif:"Songti SC","Noto Serif SC",Georgia,"Times New Roman",serif;
+    --sans:"Microsoft YaHei","PingFang SC",system-ui,-apple-system,sans-serif;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; }
+  body {
+    background:
+      radial-gradient(1000px 480px at 12% -10%, rgba(201,168,106,.10), transparent 62%),
+      var(--bg);
+    color:var(--ink); font:16px/1.75 var(--sans);
+    -webkit-font-smoothing:antialiased;
+  }
+  a { color:inherit; }
+  .wrap { max-width:820px; margin:0 auto; padding:0 20px 72px; }
+
+  header.top { display:flex; align-items:center; gap:16px; flex-wrap:wrap; padding:22px 0 18px; border-bottom:1px solid var(--line-soft); }
+  .brand { font-family:var(--serif); font-size:19px; letter-spacing:.02em; text-decoration:none; }
+  .brand b { color:var(--gold); font-weight:400; }
+  .top nav { margin-left:auto; display:flex; gap:18px; font-size:13.5px; color:var(--sub); }
+  .top nav a { text-decoration:none; }
+  .top nav a:hover { color:var(--gold); }
+
+  .hero { padding:46px 0 10px; }
+  .eyebrow { font:600 11px/1 var(--sans); letter-spacing:.32em; color:var(--gold); margin-bottom:16px; }
+  h1 { font-family:var(--serif); font-weight:400; font-size:36px; margin:0 0 10px; letter-spacing:.04em; }
+  .lede { color:var(--sub); font-size:14.5px; margin:0; max-width:56ch; }
+
+  .nums { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line-soft); border:1px solid var(--line-soft); border-radius:12px; overflow:hidden; margin:30px 0 0; }
+  .num { background:var(--panel); padding:18px 18px 16px; }
+  .num b { font-family:var(--serif); font-size:30px; font-weight:400; display:block; line-height:1.2; }
+  .num i { font-style:normal; font-size:11.5px; color:var(--mute); letter-spacing:.12em; display:block; margin-top:6px; }
+  .num s { display:block; text-decoration:none; font-size:11.5px; color:var(--sub); margin-top:4px; }
+
+  h2 { font-family:var(--serif); font-weight:400; font-size:19px; letter-spacing:.05em; margin:40px 0 4px; }
+  .sub { font-size:12.5px; color:var(--mute); margin:0 0 16px; }
+
+  .bars { display:flex; flex-direction:column; gap:10px; }
+  .bar { display:grid; grid-template-columns:76px 1fr 54px; align-items:center; gap:10px; font-size:12.5px; color:var(--sub); }
+  .bar .k { font-family:var(--serif); font-size:14px; color:var(--ink); }
+  .bar .track { display:block; height:6px; background:#1b2029; border-radius:99px; overflow:hidden; }
+  .bar .fill { display:block; height:100%; background:linear-gradient(90deg, rgba(201,168,106,.9), rgba(201,168,106,.45)); }
+  .bar .v { text-align:right; color:var(--mute); font-size:11.5px; }
+
+  ul.words { list-style:none; margin:0; padding:0; }
+  li.w { display:grid; grid-template-columns:1fr 200px 48px; gap:12px; align-items:center; padding:9px 0; border-bottom:1px solid var(--line-soft); font-size:13px; }
+  li.w a { font-family:var(--serif); font-size:15px; text-decoration:none; }
+  li.w a:hover { color:var(--gold); }
+  li.w .track { display:block; height:4px; background:#1b2029; border-radius:99px; overflow:hidden; }
+  li.w .fill { display:block; height:100%; background:rgba(201,168,106,.55); }
+  li.w .v { text-align:right; color:var(--mute); font-size:11.5px; }
+
+  .state { padding:34px 20px; text-align:center; color:var(--sub); font-size:14px; border:1px dashed var(--line); border-radius:12px; margin-top:26px; }
+  .note { margin-top:34px; font-size:12.5px; color:var(--mute); line-height:1.9; border-top:1px solid var(--line-soft); padding-top:16px; }
+  footer { margin-top:26px; color:var(--mute); font-size:12.5px; display:flex; gap:16px; flex-wrap:wrap; }
+  footer a { text-decoration:none; }
+  footer a:hover { color:var(--gold); }
+  @media (max-width:640px) {
+    .nums { grid-template-columns:repeat(2,1fr); }
+    h1 { font-size:27px; }
+    li.w { grid-template-columns:1fr 60px; }
+    li.w .track { display:none; }
+  }
+</style>
+<meta property="og:type" content="website"><meta property="og:title" content="站内数据"><meta property="og:url" content="https://medianigray.github.io/stats/"><meta property="og:site_name" content="MedianiGray的博客hub"><meta property="og:description" content="技术是载体，哲学是内核，人是终极。MedianiGray 的思想随笔：向内观照的思考，也留技术折腾的痕迹。"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://medianigray.github.io/img/og-cover.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="MedianiGray的博客hub — 技术是载体，哲学是内核，人是终极"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="站内数据"><meta name="twitter:description" content="技术是载体，哲学是内核，人是终极。MedianiGray 的思想随笔：向内观照的思考，也留技术折腾的痕迹。"><meta name="twitter:image" content="https://medianigray.github.io/img/og-cover.png"><meta name="theme-color" content="#0d1014"><link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://medianigray.github.io/"}, {"@type": "ListItem", "position": 2, "name": "站内数据", "item": "https://medianigray.github.io/stats/"}]}</script></head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/">MedianiGray<b>的博客hub</b></a>
+    <nav>
+      <a href="/home/">门廊</a>
+      <a href="/">思想</a>
+      <a href="/map/">脉络</a>
+      <a href="/search/">搜索</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">LEDGER · 一本账</div>
+    <h1>站点自己的一本账</h1>
+    <p class="lede">下面每个数字都由现有文章现算，不估算、不四舍五入到好看。数字小，但它会自己长。</p>
+  </section>
+
+  <div id="stage"><div class="state">正在算账…</div></div>
+
+  <div class="note">
+    算法：字数 = 正文去空白后的字符数（中英混排按字符计，不等于词的个数）；每月落笔按文章的发布日归月；标签用量按标签在全部文章里出现的次数。数据来源 `search.json` 与 `content/posts.json`，页面本身不存任何统计。
+  </div>
+
+  <footer>
+    <a href="/">← 回思想</a>
+    <a href="/map/">脉络</a>
+    <a href="/search/">搜索</a>
+    <a href="/atom.xml">订阅</a>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var stage = document.getElementById('stage');
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function chars(s) { return String(s || '').replace(/\s+/g, '').length; }
+  function fmt(n) {
+    n = Math.round(n);
+    return n >= 10000 ? (n / 10000).toFixed(1) + ' 万' : String(n);
+  }
+
+  function render(posts, meta) {
+    var listed = posts.filter(function (p) { return !p.hidden; });
+    var total = 0, longest = null, shortest = null;
+    posts.forEach(function (p) {
+      p.n = chars(p.content);
+      total += p.n;
+      if (!longest || p.n > longest.n) { longest = p; }
+      if (!shortest || p.n < shortest.n) { shortest = p; }
+    });
+
+    var tags = {}, cats = {};
+    posts.forEach(function (p) {
+      (p.tags || []).forEach(function (t) { if (t) { tags[t] = (tags[t] || 0) + 1; } });
+      if (p.category) { cats[p.category] = (cats[p.category] || 0) + 1; }
+    });
+
+    var months = {};
+    posts.forEach(function (p) {
+      var k = String(p.date || '').slice(0, 7);
+      if (k) { months[k] = (months[k] || 0) + 1; }
+    });
+    var mk = Object.keys(months).sort();
+    var span = mk.length ? (mk[0] + ' → ' + mk[mk.length - 1]) : '—';
+
+    var nums = [
+      ['篇', posts.length, listed.length + ' 篇在门面'],
+      ['字', fmt(total), posts.length ? '平均 ' + fmt(total / posts.length) + ' 字' : '—'],
+      ['标签', String(Object.keys(tags).length), Object.keys(cats).length + ' 个分类'],
+      ['最长', longest ? fmt(longest.n) + ' 字' : '—', longest ? longest.title : '—'],
+      ['跨度', String(mk.length) + ' 个月', span],
+      ['最近', meta && meta.newest ? meta.newest : '—', meta && meta.newestTitle ? meta.newestTitle : '']
+    ];
+
+    var html = '<div class="nums">';
+    nums.forEach(function (n) {
+      html += '<div class="num"><b>' + esc(n[1]) + '</b><i>' + esc(n[0]) + '</i><s>' + esc(n[2]) + '</s></div>';
+    });
+    html += '</div>';
+
+    // 每月落笔
+    html += '<h2>每月落笔</h2><p class="sub">按月归集，一眼看出哪里密、哪里空。</p><div class="bars">';
+    var maxM = Math.max.apply(null, [1].concat(mk.map(function (k) { return months[k]; })));
+    if (!mk.length) { html += '<div class="state">还没有文章。</div>'; }
+    mk.forEach(function (k) {
+      var pct = Math.round(months[k] / maxM * 100);
+      html += '<div class="bar"><span class="k">' + esc(k.replace('-', '.') ) + '</span>' +
+        '<span class="track"><span class="fill" style="width:' + pct + '%"></span></span>' +
+        '<span class="v">' + months[k] + ' 篇</span></div>';
+    });
+    html += '</div>';
+
+    // 标签用量
+    var tk = Object.keys(tags).sort(function (a, b) { return tags[b] - tags[a]; });
+    html += '<h2>标签用量</h2><p class="sub">出现两次以上的词，就是三脉之间的接线。</p><div class="bars">';
+    var maxT = Math.max.apply(null, [1].concat(tk.map(function (k) { return tags[k]; })));
+    if (!tk.length) { html += '<div class="state">还没有标签。</div>'; }
+    tk.forEach(function (k) {
+      var pct = Math.round(tags[k] / maxT * 100);
+      html += '<div class="bar"><span class="k">' + esc(k) + '</span>' +
+        '<span class="track"><span class="fill" style="width:' + pct + '%"></span></span>' +
+        '<span class="v">' + tags[k] + ' 篇</span></div>';
+    });
+    html += '</div>';
+
+    // 字数排行
+    var byLen = posts.slice().sort(function (a, b) { return b.n - a.n; });
+    html += '<h2>篇幅</h2><p class="sub">每篇正文去掉空白后的字符数。</p><ul class="words">';
+    var maxN = Math.max.apply(null, [1].concat(byLen.map(function (p) { return p.n; })));
+    byLen.forEach(function (p) {
+      var pct = Math.round(p.n / maxN * 100);
+      html += '<li class="w"><a href="' + esc(p.url) + '">' + esc(p.title) + '</a>' +
+        '<span class="track"><span class="fill" style="width:' + pct + '%"></span></span>' +
+        '<span class="v">' + p.n + '</span></li>';
+    });
+    html += '</ul>';
+
+    stage.innerHTML = html;
+  }
+
+  function fail(e) {
+    stage.innerHTML = '<div class="state">账没算出来（' + esc(e && e.message ? e.message : e) +
+      '）。刷新一次，或回 <a href="/">思想</a>。</div>';
+  }
+
+  Promise.all([
+    fetch('/search.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }),
+    fetch('/content/posts.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+  ]).then(function (res) {
+    var idx = Array.isArray(res[0]) ? res[0] : [];
+    var meta = res[1];
+    var byId = {};
+    idx.forEach(function (d) { byId[String(d.url || '').split('/').pop().replace(/\.html$/, '')] = d; });
+
+    var posts = [];
+    if (meta && meta.posts) {
+      posts = meta.posts.map(function (p) {
+        var s = byId[p.id] || {};
+        return {
+          id: p.id, title: p.title, date: p.date, category: p.category || '',
+          tags: p.tags || [], url: '/posts/' + p.id, hidden: p.listed === false,
+          content: s.content || ''
+        };
+      });
+    } else {
+      posts = idx.map(function (d) {
+        return {
+          id: String(d.url || '').split('/').pop(), title: d.title, date: '', category: '',
+          tags: d.tags || [], url: d.url, hidden: false, content: d.content || ''
+        };
+      });
+    }
+
+    var showable = posts.filter(function (p) { return !p.hidden; });
+    if (!showable.length) { showable = posts; }
+    var newest = showable.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); })[0];
+    render(posts, newest ? { newest: String(newest.date || '').slice(0, 10).replace(/-/g, '.'),
+                             newestTitle: newest.title } : null);
+  }).catch(fail);
+})();
+</script>
+</body>
+</html>

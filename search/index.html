@@ -63,6 +63,16 @@
   }
   .chip:hover { color:var(--ink); border-color:#3a4354; }
   .chip[aria-pressed="true"] { color:#141821; background:var(--gold); border-color:var(--gold); }
+  .tagrow { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:10px 0 0; }
+  .tagrow .lbl { font-size:11.5px; color:var(--mute); letter-spacing:.1em; }
+  .tagrow .tchip {
+    font:12px/1.5 var(--sans); color:var(--mute); background:transparent; border:1px dashed var(--line);
+    border-radius:6px; padding:2px 9px; cursor:pointer; transition:all .15s;
+  }
+  .tagrow .tchip:hover { color:var(--ink); border-color:#3a4354; border-style:solid; }
+  .tagrow .tchip[aria-pressed="true"] { color:#141821; background:var(--gold); border-color:var(--gold); border-style:solid; }
+  .tagrow .tchip b { font-weight:600; color:var(--gold); margin-left:5px; font-size:11px; }
+  .tagrow .tchip[aria-pressed="true"] b { color:#141821; }
   .recent { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:12px 0 0; min-height:0; font-size:12px; color:var(--mute); }
   .recent .lbl { letter-spacing:.1em; }
   .recent .rc {
@@ -122,6 +132,7 @@
     </div>
     <div class="tools" id="chips"></div>
     <div class="recent" id="recent"></div>
+    <div class="tagrow" id="tagchips"></div>
   </section>
 
   <div id="stage">
@@ -132,6 +143,7 @@
     <a href="/">← 回思想</a>
     <a href="/home/">门廊</a>
     <a href="/map/">脉络</a>
+    <a href="/stats/">数据</a>
     <a href="/atom.xml">订阅</a>
     <span>搜不到的时候，顺着「同脉络 · 继续读」往下走，通常比搜更快。</span>
   </footer>
@@ -147,6 +159,7 @@
 
   var docs = [];
   var activeCat = '';
+  var activeTag = '';
   var recentBox = document.getElementById('recent');
   var RECENT_KEY = 'mz-recent-q';
 
@@ -172,7 +185,7 @@
     html += '<button class="clr" type="button">清空</button>';
     recentBox.innerHTML = html;
     Array.prototype.forEach.call(recentBox.querySelectorAll('.rc'), function (b) {
-      b.onclick = function () { input.value = b.textContent; activeCat = ''; sync(); run(); pushRecent(b.textContent); drawRecent(); };
+      b.onclick = function () { input.value = b.textContent; activeCat = ''; activeTag = ''; sync(); syncTags(); run(); pushRecent(b.textContent); drawRecent(); };
     });
     var clr = recentBox.querySelector('.clr');
     if (clr) { clr.onclick = function () { try { localStorage.removeItem(RECENT_KEY); } catch (e) {} drawRecent(); }; }
@@ -202,9 +215,44 @@
         docs.forEach(function (d) { d._h = hay(d); });
         idxCount.textContent = String(docs.length);
         buildChips();
+        buildTagChips();
         run();
       })
       .catch(function (e) { stage.innerHTML = '<div class="state">索引没读出来（' + esc(e.message) + '）。刷新一次，或回 <a href="/">思想</a>。</div>'; });
+  }
+
+  function buildTagChips() {
+    var freq = {}, order = [];
+    docs.forEach(function (d) {
+      (d.tags || []).forEach(function (t) {
+        if (!t) { return; }
+        if (!freq[t]) { order.push(t); }
+        freq[t] = (freq[t] || 0) + 1;
+      });
+    });
+    var box = document.getElementById('tagchips');
+    if (!box || !order.length) { return; }
+    var names = order.sort(function (a, b) { return freq[b] - freq[a]; });
+    var html = '<span class="lbl">标签</span>';
+    names.forEach(function (t) {
+      html += '<button class="tchip" type="button" data-tag="' + esc(t) + '" aria-pressed="false">' +
+        esc(t) + (freq[t] >= 2 ? '<b>' + freq[t] + '</b>' : '') + '</button>';
+    });
+    box.innerHTML = html;
+    Array.prototype.forEach.call(box.querySelectorAll('.tchip'), function (b) {
+      b.onclick = function () {
+        activeTag = (activeTag === b.getAttribute('data-tag')) ? '' : b.getAttribute('data-tag');
+        syncTags(); run();
+      };
+    });
+  }
+
+  function syncTags() {
+    var box = document.getElementById('tagchips');
+    if (!box) { return; }
+    Array.prototype.forEach.call(box.querySelectorAll('.tchip'), function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-tag') === activeTag));
+    });
   }
 
   function buildChips() {
@@ -260,7 +308,9 @@
     var terms = q ? norm(q).split(/\s+/) : [];
 
     var pool = docs.filter(function (d) {
-      return !activeCat || (d.categories || []).indexOf(activeCat) >= 0;
+      if (activeCat && (d.categories || []).indexOf(activeCat) < 0) { return false; }
+      if (activeTag && (d.tags || []).indexOf(activeTag) < 0) { return false; }
+      return true;
     });
 
     var scored = [];
@@ -281,9 +331,9 @@
     if (q && scored.length) { pushRecent(q); }
 
     var rc = document.getElementById('res-count');
-    if (rc) { rc.textContent = (q || activeCat) ? scored.length + ' 篇命中' : docs.length + ' 篇可搜'; }
+    if (rc) { rc.textContent = (q || activeCat || activeTag) ? scored.length + ' 篇命中' : docs.length + ' 篇可搜'; }
 
-    if (!q && !activeCat) {
+    if (!q && !activeCat && !activeTag) {
       stage.innerHTML = '';
       var hint = document.createElement('div');
       hint.className = 'state';
@@ -293,7 +343,7 @@
     }
 
     if (!scored.length) {
-      stage.innerHTML = '<div class="state">没找到「<b>' + esc(q || activeCat) + '</b>」。换个词试试，或者从 <a href="/">思想</a> 顺着脉络往下读。</div>';
+      stage.innerHTML = '<div class="state">没找到「<b>' + esc(q || activeCat || activeTag) + '</b>」。换个词试试，或者从 <a href="/">思想</a> 顺着脉络往下读。</div>';
       return;
     }
 
@@ -333,7 +383,7 @@
   });
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { input.value = ''; activeCat = ''; sync(); run(); }
+    if (e.key === 'Escape') { input.value = ''; activeCat = ''; activeTag = ''; sync(); syncTags(); run(); }
     if (e.key === '/' && document.activeElement !== input &&
         !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
       e.preventDefault(); input.focus();
