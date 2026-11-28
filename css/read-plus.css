@@ -48,3 +48,8 @@
   .mz-top{right:14px;bottom:14px;width:38px;height:38px}
   .mz-read #article-container p{line-height:1.95}
 }
+/* 窄屏报头：meta 那串「发表于 | 更新于 | 分类 | 字数 | 时长 | 浏览」原来硬排一行，
+   360px 左右会挤出边界；允许换行即可（分隔符保留，换行后仍可读）。 */
+@media (max-width:620px){
+  #post-meta .meta-firstline{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 6px}
+}
