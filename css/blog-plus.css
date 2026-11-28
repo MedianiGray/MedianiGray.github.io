@@ -17,3 +17,11 @@
 @media (max-width:768px){.mz-lead-ways{grid-template-columns:1fr}}
 .mz-next-t{display:block;margin-top:4px;font-size:12px;line-height:1.7;opacity:.6}
 .mz-next li a{display:inline}
+.mz-lead-road{margin:0 0 16px;font-size:12px;line-height:1.9;opacity:.62;letter-spacing:.3px}
+.mz-lead-road b{color:#c9a227;font-weight:600;letter-spacing:1px;opacity:.9}
+.mz-way i{display:block;font-style:normal;font-size:10px;letter-spacing:.18em;opacity:.5}
+.mz-way em{margin-left:8px;font-style:normal;font-size:11px;letter-spacing:.1em;opacity:.45}
+.mz-way.is-start{background:rgba(201,162,39,.05);border-left-color:rgba(201,162,39,.55)}
+.mz-way.is-start i{color:#c9a227;opacity:.95}
+.mz-way.is-start em{color:#c9a227;opacity:.8}
+.mz-way.is-start em::after{content:" · 从这里开始";opacity:.7}
