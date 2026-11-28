@@ -60,12 +60,15 @@
     var mine = Array.prototype.slice.call(document.querySelectorAll('.mz-toc ol li a'));
     var theirs = Array.prototype.slice.call(
       document.querySelectorAll('#toc .toc-link, .toc .toc-link'));
+    function norm(h) {
+      if (!h) return '';
+      try { return '#' + decodeURIComponent(h.split('#').pop()); } catch (e) { return ''; }
+    }
     var linkFor = {};
-    mine.forEach(function (a) { linkFor[a.getAttribute('href')] = a; });
+    mine.forEach(function (a) { linkFor[norm(a.getAttribute('href'))] = a; });
     theirs.forEach(function (a) {
-      var h = a.getAttribute('href') || '';
-      var key = h.charAt(0) === '#' ? h : '#' + h.split('#').pop();
-      if (linkFor[key]) { linkFor[key].mz2 = a; }
+      var k = norm(a.getAttribute('href'));
+      if (linkFor[k]) { linkFor[k].mz2 = a; }
     });
     var current = -1;
     function syncToc() {
@@ -74,6 +77,11 @@
       for (var i = 0; i < items.length; i++) {
         var top = items[i].el.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop);
         if (top <= yTop) idx = i;
+      }
+      /* 读到底：强制点亮最后一节，免得最后一段永远不亮 */
+      var doc = document.documentElement;
+      if ((window.pageYOffset || doc.scrollTop) + window.innerHeight >= doc.scrollHeight - 24) {
+        idx = items.length - 1;
       }
       if (idx !== current) {
         current = idx;
@@ -85,6 +93,8 @@
     }
     syncToc();
     window.addEventListener('scroll', syncToc, { passive: true });
+    window.addEventListener('load', syncToc);
+    window.mzSyncToc = syncToc;
   }
 
   /* ---------- 3. 回顶 ---------- */
@@ -117,9 +127,42 @@
   window.addEventListener('resize', paint);
   paint();
 
-  /* ---------- 5. 锚点跳转后补一次位置（侧栏固定时 h2 会被顶栏挡住） ---------- */
+  /* ---------- 5. 锚点跳转后补一次位置（固定栏会把 h2 挡住），同时补一次高亮 ---------- */
   if (location.hash) {
     var t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if (t) setTimeout(function () { t.scrollIntoView(); }, 60);
+    if (t) setTimeout(function () {
+      t.scrollIntoView();
+      if (window.mzSyncToc) window.mzSyncToc();
+    }, 60);
   }
+
+  /* ---------- 6. 时序上一篇 / 下一篇（由 content/posts.json 现算，不写死） ---------- */
+  var here = location.pathname.replace(/\/index\.html$/, '').replace(/\.html$/, '').replace(/\/$/, '');
+  fetch('/content/posts.json', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      var list = ((d && d.posts) || []).filter(function (p) { return p.listed !== false; });
+      list.sort(function (a, b) { return String(a.pub || a.date).localeCompare(String(b.pub || b.date)); });
+      var i = -1;
+      for (var k = 0; k < list.length; k++) {
+        if (list[k].path === here) { i = k; break; }
+      }
+      if (i < 0) return;
+      var prev = list[i - 1], next = list[i + 1];
+      if (!prev && !next) return;
+
+      function cell(p, dir) {
+        if (!p) return '<span class="mz-pn-item is-empty"></span>';
+        return '<a class="mz-pn-item ' + dir + '" href="' + p.path + '.html">' +
+          '<span class="mz-pn-dir">' + (dir === 'prev' ? '← 上一篇' : '下一篇 →') + '</span>' +
+          '<span class="mz-pn-title">' + p.title + '</span>' +
+          '<span class="mz-pn-date">' + (p.date || '') + '</span></a>';
+      }
+      var box = document.createElement('div');
+      box.className = 'mz-pn';
+      box.innerHTML = cell(prev, 'prev') + cell(next, 'next');
+      var anchorEl = document.querySelector('.mz-next') || art;
+      anchorEl.parentNode.insertBefore(box, anchorEl.nextSibling);
+    })
+    .catch(function () { /* 清单取不到就静默不显示，别在正文里留半个框 */ });
 })();
