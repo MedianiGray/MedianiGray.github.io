@@ -136,33 +136,93 @@
     }, 60);
   }
 
-  /* ---------- 6. 时序上一篇 / 下一篇（由 content/posts.json 现算，不写死） ---------- */
+  /* ---------- 6. 时序上一篇 / 下一篇 + 7. 本线定位（共用一次 posts.json 请求） ---------- */
   var here = location.pathname.replace(/\/index\.html$/, '').replace(/\.html$/, '').replace(/\/$/, '');
+
+  /* 三脉的归属规则与 /map/ 保持同一套：先看分类，再退回标签 */
+  var LINES = [
+    { key: '衡', cat: '哲学随笔', tags: ['衡', '平衡', '中道'] },
+    { key: '观照', cat: '思想文章', tags: ['观照', '自反', '超越'] },
+    { key: '宇宙观想', cat: '宇宙观想', tags: ['宇宙', '合一', '观照'] }
+  ];
+  function lineOf(p) {
+    for (var i = 0; i < LINES.length; i++) {
+      if (p.category === LINES[i].cat) return LINES[i].key;
+    }
+    var tags = p.tags || [];
+    for (var j = 0; j < LINES.length; j++) {
+      for (var k = 0; k < tags.length; k++) {
+        if (LINES[j].tags.indexOf(tags[k]) >= 0) return LINES[j].key;
+      }
+    }
+    return '';
+  }
+
   fetch('/content/posts.json', { cache: 'no-store' })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (d) {
-      var list = ((d && d.posts) || []).filter(function (p) { return p.listed !== false; });
-      list.sort(function (a, b) { return String(a.pub || a.date).localeCompare(String(b.pub || b.date)); });
-      var i = -1;
-      for (var k = 0; k < list.length; k++) {
-        if (list[k].path === here) { i = k; break; }
-      }
-      if (i < 0) return;
-      var prev = list[i - 1], next = list[i + 1];
-      if (!prev && !next) return;
+      var all = ((d && d.posts) || []).filter(function (p) { return p.listed !== false; });
+      all.sort(function (a, b) { return String(a.pub || a.date).localeCompare(String(b.pub || b.date)); });
 
-      function cell(p, dir) {
-        if (!p) return '<span class="mz-pn-item is-empty"></span>';
-        return '<a class="mz-pn-item ' + dir + '" href="' + p.path + '.html">' +
-          '<span class="mz-pn-dir">' + (dir === 'prev' ? '← 上一篇' : '下一篇 →') + '</span>' +
-          '<span class="mz-pn-title">' + p.title + '</span>' +
-          '<span class="mz-pn-date">' + (p.date || '') + '</span></a>';
+      var i = -1;
+      for (var n = 0; n < all.length; n++) { if (all[n].path === here) { i = n; break; } }
+      if (i < 0) return;
+
+      /* 6. 上一篇 / 下一篇（全站时序） */
+      var prev = all[i - 1], next = all[i + 1];
+      if (prev || next) {
+        function cell(p, dir) {
+          if (!p) return '<span class="mz-pn-item is-empty"></span>';
+          return '<a class="mz-pn-item ' + dir + '" href="' + p.path + '.html">' +
+            '<span class="mz-pn-dir">' + (dir === 'prev' ? '← 上一篇' : '下一篇 →') + '</span>' +
+            '<span class="mz-pn-title">' + p.title + '</span>' +
+            '<span class="mz-pn-date">' + (p.date || '') + '</span></a>';
+        }
+        var pn = document.createElement('div');
+        pn.className = 'mz-pn';
+        pn.innerHTML = cell(prev, 'prev') + cell(next, 'next');
+        var anchorEl = document.querySelector('.mz-next') || art;
+        anchorEl.parentNode.insertBefore(pn, anchorEl.nextSibling);
       }
+
+      /* 7. 读法定位：三脉是一条路（衡讲怎么站 → 观照讲怎么看 → 宇宙观想在哪儿看），
+         每脉算一站；某脉有多篇时，再标出「本脉第 M / N 篇」。 */
+      var cur = all[i], line = lineOf(cur);
+      if (!line) return;
+
+      var stations = [];
+      LINES.forEach(function (L) {
+        var ps = all.filter(function (p) { return lineOf(p) === L.key; });
+        if (ps.length) stations.push({ key: L.key, posts: ps });
+      });
+      if (stations.length < 2) return;
+
+      var si = -1;
+      for (var s = 0; s < stations.length; s++) { if (stations[s].key === line) { si = s; break; } }
+      if (si < 0) return;
+      var curPosts = stations[si].posts, j = -1;
+      for (var m = 0; m < curPosts.length; m++) { if (curPosts[m].path === here) { j = m; break; } }
+      if (j < 0) return;
+
+      var rows = stations.map(function (st, k) {
+        var no = (k + 1 < 10 ? '0' : '') + (k + 1);
+        var first = st.posts[0];
+        var on = st.key === line;
+        return '<li' + (on ? ' class="on"' : '') + '><a href="' + first.path + '.html">' +
+          '<i>站 ' + no + '</i><span>' + st.key +
+          (st.posts.length > 1 ? ' · ' + st.posts.length + ' 篇' : '') + '</span>' +
+          '<em>' + first.title + '</em></a></li>';
+      }).join('');
+
+      var role = { '衡': '怎么站', '观照': '怎么看', '宇宙观想': '站在哪里看' }[line] || '';
       var box = document.createElement('div');
-      box.className = 'mz-pn';
-      box.innerHTML = cell(prev, 'prev') + cell(next, 'next');
-      var anchorEl = document.querySelector('.mz-next') || art;
-      anchorEl.parentNode.insertBefore(box, anchorEl.nextSibling);
+      box.className = 'mz-route';
+      box.innerHTML =
+        '<div class="mz-route-head">你在这条路上的 <b>' + role + '</b> 一站' +
+        (curPosts.length > 1 ? '，本脉第 ' + (j + 1) + ' / ' + curPosts.length + ' 篇' : '') + '</div>' +
+        '<ol class="mz-route-list">' + rows + '</ol>' +
+        '<div class="mz-route-foot">三脉是一条路，不是三个并列的栏目。全景与交汇词见 <a href="/map/">脉络地图</a>。</div>';
+      art.parentNode.insertBefore(box, art);
     })
     .catch(function () { /* 清单取不到就静默不显示，别在正文里留半个框 */ });
 })();
