@@ -46,6 +46,7 @@ body {
   backdrop-filter: blur(20px);
   transition: all 0.3s;
 }
+.overlay-nav { display:flex; gap:10px; align-items:center; }
 .back-link:hover {
   color: #689F89;
   border-color: #689F89;
@@ -124,7 +125,7 @@ body {
 
 <div class="ui-overlay">
   <div class="logo">🌌 观照之境</div>
-  <a href="/" class="back-link">返回 ←</a>
+  <div class="overlay-nav"><a href="/map/" class="back-link">脉络</a><a href="/search/" class="back-link">搜索</a><a href="/" class="back-link">返回 ←</a></div>
 </div>
 
 <div class="hint">🖱️ 拖动旋转 · 滚轮缩放 · 点击光门进入</div>
