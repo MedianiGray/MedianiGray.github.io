@@ -218,8 +218,9 @@
       var box = document.createElement('div');
       box.className = 'mz-route';
       box.innerHTML =
-        '<div class="mz-route-head">你在这条路上的 <b>' + role + '</b> 一站' +
-        (curPosts.length > 1 ? '，本脉第 ' + (j + 1) + ' / ' + curPosts.length + ' 篇' : '') + '</div>' +
+        '<div class="mz-route-head">你正在读第 <b>' + (si + 1) + '</b> 站 · <b>' + line + '</b>' +
+        (role ? ' · 这一站讲「' + role + '」' : '') +
+        (curPosts.length > 1 ? '（本脉第 ' + (j + 1) + ' / ' + curPosts.length + ' 篇）' : '') + '</div>' +
         '<ol class="mz-route-list">' + rows + '</ol>' +
         '<div class="mz-route-foot">三脉是一条路，不是三个并列的栏目。全景与交汇词见 <a href="/map/">脉络地图</a>。</div>';
       art.parentNode.insertBefore(box, art);
