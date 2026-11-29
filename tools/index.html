@@ -226,6 +226,19 @@ body {
 @media (max-width: 768px) {
   .tools-grid { grid-template-columns: 1fr; }
 }
+
+.tfld{width:100%;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:12px;color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;resize:vertical;line-height:1.6;}
+.tfld:focus{outline:none;border-color:var(--main);}
+.tbtn{padding:10px 18px;background:var(--bg-hover);color:var(--text);border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:.9rem;}
+.tbtn:hover{border-color:var(--main);}
+.tbtn.pri{background:var(--accent);color:#fff;border-color:transparent;}
+.tbtn.pri:hover{opacity:.92;}
+.tlbl{display:block;margin-bottom:8px;color:var(--text-dim);font-size:.85rem;}
+.trow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+.tnote{color:var(--text-dim);font-size:.85rem;line-height:1.7;}
+.tres{border:1px solid var(--border);border-radius:10px;padding:14px;background:var(--bg-card);}
+.tk-hit{border-left:3px solid var(--accent);padding:8px 12px;margin:8px 0;background:var(--bg-hover);border-radius:0 6px 6px 0;}
+.tk-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--text-dim);white-space:pre-wrap;}
 </style>
 <link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://medianigray.github.io/"}, {"@type": "ListItem", "position": 2, "name": "器用之辨", "item": "https://medianigray.github.io/tools/"}]}</script><meta property="og:type" content="website"><meta property="og:title" content="器用之辨"><meta property="og:url" content="https://medianigray.github.io/tools/"><meta property="og:site_name" content="MedianiGray的博客hub"><meta property="og:description" content="技术是载体，哲学是内核，人是终极。MedianiGray 的思想随笔：向内观照的思考，也留技术折腾的痕迹。"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://medianigray.github.io/img/og-cover.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="MedianiGray的博客hub — 技术是载体，哲学是内核，人是终极"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="器用之辨"><meta name="twitter:description" content="技术是载体，哲学是内核，人是终极。MedianiGray 的思想随笔：向内观照的思考，也留技术折腾的痕迹。"><meta name="twitter:image" content="https://medianigray.github.io/img/og-cover.png"><meta name="theme-color" content="#0d1014"><style id="mz-note-style">
 .feed-note,.tools-note{margin:0 0 18px;padding:12px 16px;border-left:2px solid var(--main,#689F89);background:var(--bg-card,rgba(255,255,255,.04));border-radius:10px;font-size:.85rem;line-height:1.85;color:var(--text-dim,#7a8595)}
@@ -341,6 +354,13 @@ body {
       <p>两段文本差异对比</p>
       <span class="tool-tag">文本处理</span>
     </div>
+    <div class="tool-card" data-category="dev" onclick="openTool('路径体检')">
+      <div class="tool-icon">🧭</div>
+      <h3>路径体检</h3>
+      <p>粘一段 Python 代码，按四条规矩扫出写死的路径</p>
+      <span class="tool-tag">开发工具</span>
+    </div>
+
   </div>
 </div>
 
@@ -376,7 +396,6 @@ function filterCategory(el, category) {
 function filterTools() {
   const search = document.getElementById('searchInput').value.toLowerCase();
   const cards = document.querySelectorAll('.tool-card');
-  
   cards.forEach(card => {
     const text = card.textContent.toLowerCase();
     const category = card.dataset.category;
@@ -386,130 +405,621 @@ function filterTools() {
   });
 }
 
+function tk(id, ph, ro) {
+  return '<textarea id="' + id + '" class="tfld" style="height:240px;"' +
+    (ro ? ' readonly' : '') + ' placeholder="' + ph + '"></textarea>';
+}
+
+function tkBtn(label, fn, pri) {
+  return '<button class="tbtn' + (pri ? ' pri' : '') + '" onclick="' + fn + '">' + label + '</button>';
+}
+
+function copyText(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const txt = el.value !== undefined ? el.value : el.textContent;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast('已复制')).catch(() => fallbackCopy(txt));
+  } else {
+    fallbackCopy(txt);
+  }
+}
+
+function fallbackCopy(txt) {
+  const t = document.createElement('textarea');
+  t.value = txt;
+  document.body.appendChild(t);
+  t.select();
+  try { document.execCommand('copy'); showToast('已复制'); } catch (e) { showToast('复制失败，请手动选择'); }
+  document.body.removeChild(t);
+}
+
 function openTool(name) {
   document.getElementById('modalTitle').textContent = name;
-  const modalBody = document.getElementById('modalBody');
-  
-  if (name === 'JSON 格式化') {
-    modalBody.innerHTML = `
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;height:400px;">
-        <div>
-          <label style="display:block;margin-bottom:8px;color:var(--text);font-size:0.9rem;">输入 JSON</label>
-          <textarea id="jsonInput" style="width:100%;height:350px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:12px;color:var(--text);font-family:monospace;font-size:13px;resize:none;" placeholder='{"name":"测试","age":25}'></textarea>
-        </div>
-        <div>
-          <label style="display:block;margin-bottom:8px;color:var(--text);font-size:0.9rem;">格式化结果</label>
-          <textarea id="jsonOutput" style="width:100%;height:350px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:12px;color:var(--text);font-family:monospace;font-size:13px;resize:none;" readonly></textarea>
-        </div>
-      </div>
-      <div style="margin-top:16px;display:flex;gap:12px;">
-        <button onclick="formatJSON()" style="padding:10px 20px;background:var(--accent);color:white;border:none;border-radius:8px;cursor:pointer;">格式化</button>
-        <button onclick="minifyJSON()" style="padding:10px 20px;background:var(--bg-hover);color:var(--text);border:1px solid var(--border);border-radius:8px;cursor:pointer;">压缩</button>
-        <button onclick="clearJSON()" style="padding:10px 20px;background:var(--bg-hover);color:var(--text);border:1px solid var(--border);border-radius:8px;cursor:pointer;">清空</button>
-      </div>
-    `;
-  } else if (name === 'Base64 编解码') {
-    modalBody.innerHTML = `
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;height:300px;">
-        <div>
-          <label style="display:block;margin-bottom:8px;color:var(--text);font-size:0.9rem;">输入文本</label>
-          <textarea id="baseInput" style="width:100%;height:250px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:12px;color:var(--text);font-family:monospace;font-size:13px;resize:none;" placeholder="输入要转换的文本..."></textarea>
-        </div>
-        <div>
-          <label style="display:block;margin-bottom:8px;color:var(--text);font-size:0.9rem;">结果</label>
-          <textarea id="baseOutput" style="width:100%;height:250px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:12px;color:var(--text);font-family:monospace;font-size:13px;resize:none;" readonly></textarea>
-        </div>
-      </div>
-      <div style="margin-top:16px;display:flex;gap:12px;">
-        <button onclick="encodeBase64()" style="padding:10px 20px;background:var(--accent);color:white;border:none;border-radius:8px;cursor:pointer;">编码</button>
-        <button onclick="decodeBase64()" style="padding:10px 20px;background:var(--bg-hover);color:var(--text);border:1px solid var(--border);border-radius:8px;cursor:pointer;">解码</button>
-      </div>
-    `;
-  } else if (name === '密码生成器') {
-    modalBody.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:16px;">
-        <div style="display:flex;align-items:center;gap:16px;">
-          <label style="color:var(--text);">长度: <span id="lenValue">16</span></label>
-          <input type="range" id="pwdLength" min="6" max="32" value="16" oninput="document.getElementById('lenValue').textContent=this.value">
-        </div>
-        <div style="display:flex;gap:20px;">
-          <label style="color:var(--text);"><input type="checkbox" id="pwdUpper" checked> 大写字母</label>
-          <label style="color:var(--text);"><input type="checkbox" id="pwdLower" checked> 小写字母</label>
-          <label style="color:var(--text);"><input type="checkbox" id="pwdNum" checked> 数字</label>
-          <label style="color:var(--text);"><input type="checkbox" id="pwdSymbol"> 特殊符号</label>
-        </div>
-        <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:16px;font-family:monospace;font-size:18px;text-align:center;" id="pwdResult">点击生成按钮</div>
-        <button onclick="generatePwd()" style="padding:12px;background:var(--accent);color:white;border:none;border-radius:8px;cursor:pointer;font-size:1rem;">生成密码</button>
-      </div>
-    `;
-  } else {
-    modalBody.innerHTML = `<p style="color:var(--text-dim);text-align:center;padding:40px;">工具功能开发中...</p>`;
+  const body = document.getElementById('modalBody');
+
+  if (name === 'JSON格式化' || name === 'JSON 格式化') {
+    body.innerHTML =
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">' +
+      '<div><label class="tlbl">输入 JSON</label>' + tk('jsonInput', '{"name":"测试","age":25}') + '</div>' +
+      '<div><label class="tlbl">结果</label>' + tk('jsonOutput', '结果会出现在这里', true) + '</div>' +
+      '</div>' +
+      '<div class="trow">' + tkBtn('格式化', 'formatJSON()', true) + tkBtn('压缩', 'minifyJSON()') +
+      tkBtn('清空', 'clearJSON()') + '</div>' +
+      '<p class="tnote" style="margin-top:12px;">解析在浏览器里做，内容不出本机。</p>';
   }
-  
+
+  else if (name === 'Base64编解码' || name === 'Base64 编解码') {
+    body.innerHTML =
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">' +
+      '<div><label class="tlbl">原文</label>' + tk('baseInput', '输入要转换的文本…') + '</div>' +
+      '<div><label class="tlbl">结果</label>' + tk('baseOutput', '结果会出现在这里', true) + '</div>' +
+      '</div>' +
+      '<div class="trow">' + tkBtn('编码', 'encodeBase64()', true) + tkBtn('解码', 'decodeBase64()') +
+      tkBtn('对调', 'swapBase64()') + '</div>';
+  }
+
+  else if (name === 'URL编解码' || name === 'URL 编解码') {
+    body.innerHTML =
+      '<label class="tlbl">输入</label>' + tk('urlInput', '含中文或特殊字符的 URL / 参数…') +
+      '<div class="trow">' + tkBtn('编码', 'urlEncode()', true) + tkBtn('解码', 'urlDecode()') +
+      tkBtn('整段 vs 参数', 'urlTogglePart()') + '</div>' +
+      '<div class="tres" style="margin-top:14px;"><div class="tlbl">结果</div>' +
+      '<div id="urlOut" class="tk-code" style="word-break:break-all;color:var(--text);"></div></div>';
+  }
+
+  else if (name === '密码生成器') {
+    body.innerHTML =
+      '<div style="display:flex;flex-direction:column;gap:16px;">' +
+      '<div style="display:flex;align-items:center;gap:16px;">' +
+      '<label style="color:var(--text);">长度：<span id="lenValue">16</span></label>' +
+      '<input type="range" id="pwdLength" min="6" max="40" value="16" style="flex:1;" oninput="document.getElementById(\'lenValue\').textContent=this.value">' +
+      '</div>' +
+      '<div style="display:flex;gap:20px;flex-wrap:wrap;color:var(--text);">' +
+      '<label><input type="checkbox" id="pwdUpper" checked> 大写</label>' +
+      '<label><input type="checkbox" id="pwdLower" checked> 小写</label>' +
+      '<label><input type="checkbox" id="pwdNum" checked> 数字</label>' +
+      '<label><input type="checkbox" id="pwdSymbol"> 符号</label>' +
+      '<label><input type="checkbox" id="pwdNoAmb"> 去掉易混字符</label>' +
+      '</div>' +
+      '<div class="tres" id="pwdResult" style="font-family:ui-monospace,monospace;font-size:18px;text-align:center;word-break:break-all;">点击生成</div>' +
+      '<div class="trow">' + tkBtn('生成', 'generatePwd()', true) + tkBtn('复制', 'copyText(\'pwdResult\')') + '</div>' +
+      '<p class="tnote">用 crypto.getRandomValues，不是 Math.random。</p>' +
+      '</div>';
+  }
+
+  else if (name === '时间戳转换') {
+    const now = Math.floor(Date.now() / 1000);
+    body.innerHTML =
+      '<label class="tlbl">输入（秒级时间戳，或 2026-11-29 12:00:00 这样的日期）</label>' +
+      '<input id="tsInput" class="tfld" style="height:auto;padding:12px;" value="' + now + '">' +
+      '<div class="trow">' + tkBtn('当时间戳看', 'tsToDate()', true) + tkBtn('当日期看', 'tsToStamp()') +
+      tkBtn('现在', 'tsNow()') + '</div>' +
+      '<div class="tres" style="margin-top:14px;line-height:2;font-size:.9rem;" id="tsOut"></div>';
+    setTimeout(tsToDate, 0);
+  }
+
+  else if (name === '字数统计') {
+    body.innerHTML =
+      '<label class="tlbl">粘文本进来，边打边算</label>' +
+      '<textarea id="wcInput" class="tfld" style="height:260px;" oninput="wcRun()" placeholder="写点什么…"></textarea>' +
+      '<div class="tres" style="margin-top:14px;"><div id="wcOut" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;font-size:.9rem;"></div></div>';
+    setTimeout(wcRun, 0);
+  }
+
+  else if (name === '颜色转换') {
+    body.innerHTML =
+      '<label class="tlbl">输入 HEX（#1a2b3c）或 rgb(26, 43, 60) 或 hsl(210, 40%, 17%)</label>' +
+      '<input id="clInput" class="tfld" style="height:auto;padding:12px;" value="#0d1014" oninput="clRun()">' +
+      '<div class="tres" style="margin-top:14px;display:flex;gap:18px;align-items:center;">' +
+      '<div id="clSwatch" style="width:72px;height:72px;border-radius:10px;border:1px solid var(--border);"></div>' +
+      '<div id="clOut" style="line-height:2;font-size:.9rem;"></div></div>';
+    setTimeout(clRun, 0);
+  }
+
+  else if (name === '单位换算') {
+    body.innerHTML =
+      '<div class="trow" style="margin-top:0;">' +
+      '<select id="uKind" class="tfld" style="height:auto;padding:10px;width:auto;" onchange="uRun()">' +
+      '<option value="len">长度</option><option value="wt">重量</option><option value="tmp">温度</option></select>' +
+      '<input id="uVal" class="tfld" style="height:auto;padding:10px;width:120px;font-family:inherit;" value="1" oninput="uRun()">' +
+      '<select id="uFrom" class="tfld" style="height:auto;padding:10px;width:auto;" onchange="uRun()"></select>' +
+      '</div>' +
+      '<div class="tres" style="margin-top:14px;"><div id="uOut" style="line-height:2;font-size:.9rem;"></div></div>';
+    uInit();
+  }
+
+  else if (name === 'Markdown预览') {
+    body.innerHTML =
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">' +
+      '<div><label class="tlbl">Markdown</label>' +
+      '<textarea id="mdInput" class="tfld" style="height:300px;" oninput="mdRun()" placeholder="# 标题&#10;&#10;正文 **加粗** 与 `代码`&#10;&#10;- 一条&#10;- 两条"></textarea></div>' +
+      '<div><label class="tlbl">预览</label>' +
+      '<div id="mdOut" class="tres" style="height:300px;overflow:auto;line-height:1.8;"></div></div>' +
+      '</div>' +
+      '<p class="tnote" style="margin-top:12px;">只支持标题、粗体、行内代码、列表、链接——够看清结构，不做全家桶。</p>';
+    setTimeout(mdRun, 0);
+  }
+
+  else if (name === '正则测试') {
+    body.innerHTML =
+      '<div class="trow" style="margin-top:0;">' +
+      '<input id="rePat" class="tfld" style="height:auto;padding:10px;flex:1;min-width:220px;" placeholder="[a-z]+@[a-z]+\\.com" oninput="reRun()">' +
+      '<input id="reFlags" class="tfld" style="height:auto;padding:10px;width:90px;font-family:inherit;" value="gi" oninput="reRun()">' +
+      '</div>' +
+      '<label class="tlbl" style="margin-top:14px;">测试文本</label>' +
+      '<textarea id="reInput" class="tfld" style="height:200px;" oninput="reRun()" placeholder="粘一段文本…"></textarea>' +
+      '<div class="tres" style="margin-top:14px;"><div id="reOut" style="line-height:1.9;font-size:.92rem;white-space:pre-wrap;word-break:break-word;"></div></div>';
+    setTimeout(reRun, 0);
+  }
+
+  else if (name === '番茄钟') {
+    body.innerHTML =
+      '<div style="text-align:center;padding:8px 0 4px;">' +
+      '<div id="pmClock" style="font-family:ui-monospace,monospace;font-size:64px;letter-spacing:2px;line-height:1.2;">25:00</div>' +
+      '<div id="pmMode" class="tnote">专注 25 分钟</div>' +
+      '<div class="trow" style="justify-content:center;margin-top:18px;">' +
+      tkBtn('开始', 'pmStart()', true) + tkBtn('暂停', 'pmPause()') + tkBtn('重置', 'pmReset()') + tkBtn('切到休息', 'pmSwitch()') +
+      '</div>' +
+      '<p class="tnote" style="margin-top:16px;">切到后台标签计时会走偏，回来会按真实时间校正。</p></div>';
+    pmReset();
+  }
+
+  else if (name === '文本对比') {
+    body.innerHTML =
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">' +
+      '<div><label class="tlbl">旧</label>' + tk('dfA', '第一段') + '</div>' +
+      '<div><label class="tlbl">新</label>' + tk('dfB', '第二段') + '</div>' +
+      '</div>' +
+      '<div class="trow">' + tkBtn('按行对比', 'dfRun()', true) + tkBtn('交换两边', 'dfSwap()') + '</div>' +
+      '<div class="tres" style="margin-top:14px;"><div id="dfOut" style="font-family:ui-monospace,monospace;font-size:12.5px;line-height:1.9;max-height:320px;overflow:auto;white-space:pre-wrap;"></div></div>';
+  }
+
+  else if (name === '路径体检') {
+    body.innerHTML =
+      '<p class="tnote" style="margin-bottom:12px;">粘一段 Python 代码进来，照四条规矩扫一遍。扫的是写法，不是你的项目——和 <a href="/posts/0a3f6543" style="color:var(--main);">《器用：让脚本拦住自己》</a> 讲的是同一件事。</p>' +
+      '<textarea id="pkIn" class="tfld" style="height:260px;" placeholder="# 粘 Python 代码&#10;open(&quot;E:\\\\data\\\\a.txt&quot;)&#10;open(&quot;out.txt&quot;, &quot;w&quot;)"></textarea>' +
+      '<div class="trow">' + tkBtn('扫一遍', 'pkScan()', true) + tkBtn('放段样例', 'pkSample()') + tkBtn('清空', 'pkClear()') +
+      tkBtn('四条规矩是什么', 'pkRulesCard()') + '</div>' +
+      '<div id="pkOut" style="margin-top:16px;"></div>' +
+      '<p class="tnote" style="margin-top:14px;">这是浏览器里的示意版，按行近似判断，没有 ast。真检查器在仓库里跑，48 个检查点、E 级 <code>exit=1</code>。</p>';
+  }
+
+  else {
+    body.innerHTML = '<p class="tnote" style="text-align:center;padding:40px;">这个工具还没做。</p>';
+  }
+
   document.getElementById('toolModal').classList.add('open');
 }
 
+/* ---------- JSON ---------- */
 function formatJSON() {
-  const input = document.getElementById('jsonInput').value;
+  const v = document.getElementById('jsonInput').value;
   try {
-    const parsed = JSON.parse(input);
-    document.getElementById('jsonOutput').value = JSON.stringify(parsed, null, 2);
-  } catch(e) {
-    alert('JSON 格式错误: ' + e.message);
-  }
+    document.getElementById('jsonOutput').value = JSON.stringify(JSON.parse(v), null, 2);
+  } catch (e) { alert('JSON 解析失败：' + e.message); }
 }
-
 function minifyJSON() {
-  const input = document.getElementById('jsonInput').value;
+  const v = document.getElementById('jsonInput').value;
   try {
-    const parsed = JSON.parse(input);
-    document.getElementById('jsonOutput').value = JSON.stringify(parsed);
-  } catch(e) {
-    alert('JSON 格式错误: ' + e.message);
-  }
+    document.getElementById('jsonOutput').value = JSON.stringify(JSON.parse(v));
+  } catch (e) { alert('JSON 解析失败：' + e.message); }
 }
-
 function clearJSON() {
   document.getElementById('jsonInput').value = '';
   document.getElementById('jsonOutput').value = '';
 }
 
+/* ---------- Base64 ---------- */
 function encodeBase64() {
-  const input = document.getElementById('baseInput').value;
-  document.getElementById('baseOutput').value = btoa(unescape(encodeURIComponent(input)));
+  const v = document.getElementById('baseInput').value;
+  document.getElementById('baseOutput').value = btoa(unescape(encodeURIComponent(v)));
 }
-
 function decodeBase64() {
-  const input = document.getElementById('baseInput').value;
+  const v = document.getElementById('baseInput').value.trim();
   try {
-    document.getElementById('baseOutput').value = decodeURIComponent(escape(atob(input)));
-  } catch(e) {
-    alert('Base64 格式错误');
-  }
+    document.getElementById('baseOutput').value = decodeURIComponent(escape(atob(v)));
+  } catch (e) { alert('不是合法的 Base64'); }
+}
+function swapBase64() {
+  const a = document.getElementById('baseInput');
+  const b = document.getElementById('baseOutput');
+  const t = a.value; a.value = b.value; b.value = t;
 }
 
+/* ---------- URL ---------- */
+function urlEncode() {
+  const v = document.getElementById('urlInput').value;
+  document.getElementById('urlOut').textContent = encodeURIComponent(v);
+}
+function urlDecode() {
+  const v = document.getElementById('urlInput').value;
+  try { document.getElementById('urlOut').textContent = decodeURIComponent(v); }
+  catch (e) { showToast('不是合法的编码'); }
+}
+function urlTogglePart() {
+  const v = document.getElementById('urlInput').value;
+  const q = v.indexOf('?') >= 0 ? v.slice(v.indexOf('?') + 1) : v;
+  document.getElementById('urlOut').textContent = '参数段：' + q;
+}
+
+/* ---------- 密码 ---------- */
 function generatePwd() {
-  const len = parseInt(document.getElementById('pwdLength').value);
+  const len = parseInt(document.getElementById('pwdLength').value, 10);
   let chars = '';
   if (document.getElementById('pwdUpper').checked) chars += 'ABCDEFGHJKLMNPQRSTUVWXYZ';
   if (document.getElementById('pwdLower').checked) chars += 'abcdefghijkmnpqrstuvwxyz';
   if (document.getElementById('pwdNum').checked) chars += '23456789';
-  if (document.getElementById('pwdSymbol').checked) chars += '!@#$%^&*';
-  
+  if (document.getElementById('pwdSymbol').checked) chars += '!@#$%^&*()-_=+';
+  if (!chars) { showToast('至少勾一类字符'); return; }
+  if (document.getElementById('pwdNoAmb').checked) chars = chars.replace(/[IlO0]/g, '');
+  const buf = new Uint32Array(len);
+  crypto.getRandomValues(buf);
   let pwd = '';
-  for (let i = 0; i < len; i++) {
-    pwd += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
+  for (let i = 0; i < len; i++) pwd += chars[buf[i] % chars.length];
   document.getElementById('pwdResult').textContent = pwd;
+}
+
+/* ---------- 时间戳 ---------- */
+function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+function tsToDate() {
+  const raw = document.getElementById('tsInput').value.trim();
+  let n = Number(raw);
+  if (!isFinite(n) || String(n) === '') { document.getElementById('tsOut').textContent = '这不是时间戳。'; return; }
+  if (n > 1e11) n = Math.floor(n / 1000);
+  const d = new Date(n * 1000);
+  document.getElementById('tsOut').innerHTML =
+    '本地：' + d.toLocaleString('zh-CN', { hour12: false }) +
+    '<br>UTC：' + d.toISOString().replace('T', ' ').slice(0, 19) +
+    '<br>星期：' + '日一二三四五六'[d.getDay()] +
+    '<br>距今：' + timeAgo(n);
+}
+function tsToStamp() {
+  const raw = document.getElementById('tsInput').value.trim();
+  const d = new Date(raw.replace(/-/g, '/'));
+  if (isNaN(d.getTime())) { document.getElementById('tsOut').textContent = '日期认不出来。'; return; }
+  document.getElementById('tsOut').innerHTML =
+    '秒：' + Math.floor(d.getTime() / 1000) +
+    '<br>毫秒：' + d.getTime() +
+    '<br>本地：' + d.toLocaleString('zh-CN', { hour12: false });
+}
+function tsNow() {
+  document.getElementById('tsInput').value = Math.floor(Date.now() / 1000);
+  tsToDate();
+}
+function timeAgo(sec) {
+  const d = Math.floor(Date.now() / 1000) - sec;
+  const a = Math.abs(d);
+  const s = a < 60 ? a + ' 秒' : a < 3600 ? Math.floor(a / 60) + ' 分钟' : a < 86400 ? Math.floor(a / 3600) + ' 小时' : Math.floor(a / 86400) + ' 天';
+  return d >= 0 ? s + '前' : s + '后';
+}
+
+/* ---------- 字数 ---------- */
+function wcRun() {
+  const v = document.getElementById('wcInput').value;
+  const chars = v.length;
+  const noSpace = v.replace(/\s/g, '').length;
+  const han = (v.match(/[\u4e00-\u9fa5]/g) || []).length;
+  const words = (v.match(/[A-Za-z]+/g) || []).length;
+  const lines = v ? v.split('\n').length : 0;
+  const mins = Math.max(1, Math.round(han / 300 + words / 200)) ;
+  document.getElementById('wcOut').innerHTML =
+    '<div><b style="font-size:1.5rem;">' + han + '</b><br><span class="tnote">汉字</span></div>' +
+    '<div><b style="font-size:1.5rem;">' + chars + '</b><br><span class="tnote">字符（含空格）</span></div>' +
+    '<div><b style="font-size:1.5rem;">' + noSpace + '</b><br><span class="tnote">去掉空白</span></div>' +
+    '<div><b style="font-size:1.5rem;">' + words + '</b><br><span class="tnote">英文词</span></div>' +
+    '<div><b style="font-size:1.5rem;">' + lines + '</b><br><span class="tnote">行</span></div>' +
+    '<div><b style="font-size:1.5rem;">' + mins + '</b><br><span class="tnote">约读几分钟</span></div>';
+}
+
+/* ---------- 颜色 ---------- */
+function clParse(s) {
+  s = s.trim().toLowerCase();
+  let m;
+  if ((m = s.match(/^#?([0-9a-f]{6})$/))) {
+    const h = m[1];
+    return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) };
+  }
+  if ((m = s.match(/^#?([0-9a-f]{3})$/))) {
+    const h = m[1].split('').map(c => c + c).join('');
+    return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) };
+  }
+  if ((m = s.match(/rgb\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/))) return { r: +m[1], g: +m[2], b: +m[3] };
+  if ((m = s.match(/hsl\s*\(\s*(\d+)\s*,\s*(\d+)%\s*,\s*(\d+)%\s*\)/))) {
+    return hsl2rgb(+m[1], +m[2], +m[3]);
+  }
+  return null;
+}
+function hsl2rgb(h, s, l) {
+  h /= 360; s /= 100; l /= 100;
+  const f = (p, q, t) => {
+    if (t < 0) t += 1; if (t > 1) t -= 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  };
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  return { r: Math.round(f(p, q, h + 1 / 3) * 255), g: Math.round(f(p, q, h) * 255), b: Math.round(f(p, q, h - 1 / 3) * 255) };
+}
+function rgb2hsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+  let h = 0, s = 0, l = (mx + mn) / 2;
+  if (mx !== mn) {
+    const d = mx - mn;
+    s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+    if (mx === r) h = (g - b) / d + (g < b ? 6 : 0);
+    else if (mx === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h /= 6;
+  }
+  return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+}
+function clRun() {
+  const s = document.getElementById('clInput').value;
+  const c = clParse(s);
+  if (!c) { document.getElementById('clOut').textContent = '认不出这个颜色写法。'; return; }
+  const hex = '#' + [c.r, c.g, c.b].map(x => ('0' + Math.max(0, Math.min(255, x)).toString(16)).slice(-2)).join('');
+  const hsl = rgb2hsl(c.r, c.g, c.b);
+  document.getElementById('clSwatch').style.background = hex;
+  document.getElementById('clOut').innerHTML =
+    'HEX：<b>' + hex + '</b><br>RGB：rgb(' + c.r + ', ' + c.g + ', ' + c.b + ')<br>' +
+    'HSL：hsl(' + hsl.h + ', ' + hsl.s + '%, ' + hsl.l + '%)<br>' +
+    '<span class="tnote">亮度 ' + Math.round((c.r * 299 + c.g * 587 + c.b * 114) / 2550 * 100) + '%（299/587/114 加权）</span>';
+}
+
+/* ---------- 单位 ---------- */
+const U_TAB = {
+  len: { label: '长度', base: 'm', units: { 'm': 1, 'cm': 0.01, 'mm': 0.001, 'km': 1000, 'in': 0.0254, 'ft': 0.3048, 'mi': 1609.344, '里': 500 } },
+  wt: { label: '重量', base: 'kg', units: { 'kg': 1, 'g': 0.001, 'mg': 1e-6, 't': 1000, 'lb': 0.45359237, 'oz': 0.028349523125, '斤': 0.5 } },
+  tmp: { label: '温度', base: 'C', units: { 'C': 'C', 'F': 'F', 'K': 'K' } }
+};
+function uConv(kind, v, from, to) {
+  if (kind === 'tmp') {
+    let c = from === 'C' ? v : from === 'F' ? (v - 32) * 5 / 9 : v - 273.15;
+    return to === 'C' ? c : to === 'F' ? c * 9 / 5 + 32 : c + 273.15;
+  }
+  return v * U_TAB[kind].units[from] / U_TAB[kind].units[to];
+}
+function uInit() {
+  uFill();
+  document.getElementById('uVal').value = '1';
+  setTimeout(uRun, 0);
+}
+function uFill() {
+  const kind = document.getElementById('uKind').value;
+  const sel = document.getElementById('uFrom');
+  sel.innerHTML = Object.keys(U_TAB[kind].units).map(u => '<option>' + u + '</option>').join('');
+}
+function uRun() {
+  const kind = document.getElementById('uKind').value;
+  const v = parseFloat(document.getElementById('uVal').value);
+  const from = document.getElementById('uFrom').value;
+  if (!isFinite(v)) { document.getElementById('uOut').textContent = '先填一个数。'; return; }
+  const us = Object.keys(U_TAB[kind].units);
+  document.getElementById('uOut').innerHTML = us.map(u => {
+    if (u === from) return '<div><span class="tnote">' + u + '</span>　' + v + '</div>';
+    const r = uConv(kind, v, from, u);
+    const txt = Math.abs(r) >= 1e6 || (Math.abs(r) < 1e-4 && r !== 0) ? r.toExponential(3) : (Math.round(r * 1e6) / 1e6);
+    return '<div><span class="tnote">' + u + '</span>　' + txt + '</div>';
+  }).join('');
+}
+
+/* ---------- Markdown ---------- */
+function mdEsc(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function mdRun() {
+  const raw = document.getElementById('mdInput').value;
+  const out = document.getElementById('mdOut');
+  const lines = raw.split('\n');
+  let html = '', inList = false;
+  const inline = s => mdEsc(s)
+    .replace(/`([^`]+)`/g, '<code style="background:var(--bg-hover);padding:1px 5px;border-radius:4px;">$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" style="color:var(--main);">$1</a>');
+  for (const ln of lines) {
+    const h = ln.match(/^#{1,4}\s+(.*)$/);
+    const li = ln.match(/^[-*]\s+(.*)$/);
+    if (inList && !li) { html += '</ul>'; inList = false; }
+    if (h) {
+      const n = h[1] ? ln.match(/^#+/)[0].length : 1;
+      html += '<h' + n + ' style="margin:14px 0 8px;font-size:' + (2.2 - n * 0.22) + 'rem;">' + inline(h[1]) + '</h' + n + '>';
+    } else if (li) {
+      if (!inList) { html += '<ul style="padding-left:20px;">'; inList = true; }
+      html += '<li>' + inline(li[1]) + '</li>';
+    } else if (ln.trim() === '') {
+      html += '';
+    } else {
+      html += '<p style="margin:8px 0;">' + inline(ln) + '</p>';
+    }
+  }
+  if (inList) html += '</ul>';
+  out.innerHTML = html || '<p class="tnote">左边写，右边看。</p>';
+}
+
+/* ---------- 正则 ---------- */
+function reRun() {
+  const pat = document.getElementById('rePat').value;
+  const flags = document.getElementById('reFlags').value || 'g';
+  const src = document.getElementById('reInput').value;
+  const out = document.getElementById('reOut');
+  if (!pat) { out.textContent = '写一条正则。'; return; }
+  let re;
+  try { re = new RegExp(pat, flags.includes('g') ? flags : flags + 'g'); }
+  catch (e) { out.textContent = '正则写错了：' + e.message; return; }
+  const ms = [...src.matchAll(re)];
+  if (!ms.length) { out.innerHTML = '<span class="tnote">没有命中。</span>'; return; }
+  let pos = 0, html = '';
+  for (const m of ms) {
+    html += mdEsc(src.slice(pos, m.index));
+    html += '<mark style="background:var(--accent);color:#fff;border-radius:3px;padding:0 2px;">' + mdEsc(m[0]) + '</mark>';
+    pos = m.index + m[0].length;
+    if (m[0] === '') pos++;
+  }
+  html += mdEsc(src.slice(pos));
+  out.innerHTML = '<div class="tnote" style="margin-bottom:8px;">命中 ' + ms.length + ' 处</div>' +
+    '<div style="white-space:pre-wrap;">' + html + '</div>';
+}
+
+/* ---------- 番茄钟 ---------- */
+let pmLeft = 25 * 60, pmTimer = null, pmTotal = 25 * 60, pmEnd = 0, pmRest = false;
+function pmPaint() {
+  const m = Math.floor(pmLeft / 60), s = pmLeft % 60;
+    document.getElementById('pmClock').textContent = pad2(m) + ':' + pad2(s);
+  document.getElementById('pmMode').textContent = pmRest ? '休息 5 分钟' : '专注 25 分钟';
+}
+function pmStart() {
+  if (pmTimer) return;
+  pmEnd = Date.now() + pmLeft * 1000;
+  pmTimer = setInterval(() => {
+    pmLeft = Math.max(0, Math.round((pmEnd - Date.now()) / 1000));
+    pmPaint();
+    if (pmLeft <= 0) { clearInterval(pmTimer); pmTimer = null; showToast(pmRest ? '休息结束' : '这一格做完了'); }
+  }, 500);
+}
+function pmPause() {
+  if (pmTimer) { clearInterval(pmTimer); pmTimer = null; }
+}
+function pmReset() {
+  pmPause();
+  pmRest = false; pmTotal = 25 * 60; pmLeft = pmTotal;
+  if (document.getElementById('pmClock')) pmPaint();
+}
+function pmSwitch() {
+  pmPause();
+  pmRest = !pmRest; pmTotal = pmRest ? 5 * 60 : 25 * 60; pmLeft = pmTotal;
+  pmPaint();
+}
+
+/* ---------- 文本对比 ---------- */
+function dfRun() {
+  const A = document.getElementById('dfA').value.split('\n');
+  const B = document.getElementById('dfB').value.split('\n');
+  const out = document.getElementById('dfOut');
+  if (A.length * B.length > 4e6) { out.textContent = '太长，先分段比。'; return; }
+  const n = A.length, m = B.length;
+  const dp = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    dp[i][j] = A[i] === B[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const rows = [];
+  let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (A[i] === B[j]) { rows.push(['=', A[i]]); i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) { rows.push(['-', A[i]]); i++; }
+    else { rows.push(['+', B[j]]); j++; }
+  }
+  while (i < n) rows.push(['-', A[i++]])
+  while (j < m) rows.push(['+', B[j++]])
+  let add = 0, del = 0, same = 0, html = '';
+  for (const [t, s] of rows) {
+    if (t === '+') { add++; html += '<div style="background:rgba(80,180,120,.14);padding:1px 6px;"><b>+</b> ' + mdEsc(s) + '</div>'; }
+    else if (t === '-') { del++; html += '<div style="background:rgba(200,90,90,.14);padding:1px 6px;"><b>-</b> ' + mdEsc(s) + '</div>'; }
+    else { same++; html += '<div style="color:var(--text-dim);padding:1px 6px;">  ' + mdEsc(s) + '</div>'; }
+  }
+  out.innerHTML = '<div class="tnote" style="margin-bottom:8px;">新增 ' + add + ' 行 / 删除 ' + del + ' 行 / 未动 ' + same + ' 行</div>' + html;
+}
+function dfSwap() {
+  const a = document.getElementById('dfA'), b = document.getElementById('dfB');
+  const t = a.value; a.value = b.value; b.value = t;
+}
+
+/* ---------- 路径体检 ---------- */
+const PK_RULE = {
+  E001: ['写死了绝对路径', '把根写成 BASE = Path(__file__).resolve().parent，再用 BASE / "子路径"。盘符一换，代码就死。'],
+  W001: ['裸 open 依赖当前目录', 'open 的参数指到 BASE 上。不然它读到哪个文件，取决于你在哪儿按的启动。'],
+  W002: ['反斜杠手拼路径', '用 Path(a) / b 或 os.path.join(a, b)。手拼反斜杠，换个平台就断。'],
+  W003: ['chdir 之后再读相对路径', 'chdir 会改全局状态，别的模块跟着一起错。把根算出来传给函数，别靠进程状态。']
+};
+
+function pkSample() {
+  document.getElementById('pkIn').value = [
+    'import os, sys',
+    'from pathlib import Path',
+    '',
+    'def load():',
+    '    with open("E:\\\\lab\\\\data\\\\sample.csv", encoding="utf-8") as f:',
+    '        return f.read()',
+    '',
+    'def save(name):',
+    '    with open("out.txt", "w") as f:',
+    '        f.write(name)',
+    '',
+    'def old_way():',
+    '    os.chdir("D:\\\\lab")',
+    '    return open("config.ini").read()',
+    '',
+    'def join_bad(d):',
+    '    return "logs\\\\" + d + "\\\\run.log"'
+  ].join('\n');
+}
+function pkClear() {
+  document.getElementById('pkIn').value = '';
+  document.getElementById('pkOut').innerHTML = '';
+}
+function pkRulesCard() {
+  document.getElementById('pkOut').innerHTML =
+    '<div class="tres">' +
+    Object.keys(PK_RULE).map(k =>
+      '<div class="tk-hit"><b>' + k + '</b> · ' + PK_RULE[k][0] +
+      '<div class="tnote" style="margin-top:4px;">' + PK_RULE[k][1] + '</div></div>'
+    ).join('') + '</div>';
+}
+function pkScan() {
+  const src = document.getElementById('pkIn').value;
+  const out = document.getElementById('pkOut');
+  if (!src.trim()) { out.innerHTML = '<p class="tnote">先粘点代码。</p>'; return; }
+  const lines = src.split('\n');
+  const hits = [];
+  lines.forEach((ln, idx) => {
+    const code = ln.replace(/#.*$/, '');
+    if (!code.trim()) return;
+    // E001 绝对路径字面量
+    if (/["'][A-Za-z]:[\\/]/.test(code) || /["']\/(Users|home|mnt|opt|srv|var|root)\//.test(code)) hits.push([idx + 1, 'E001', ln]);
+    // W003 chdir
+    if (/os\.chdir\s*\(/.test(code)) hits.push([idx + 1, 'W003', ln]);
+    // W001 裸 open 单参
+    const mo = code.match(/\bopen\s*\(\s*["']([^"']*)["']\s*\)/);
+    if (mo && !/[\\/]/.test(mo[1]) && !/["'][A-Za-z]:/.test(code)) hits.push([idx + 1, 'W001', ln]);
+    // W002 反斜杠拼接
+    if (/["'][^"']*\\["']\s*\+/.test(code) || /["'][^"']*\\["']\s*\+\s*[A-Za-z_]/.test(code)) hits.push([idx + 1, 'W002', ln]);
+  });
+  if (!hits.length) {
+    out.innerHTML = '<div class="tres"><b>这一遍没扫到问题。</b><div class="tnote" style="margin-top:6px;">' +
+      '扫了 ' + lines.length + ' 行。没命中不等于没问题——示意版只认这四类写法。</div></div>' +
+      '<div class="trow"><button class="tbtn" onclick="copyText(\'pkCmd\')">复制命令</button></div>' +
+      '<div class="tres" style="margin-top:10px;"><div class="tk-code" id="pkCmd">python check_paths.py --root .\npython fix_paths.py --root .        # 先看 diff\npython fix_paths.py --root . --apply</div></div>';
+    return;
+  }
+  const eN = hits.filter(h => h[1][0] === 'E').length;
+  const wN = hits.length - eN;
+  let html = '<div class="tres" style="margin-bottom:12px;"><b>扫了 ' + lines.length + ' 行，命中 ' + hits.length +
+    ' 处</b><div class="tnote" style="margin-top:6px;">E 级 ' + eN + ' 处（会拦提交）· W 级 ' + wN + ' 处（先看，再决定改不改）</div></div>';
+  hits.forEach(h => {
+    const r = PK_RULE[h[1]];
+    html += '<div class="tk-hit"><div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;">' +
+      '<b>' + h[1] + '</b><span class="tnote">第 ' + h[0] + ' 行</span><span>' + r[0] + '</span></div>' +
+      '<div class="tk-code" style="margin:6px 0;">' + mdEsc(h[2].trim().slice(0, 100)) + '</div>' +
+      '<div class="tnote">' + r[1] + '</div></div>';
+  });
+  html += '<div class="trow"><button class="tbtn pri" onclick="copyText(\'pkCmd\')">复制修复命令</button>' +
+    '<button class="tbtn" onclick="pkRulesCard()">看四条规矩</button></div>' +
+    '<div class="tres" style="margin-top:10px;"><div class="tk-code" id="pkCmd">python check_paths.py --root .\npython fix_paths.py --root .        # 先看 diff\npython fix_paths.py --root . --apply</div></div>';
+  out.innerHTML = html;
 }
 
 function closeModal() {
   document.getElementById('toolModal').classList.remove('open');
 }
-
 document.getElementById('toolModal').addEventListener('click', (e) => {
   if (e.target.id === 'toolModal') closeModal();
 });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+});
+
 </script>
 
 </body>

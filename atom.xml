@@ -53,6 +53,7 @@
 <p>衡，是让规矩互相顶着——门禁与便利之间，一直调整，始终在中间。</p>
 <p>观照，是对自己工具的反思：刚写好的检查器，第二天就该被下一层检查。</p>
 <p>宇宙观想，是知道这一层永远还能被改掉，所以不必把它写死。</p>
+<p style="margin-top:28px;padding-left:14px;border-left:3px solid var(--border);color:var(--text-dim);font-size:.92rem;line-height:1.9;">这套规矩有一版能直接试的示意体检器：<a href="/tools/" style="color:var(--main);">工具箱 · 路径体检</a>，粘一段 Python 代码进去就能扫。真检查器仍在仓库里跑。</p>
 ]]>
     </content>
     <id>https://medianigray.github.io/posts/0a3f6543</id>
