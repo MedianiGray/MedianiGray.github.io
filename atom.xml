@@ -17,63 +17,51 @@
     </author>
     <category term="思想文章" scheme="https://medianigray.github.io/categories/%E6%80%9D%E6%83%B3%E6%96%87%E7%AB%A0/"/>
     <category term="器用" scheme="https://medianigray.github.io/tags/%E5%99%A8%E7%94%A8/"/>
-    <category term="道元" scheme="https://medianigray.github.io/tags/%E9%81%93%E5%85%83/"/>
+    <category term="自反" scheme="https://medianigray.github.io/tags/%E8%87%AA%E5%8F%8D/"/>
     <category term="可逆" scheme="https://medianigray.github.io/tags/%E5%8F%AF%E9%80%86/"/>
     <category term="极简" scheme="https://medianigray.github.io/tags/%E6%9E%81%E7%AE%80/"/>
     <content>
-      <![CDATA[<div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;此文已更新&quot;,&quot;messageNext&quot;:&quot;天，内容可能过时&quot;,&quot;postUpdate&quot;:&quot;2026-11-29 12:00:00&quot;}" hidden></div><h2 id="机房的窟窿"><a href="#机房的窟窿" class="headerlink" title="机房的窟窿"></a>机房的窟窿</h2>
+      <![CDATA[<div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;此文已更新&quot;,&quot;messageNext&quot;:&quot;天，内容可能过时&quot;,&quot;postUpdate&quot;:&quot;2026-11-29 12:00:00&quot;}" hidden></div><h2 id="机房里的窟窿"><a href="#机房里的窟窿" class="headerlink" title="机房里的窟窿"></a>机房里的窟窿</h2>
 <p>机房那批 Python 脚本，一开始只有一条要求：别把路径写死。</p>
-<p>检查器扫出 open(r"E:\…")；修复器把它改成 BASE / "a.txt"；再往上加了报告、门禁、基线冻结。</p>
-<p>做到第五层才发现，问题不是"有没有写死"。</p>
-<p>是这套东西自己在长——每加一层，上一层就可能被新的一层踩坏。</p>
+<p>检查器扫出 open(r"E:\…")，修复器把它改成 BASE / "a.txt"；再往上加了报告、门禁、基线冻结。</p>
+<p>做到第五层才发现，问题不是"有没有写死"，是这套东西自己在长——每加一层，上一层就可能被新的一层踩坏。</p>
 <span id="more"></span>
 
-<h2 id="四条规矩"><a href="#四条规矩" class="headerlink" title="四条规矩"></a>四条规矩，是被坑出来的</h2>
-<p><strong>可逆。</strong></p>
+<h2 id="四条规矩"><a href="#四条规矩" class="headerlink" title="四条规矩"></a>四条规矩，是坑出来的</h2>
+<p><strong>先留一条退路。</strong></p>
 <p>修复器默认只打印 diff，加 --apply 才落盘，落盘前留一份 .bak。</p>
-<p>凡是"改"，都得先留出"不改"的口子。</p>
-<p>这是道元第一则，有无相生。</p>
-<p><strong>制衡。</strong></p>
-<p>不靠自觉，靠一个会拦你的钩子：pre-commit 里跑检查器，E 级 exit=1 就提交不上去。</p>
-<p>可老项目一上船，就会被历史问题全量拦死。</p>
-<p>于是加了 baseline：先把存量冻结，只拦新增。</p>
-<p>门禁和便利互相顶着，才对得住。这是相克相成。</p>
-<p><strong>顺直觉。</strong></p>
-<p>报错给规则码，也给修法。</p>
-<p>E001 是 open 里写死了绝对路径，W001 是裸 open 依赖 cwd。</p>
-<p>人看一眼就知道该怎么改。</p>
-<p>比基线时不按行号，按（文件、规则码、片段）——行号会漂。</p>
-<p>这是道法自然。</p>
-<p><strong>少即是多。</strong></p>
-<p>检查器只做 ast 静态扫描，不碰语义；语义不唯一的，明确不自动改。</p>
-<p>一个入口 pathkit，其余全部转发，不重写逻辑。</p>
-<p>这是极简而用。</p>
+<p>凡是"改"，都得先给"不改"留个口子。这不是谨慎——改错的时候，你得能原样退回去。</p>
+<p><strong>靠钩子，不靠自觉。</strong></p>
+<p>pre-commit 里跑检查器，E 级 exit=1，就提交不上去。</p>
+<p>可老项目一上船，会被历史问题整片拦死；于是加 baseline，先把存量冻住，只拦新增。</p>
+<p>门禁和便利得互相顶着：哪边松一点，另一边立刻变形。</p>
+<p><strong>报错要能照着改。</strong></p>
+<p>E001 是 open 里写死了绝对路径，W001 是裸 open 依赖 cwd，每条都配一句修法。</p>
+<p>比基线时不按行号，按（文件、规则码、片段）——行号会漂，片段不漂。</p>
+<p><strong>只碰确定的那一层。</strong></p>
+<p>检查器只做 ast 静态扫描，不碰语义；语义不唯一的地方，明确不自动改。</p>
+<p>一个入口 pathkit，其余全部转发，不重写逻辑。能少一层就少一层，每多一层，都是下一次踩坏自己的机会。</p>
 
 <h2 id="验收之外"><a href="#验收之外" class="headerlink" title="验收之外"></a>验收之外</h2>
 <p>四条规矩能写成断言，能进 CI，能过。</p>
 <p>但它们不解释为什么要做这套东西。</p>
-<p>机房里真正的问题，往往不是路径写错。</p>
-<p>是人在深夜翻目录时那口气——明明是同一台机器，昨天还能跑。</p>
-<p>工具是手，不是目的。</p>
-<p>它存在的理由，不是证明会写脚本，是让人少一次在深夜翻找。</p>
+<p>机房里真正的问题，往往不是路径写错，是人在深夜翻目录时那口气——明明是同一台机器，昨天还能跑。</p>
+<p>工具是手，不是目的。它存在的理由，不是证明会写脚本，是让人少一次在深夜翻找。</p>
 
 <h2 id="归到观照"><a href="#归到观照" class="headerlink" title="归到观照"></a>归到观照</h2>
-<p>写完这一层才明白，那三条路不是讲给别人听的。</p>
-<p>衡，是制衡——在两个极端之间一直调整。</p>
-<p>观照，是对自己工具的反思——刚写好的检查器，第二天就该被下一层检查。</p>
-<p>宇宙观想，是知道这一层永远还能被改掉。</p>
-<hr>
-<p><em>《元的基本概念》把道元写成四条原则。落在机房里，它们就是这四条规矩。</em></p>
+<p>把这一层做完才明白，那三条路不是讲给别人听的。</p>
+<p>衡，是让规矩互相顶着——门禁与便利之间，一直调整，始终在中间。</p>
+<p>观照，是对自己工具的反思：刚写好的检查器，第二天就该被下一层检查。</p>
+<p>宇宙观想，是知道这一层永远还能被改掉，所以不必把它写死。</p>
 ]]>
     </content>
     <id>https://medianigray.github.io/posts/0a3f6543</id>
     <link href="https://medianigray.github.io/posts/0a3f6543"/>
     <published>2026-11-29T04:00:00.000Z</published>
     <summary>
-      <![CDATA[<div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;此文已更新&quot;,&quot;messageNext&quot;:&quot;天，内容可能过时&quot;,&quot;postUpdate&quot;:&quot;2026-11-29 12:00:00&quot;}" hidden></div><h2 id="机房的窟窿"><a href="#机房的窟窿" class="headerlink" title="机房的窟窿"></a>机房的窟窿</h2>
-<]]>
+      <![CDATA[<div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;此文已更新&quot;,&quot;messageNext&quot;:&quot;天，内容可能过时&quot;,&quot;postUpdate&quot;:&quot;2026-11-29 12:00:00&quot;}" hidden></div><h2 id="机房里的窟窿"><a href="#机房里的窟窿" class="headerlink" title="机房里的窟窿"></a>机房里的窟窿</h]]>
     </summary>
-    <title>器用四则：脚本里的道元</title>
+    <title>器用：让脚本拦住自己</title>
     <updated>2026-11-29T04:00:00.000Z</updated>
   </entry>
   <entry>
