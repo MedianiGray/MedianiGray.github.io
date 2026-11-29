@@ -328,6 +328,10 @@ body {
   .sidebar-left, .sidebar-right { display: none; }
 }
 </style>
+<style id="mz-note-style">
+.feed-note,.tools-note{margin:0 0 18px;padding:12px 16px;border-left:2px solid var(--main,#689F89);background:var(--bg-card,rgba(255,255,255,.04));border-radius:10px;font-size:.85rem;line-height:1.85;color:var(--text-dim,#7a8595)}
+.feed-note b,.tools-note b{color:var(--text,#e8edf2);font-weight:600;margin-right:8px}
+</style>
 </head>
 <body>
 <div class="toast" id="toast"></div>
@@ -359,6 +363,7 @@ body {
     </div>
   </aside>
   <main class="feed">
+    <div class="feed-note"><b>同频相聚</b>这里不按热度排座次。留得下慢话，才聚得起人。</div>
     <div class="feed-header">
       <div class="tabs">
         <div class="tab active" onclick="switchTab(this, '最新')">最新</div>
