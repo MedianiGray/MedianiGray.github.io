@@ -162,6 +162,10 @@ body {
   .layout { grid-template-columns: 1fr; }
   .sidebar { display: none; }
 }
+
+a.note-card { display: block; text-decoration: none; color: var(--text); }
+a.note-card h4 { color: var(--text); }
+.tree-item.is-link { display: block; text-decoration: none; color: var(--text-dim); }
 </style>
 <link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://medianigray.github.io/"}, {"@type": "ListItem", "position": 2, "name": "知识求索", "item": "https://medianigray.github.io/knowledge/"}]}</script><meta property="og:type" content="website"><meta property="og:title" content="知识求索"><meta property="og:url" content="https://medianigray.github.io/knowledge/"><meta property="og:site_name" content="MedianiGray的博客hub"><meta property="og:description" content="技术是载体，哲学是内核，人是终极。MedianiGray 的思想随笔：向内观照的思考，也留技术折腾的痕迹。"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://medianigray.github.io/img/og-cover.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="MedianiGray的博客hub — 技术是载体，哲学是内核，人是终极"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="知识求索"><meta name="twitter:description" content="技术是载体，哲学是内核，人是终极。MedianiGray 的思想随笔：向内观照的思考，也留技术折腾的痕迹。"><meta name="twitter:image" content="https://medianigray.github.io/img/og-cover.png"><meta name="theme-color" content="#0d1014"></head>
 <body>
@@ -175,147 +179,75 @@ body {
 
 <div class="layout">
   <aside class="sidebar">
-    <h3>知识体系</h3>
-    <div class="tree-item active" onclick="selectTopic(this, '全部')">📚 全部笔记</div>
-    <div class="tree-item" onclick="selectTopic(this, '哲学')">☯ 哲学思考</div>
+    <div class="tree-item active" data-g="all" onclick="pick(this)">全部 · 4 篇</div>
+    <div class="tree-item" data-g="衡" onclick="pick(this)">01 衡 · 1 篇</div>
+    <div class="tree-item" data-g="观照" onclick="pick(this)">02 观照 · 2 篇</div>
+    <div class="tree-item" data-g="宇宙观想" onclick="pick(this)">03 宇宙观想 · 1 篇</div>
     <div class="tree-child">
-      <div class="tree-item" onclick="selectTopic(this, '道家')">老子与道家</div>
-      <div class="tree-item" onclick="selectTopic(this, '禅宗')">禅宗与观照</div>
+      <a class="tree-item is-link" href="/archives/">按时间归档</a>
+      <a class="tree-item is-link" href="/tags/">按标签浏览</a>
+      <a class="tree-item is-link" href="/search/">全文搜索</a>
     </div>
-    <div class="tree-item" onclick="selectTopic(this, '技术')">⚙️ 技术笔记</div>
-    <div class="tree-child">
-      <div class="tree-item" onclick="selectTopic(this, '前端')">前端开发</div>
-      <div class="tree-item" onclick="selectTopic(this, '架构')">系统架构</div>
-    </div>
-    <div class="tree-item" onclick="selectTopic(this, '生活')">🌿 生活随笔</div>
   </aside>
 
   <main class="content">
     <div class="content-header">
-      <h1 id="contentTitle">全部笔记</h1>
-      <p>探索知识的边界，记录思考的痕迹</p>
+      <h1 id="contentTitle">全部 · 4 篇</h1>
+      <div class="search-box"><input id="q" type="search" placeholder="在这 4 篇里搜标题、标签或摘要"></div>
     </div>
-
-    <div class="search-box">
-      <input type="text" placeholder="搜索笔记..." id="searchInput">
-    </div>
-
-    <div class="note-list">
-      <div class="note-card">
-        <h4>观照：在思考中看见思考本身</h4>
-        <p>思考的人是谁？能思考的那个，本身不被思考所思考。这是一个永远在超越的态度。</p>
-        <div class="note-meta">
-          <span>🏷️ 哲学</span>
-          <span>📅 2026-09-20</span>
-          <span>⏱️ 5分钟阅读</span>
-          <span>👁️ 986</span>
-        </div>
-      </div>
-
-      <div class="note-card">
-        <h4>衡：不偏不倚的中道</h4>
-        <p>在两极之间找到那个平衡点，不是折中，不是和稀泥，而是看清两边的局限后做出的自然选择。</p>
-        <div class="note-meta">
-          <span>🏷️ 哲学</span>
-          <span>📅 2026-09-21</span>
-          <span>⏱️ 6分钟阅读</span>
-          <span>👁️ 1,247</span>
-        </div>
-      </div>
-
-      <div class="note-card">
+    <div class="note-list" id="list">
+      <a class="note-card" href="/posts/a452e502.html" data-group="衡" data-k="衡：不偏不倚的中间 在两个极端之间一直调整，始终在中间。不是折中，不是和稀泥，是看清两边的局限之后，那个刚好的点。 衡 · 平衡 · 中道 哲学随笔">
+        <h4>衡：不偏不倚的中间</h4>
+        <p>在两个极端之间一直调整，始终在中间。不是折中，不是和稀泥，是看清两边的局限之后，那个刚好的点。</p>
+        <div class="note-meta"><span>哲学随笔</span><span>2026-09-20</span><span>约 2 分钟</span><span>衡 · 平衡 · 中道</span></div>
+      </a>
+      <a class="note-card" href="/posts/e378063f.html" data-group="观照" data-k="观照：一种永远在超越的态度 对任何既定形式的反思。看见自己正在思考，才算真的开始；一旦说“这就是终极”，观照就开始反思“终极”本身。 观照 · 自反 · 超越 思想文章">
+        <h4>观照：一种永远在超越的态度</h4>
+        <p>对任何既定形式的反思。看见自己正在思考，才算真的开始；一旦说“这就是终极”，观照就开始反思“终极”本身。</p>
+        <div class="note-meta"><span>思想文章</span><span>2026-09-20</span><span>约 2 分钟</span><span>观照 · 自反 · 超越</span></div>
+      </a>
+      <a class="note-card" href="/posts/0a3f6543.html" data-group="观照" data-k="器用：让脚本拦住自己 四条规矩从机房的坑里长出来：先留退路、靠钩子不靠自觉、报错要能照着改、只碰确定的那一层。工具是手，不是目的。 器用 · 自反 · 可逆 · 极简 思想文章">
+        <h4>器用：让脚本拦住自己</h4>
+        <p>四条规矩从机房的坑里长出来：先留退路、靠钩子不靠自觉、报错要能照着改、只碰确定的那一层。工具是手，不是目的。</p>
+        <div class="note-meta"><span>思想文章</span><span>2026-11-29</span><span>约 4 分钟</span><span>器用 · 自反 · 可逆 · 极简</span></div>
+      </a>
+      <a class="note-card" href="/posts/f921d911.html" data-group="宇宙观想" data-k="宇宙观想：在宏大与微小之间 从 10⁻¹⁵ 米到 10²⁶ 米，人就在这中间，不多不少。你是宇宙，在通过你看它自己。 宇宙 · 观照 · 合一 宇宙观想">
         <h4>宇宙观想：在宏大与微小之间</h4>
-        <p>抬头看星空，低头看细胞。从10^-15米到10^26米，我们就在这中间，不多不少。</p>
-        <div class="note-meta">
-          <span>🏷️ 哲学</span>
-          <span>📅 2026-09-18</span>
-          <span>⏱️ 7分钟阅读</span>
-          <span>👁️ 1,563</span>
-        </div>
-      </div>
-
-      <div class="note-card">
-        <h4>极简而用：每个模块只做一件事</h4>
-        <p>最好的工具不是功能最多的那个，而是功能最少但把那件事做到极致的那个。</p>
-        <div class="note-meta">
-          <span>🏷️ 技术</span>
-          <span>📅 2026-09-17</span>
-          <span>⏱️ 4分钟阅读</span>
-          <span>👁️ 892</span>
-        </div>
-      </div>
-
-      <div class="note-card">
-        <h4>相克相成：系统内置的制衡机制</h4>
-        <p>单一模块必然失控，好的系统内置相互制衡的机制。如阴阳相推、负反馈自稳。</p>
-        <div class="note-meta">
-          <span>🏷️ 技术</span>
-          <span>📅 2026-09-16</span>
-          <span>⏱️ 9分钟阅读</span>
-          <span>👁️ 754</span>
-        </div>
-      </div>
-
-      <div class="note-card">
-        <h4>有无相生：功能的空模式</h4>
-        <p>任何功能必须有对应的"空"模式——可禁用、可撤销、可释放。</p>
-        <div class="note-meta">
-          <span>🏷️ 哲学</span>
-          <span>📅 2026-09-14</span>
-          <span>⏱️ 5分钟阅读</span>
-          <span>👁️ 1,102</span>
-        </div>
-      </div>
-
-      <div class="note-card">
-        <h4>顺应自然：交互如庖丁之刀</h4>
-        <p>交互与设计顺应人类直觉，不创造不必要的认知负担。好的技术如庖丁之刀。</p>
-        <div class="note-meta">
-          <span>🏷️ 设计</span>
-          <span>📅 2026-09-12</span>
-          <span>⏱️ 6分钟阅读</span>
-          <span>👁️ 678</span>
-        </div>
-      </div>
-
-      <div class="note-card">
-        <h4>合一：从碎片到整体</h4>
-        <p>所有的分开都是人为的，本来就是一体的。技术与艺术，理性与感性。</p>
-        <div class="note-meta">
-          <span>🏷️ 哲学</span>
-          <span>📅 2026-09-10</span>
-          <span>⏱️ 4分钟阅读</span>
-          <span>👁️ 845</span>
-        </div>
-      </div>
-    </div>/div>/div>/div>
+        <p>从 10⁻¹⁵ 米到 10²⁶ 米，人就在这中间，不多不少。你是宇宙，在通过你看它自己。</p>
+        <div class="note-meta"><span>宇宙观想</span><span>2026-09-20</span><span>约 2 分钟</span><span>宇宙 · 观照 · 合一</span></div>
+      </a>
+    </div>
   </main>
 </div>
 
 <script>
-function showToast(msg) {
-  const toast = document.createElement('div');
-  toast.style.cssText = 
-    position: fixed; top: 80px; left: 50%;
-    transform: translateX(-50%);
-    background: var(--main); color: white;
-    padding: 12px 24px; border-radius: 99px;
-    font-size: 0.9rem; z-index: 1000;
-  ;
-  toast.textContent = msg;
-  document.body.appendChild(toast);
-  setTimeout(() => toast.remove(), 2000);
+function filter(g, q) {
+  var n = 0;
+  var cards = document.querySelectorAll('#list .note-card');
+  for (var i = 0; i < cards.length; i++) {
+    var c = cards[i];
+    var okG = (g === 'all' || c.getAttribute('data-group') === g);
+    var okQ = !q || c.getAttribute('data-k').indexOf(q) >= 0;
+    var show = okG && okQ;
+    c.style.display = show ? '' : 'none';
+    if (show) n++;
+  }
+  document.getElementById('contentTitle').textContent = (g === 'all' ? '全部' : g) + ' · ' + n + ' 篇';
 }
-
-function selectTopic(el, name) {
-  document.querySelectorAll('.tree-item').forEach(i => i.classList.remove('active'));
+function pick(el) {
+  var items = document.querySelectorAll('.tree-item');
+  for (var i = 0; i < items.length; i++) items[i].classList.remove('active');
   el.classList.add('active');
-  document.getElementById('contentTitle').textContent = name;
-  showToast('切换到：' + name);
+  filter(el.getAttribute('data-g'), document.getElementById('q').value.trim().toLowerCase());
 }
+document.getElementById('q').addEventListener('input', function (e) {
+  var a = document.querySelector('.tree-item.active');
+  filter(a ? a.getAttribute('data-g') : 'all', e.target.value.trim().toLowerCase());
+});
 </script>
 
 </body>
+
 </html>
 
 
