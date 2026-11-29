@@ -1,10 +1,28 @@
 {
   "site": "https://medianigray.github.io",
-  "count": 4,
+  "count": 5,
   "hidden": [
     "a54cf915"
   ],
   "posts": [
+    {
+      "id": "0a3f6543",
+      "title": "器用四则：脚本里的道元",
+      "date": "2026-11-29",
+      "updated": "2026-11-29",
+      "pub": "2026-11-29T04:00:00.000Z",
+      "upd": "2026-11-29T04:00:00.000Z",
+      "category": "思想文章",
+      "tags": [
+        "器用",
+        "道元",
+        "可逆",
+        "极简"
+      ],
+      "path": "/posts/0a3f6543",
+      "listed": true,
+      "words": 823
+    },
     {
       "id": "a54cf915",
       "title": "媒体功能测试",
