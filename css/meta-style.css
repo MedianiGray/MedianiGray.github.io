@@ -1311,3 +1311,13 @@ body,
   }
 }
 
+/* === 2026-12-01 阅读微调：正文字号 / 行高 / 卡片底色（整段可删） === */
+:root { --global-font-size: 15px; }
+@media (max-width: 767px) { :root { --global-font-size: 16px; } }
+.mz-lead, .mz-next {
+  background: color-mix(in srgb, var(--card-bg) 92%, transparent) !important;
+  backdrop-filter: blur(6px);
+}
+#article-container { line-height: 1.9; }
+#article-container p { margin-bottom: 1.1em; }
+/* === 阅读微调结束 === */
