@@ -1,0 +1,44 @@
+# MedianiGray的博客hub
+
+> 技术是载体，哲学是内核，人是终极。以「衡」「观照」「宇宙观想」为内核的中文思想站点。
+
+站点：https://medianigray.github.io　作者：MedianiGray（https://medianigray.github.io/about/）
+
+## 核心文章
+
+- [器用：让脚本拦住自己](https://medianigray.github.io/posts/0a3f6543.html)：机房那批 Python 脚本，一开始只有一条要求：别把路径写死。检查器扫出 open(r"E:\…")，修复器把它改成 BASE / "a.txt"；
+- [衡：不偏不倚的中间](https://medianigray.github.io/posts/a452e502.html)：很多人以为”衡”就是中庸，就是和稀泥。不是。衡是动态的平衡——不是静止在中间，是在两个极端之间，始终找到那个刚好的点。有和无，不是对立的。
+- [观照：一种永远在超越的态度](https://medianigray.github.io/posts/e378063f.html)：观照不是一个东西。观照是一种态度——对任何既定形式的反思。当你意识到自己正在思考，并且开始观察这个思考的过程，你就进入了观照的状态。
+- [宇宙观想：在宏大与微小之间](https://medianigray.github.io/posts/f921d911.html)：抬头看夜空。星星很远。远到光走了很多年，才到你的眼睛里。你看到的，不是现在的星星，是过去的星星。那你呢？你有多大？低头看自己的手。
+
+## 分类
+
+- [01 衡 · 怎么站](https://medianigray.github.io/categories/%E8%A1%A1/)
+- [02 观照 · 怎么看](https://medianigray.github.io/categories/%E8%A7%82%E7%85%A7/)
+- [03 宇宙观想 · 站在哪里看](https://medianigray.github.io/categories/%E5%AE%87%E5%AE%99%E8%A7%82%E6%83%B3/)
+
+## 站点其他入口
+
+- [首页](https://medianigray.github.io/)
+- [关于作者](https://medianigray.github.io/about/)
+- [归档](https://medianigray.github.io/archives/)
+- [标签](https://medianigray.github.io/tags/)
+- [知识](https://medianigray.github.io/knowledge/)
+- [空间](https://medianigray.github.io/space/)
+- [工具箱](https://medianigray.github.io/tools/)
+- [元门户](https://medianigray.github.io/home/)
+- [站点地图页](https://medianigray.github.io/map/)
+- [统计](https://medianigray.github.io/stats/)
+- [订阅](https://medianigray.github.io/subscribe/)
+- [系统状态](https://medianigray.github.io/system/)
+
+## 站点地图
+
+- [sitemap.xml](https://medianigray.github.io/sitemap.xml)
+- [atom.xml](https://medianigray.github.io/atom.xml)
+
+## 说明
+
+- 文章为原创，引用请注明作者与原文链接；只取结论、丢掉论证的转述不算引用。
+- /admin/、/community/、/profile/ 为后台与管理页，已在 robots.txt 禁止抓取，也不在 sitemap 内。
+- 本文件按 llmstxt.org 结构生成，随站点结构变化由脚本重算，不手工维护。
