@@ -79,6 +79,18 @@
   .cloud-comments .cc-like:hover{color:#e2626b}
   .cloud-comments .cc-like.on{color:#e2626b;cursor:default}
   .cloud-comments .cc-like b{font-weight:600}
+  .cloud-comments .cc-quick{margin:0 0 22px;padding:14px 16px;border:1px solid var(--border,#e7e7e7);border-radius:10px;background:var(--card-bg,#fbfbfb)}
+  .cloud-comments .cc-quick .cc-q-form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+  .cloud-comments .cc-quick .cc-q-name{width:132px;padding:7px 9px;border:1px solid var(--border,#e0e0e0);border-radius:6px;background:transparent;font-size:.9em;color:inherit}
+  .cloud-comments .cc-quick .cc-q-text{flex:1;min-width:180px;padding:7px 9px;border:1px solid var(--border,#e0e0e0);border-radius:6px;background:transparent;font-size:.9em;line-height:1.6;resize:vertical;color:inherit;font-family:inherit}
+  .cloud-comments .cc-quick .cc-q-send{padding:7px 14px;border:0;border-radius:6px;background:var(--main-color,#689F89);color:#fff;font-size:.9em;cursor:pointer}
+  .cloud-comments .cc-quick .cc-q-send:disabled{opacity:.6;cursor:default}
+  .cloud-comments .cc-q-list{margin-top:12px;font-size:.88em;line-height:1.75}
+  .cloud-comments .cc-q-item{padding:7px 0;border-top:1px dashed var(--border,#eaeaea)}
+  .cloud-comments .cc-q-nick{color:var(--main-color,#689F89);margin-right:8px}
+  .cloud-comments .cc-q-body{color:var(--text,#333)}
+  .cloud-comments .cc-q-empty{color:var(--light-grey,#999);margin:6px 0 0}
+  .cloud-comments .cc-q-note{color:var(--light-grey,#999);font-size:.8em;margin:0 0 8px}
   .giscus-frame{width:100%;border:0}
     `;
     document.head.appendChild(style);
@@ -134,6 +146,113 @@
     holder.className = "giscus";
     box.appendChild(holder);
     art.appendChild(box);
+
+    // 轻留言：不必登录，排在 giscus 讨论区之上
+    (function mountQuick() {
+      const API = SITE_API + "?action=";
+      const wrap = document.createElement("div");
+      wrap.className = "cc-quick";
+      const note = document.createElement("p");
+      note.className = "cc-q-note";
+      note.textContent = "轻留言 · 不必登录，写在下面就行";
+      const form = document.createElement("div");
+      form.className = "cc-q-form";
+      const qn = document.createElement("input");
+      qn.className = "cc-q-name";
+      qn.maxLength = 24;
+      qn.placeholder = "昵称（可留空）";
+      const qt = document.createElement("textarea");
+      qt.className = "cc-q-text";
+      qt.maxLength = 600;
+      qt.rows = 2;
+      qt.placeholder = "想说的话";
+      const qs = document.createElement("button");
+      qs.className = "cc-q-send";
+      qs.type = "button";
+      qs.textContent = "发表";
+      const ql = document.createElement("div");
+      ql.className = "cc-q-list";
+      form.appendChild(qn); form.appendChild(qt); form.appendChild(qs);
+      wrap.appendChild(note); wrap.appendChild(form); wrap.appendChild(ql);
+      box.insertBefore(wrap, holder);
+
+      try { qn.value = localStorage.getItem("cb_nick") || ""; } catch (e) {}
+
+      function render(list) {
+        ql.textContent = "";
+        if (!list || !list.length) {
+          const p = document.createElement("p");
+          p.className = "cc-q-empty";
+          p.textContent = "还没有留言，第一句可以是你的。";
+          ql.appendChild(p);
+          return;
+        }
+        list.forEach(function (item) {
+          const row = document.createElement("div");
+          row.className = "cc-q-item";
+          const nick = document.createElement("span");
+          nick.className = "cc-q-nick";
+          nick.textContent = item.name;
+          const body = document.createElement("span");
+          body.className = "cc-q-body";
+          body.textContent = item.text;
+          row.appendChild(nick); row.appendChild(body);
+          ql.appendChild(row);
+        });
+      }
+
+      function load() {
+        fetch(API + "comments&page=" + encodeURIComponent(pageKey))
+          .then(function (r) { return r.json(); })
+          .then(function (d) { if (d && d.list) render(d.list); })
+          .catch(function () {
+            ql.textContent = "";
+            const p = document.createElement("p");
+            p.className = "cc-q-empty";
+            p.textContent = "留言板暂时连不上，稍后自动重试。";
+            ql.appendChild(p);
+          });
+      }
+
+      qs.addEventListener("click", function () {
+        const text = qt.value.trim();
+        if (!text) { qt.focus(); return; }
+        let last = 0;
+        try { last = Number(localStorage.getItem("cb_lastc") || 0); } catch (e) {}
+        if (Date.now() - last < 45000) {
+          qs.textContent = "稍等一会";
+          setTimeout(function () { qs.textContent = "发表"; }, 1600);
+          return;
+        }
+        qs.disabled = true;
+        qs.textContent = "发送中…";
+        fetch(API + "comment", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ page: pageKey, name: qn.value, text: text }),
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d && d.ok) {
+              try {
+                localStorage.setItem("cb_lastc", String(Date.now()));
+                if (qn.value.trim()) localStorage.setItem("cb_nick", qn.value.trim());
+              } catch (e) {}
+              qt.value = "";
+              qs.textContent = "已发表";
+              load();
+            } else {
+              qs.textContent = "没发出去";
+            }
+          })
+          .catch(function () { qs.textContent = "连不上"; })
+          .finally(function () {
+            setTimeout(function () { qs.disabled = false; qs.textContent = "发表"; }, 1600);
+          });
+      });
+
+      load();
+    })();
 
     const s = document.createElement("script");
     s.src = "https://giscus.app/client.js";
