@@ -336,7 +336,7 @@
     var box = document.getElementById('cbox');
     if (!box) { return; }
     clearTimeout(cTimer);
-    if (!q || q.length < 2) { box.hidden = true; box.innerHTML = ''; return; }
+    if (!q) { box.hidden = true; box.innerHTML = ''; return; }
     var seq = ++cSeq;
     cTimer = setTimeout(function () {
       fetch(SITE_API + '?action=cSearch&kw=' + encodeURIComponent(q))
