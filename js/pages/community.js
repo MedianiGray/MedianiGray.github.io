@@ -11,6 +11,7 @@ let currentUser = null;
 let posts = [];
 let currentView = '最新';
 let currentMood = null;
+let currentQuery = '';
 // 后端健康检查：域名解析失败或服务不可达时，转入维护态而不是拼命跳登录页
 async function backendAlive() {
   try {
@@ -83,14 +84,20 @@ async function loadPosts() {
     await renderCurrent();
   } catch (e) {
     console.error('加载帖子失败:', e);
-    postsList.innerHTML = '<div class="empty-state" style="text-align:center;padding:28px;color:var(--text-dim);">还没有人发帖，写下第一条吧</div>';
-    showToast('数据库没连上，暂时只能显示空列表');
+    postsList.innerHTML = '<div class="empty-state" style="text-align:center;padding:28px;color:var(--text-dim);">帖子没加载出来</div>';
+    showToast('数据库没连上' + (window.CloudSB && CloudSB.driver === 'cloudbase'
+      ? '：云开发鉴权没通（控制台要开匿名或邮箱密码登录）'
+      : '：本地仿真后端没起（python3 交付/云开发-本地仿真后端.py --port 8126 --root blog）'));
   }
 }
 function renderPosts(listArg) {
   const postsList = document.getElementById('postsList');
   const list = Array.isArray(listArg) ? listArg : posts;
   if (list.length === 0) {
+    if (currentQuery) {
+      postsList.innerHTML = '<div class="empty-state" style="text-align:center;padding:28px;color:var(--text-dim);">没有找到包含「' + escapeHtml(currentQuery) + '」的帖子</div>';
+      return;
+    }
     const tips = {
       '最新': '还没有人发帖，写下第一条吧',
       '热门': '还没有帖子，热门榜先空着',
@@ -349,6 +356,10 @@ async function renderCurrent() {
 }
 async function computeViewPosts() {
   let list = posts.slice();
+  if (currentQuery) {
+    const q = currentQuery.toLowerCase();
+    list = list.filter(p => (p.content || '').toLowerCase().indexOf(q) >= 0);
+  }
   if (currentMood) {
     list = list.filter(p => ((p.mood || '') + '').indexOf(currentMood) >= 0);
   }
@@ -368,6 +379,10 @@ async function computeViewPosts() {
   return list;
 }
 function switchMoodFilter(el, mood) { applyMood(mood); }
+function applySearch(v) {
+  currentQuery = (v || '').trim();
+  renderCurrent();
+}
 function selectMood(el) {
   document.querySelectorAll('.mood').forEach(m => m.classList.remove('active'));
   el.classList.add('active');

@@ -51,6 +51,7 @@
       <li data-k="read"><span class="st wait">·</span><b>数据库读取</b><div class="msg">等待</div></li>
       <li data-k="write"><span class="st wait">·</span><b>数据库写入</b><div class="msg">等待</div></li>
       <li data-k="clean"><span class="st wait">·</span><b>清理测试数据</b><div class="msg">等待</div></li>
+      <li data-k="cols"><span class="st wait">·</span><b>必需集合清单</b><div class="msg">等待</div></li>
     </ol>
     <pre id="raw" style="display:none"></pre>
   </div>
@@ -151,6 +152,18 @@
       else if(!probeId){ c.ok('无写入，跳过清理'); }
       else { try{ await db.collection(COL).doc(probeId).remove(); c.ok('已删除测试记录'); }
              catch(e){ c.bad(errText(e)); } }
+      // 7 集合清单：真环境开通后一眼看出哪些集合还没建/没权限
+      var cc = step('cols');
+      if(failed){ stop('cols'); } else {
+        var NEED = ['posts','comments','profiles','community_posts','community_replies','favorites','site_config','visits'];
+        var missing = [];
+        for(var k = 0; k < NEED.length; k++){
+          try { await db.collection(NEED[k]).limit(1).get(); }
+          catch(e){ missing.push(NEED[k]); }
+        }
+        if(!missing.length){ cc.ok('八个集合都能读'); }
+        else { cc.bad('读不到：' + missing.join('、') + '（控制台里建集合，权限设「所有用户可读」）'); }
+      }
     } finally {
       document.getElementById('run').disabled = false;
       dump();

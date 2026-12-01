@@ -110,7 +110,14 @@ body {
   align-items: center;
   margin-bottom: 20px;
 }
-.tabs { display: flex; gap: 4px; }
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+.tab-search { margin-left: auto; }
+.tab-search input::-webkit-search-cancel-button { cursor: pointer; }
+a[href*="/admin/login.html"] { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; padding: 0 8px; }
+.tab-search input {
+  min-height: 44px; padding: 0 12px; border-radius: 10px; min-width: 180px;
+  background: var(--bg-hover); border: 1px solid var(--border); color: var(--text); font-size: .85rem;
+}
 .tab {
   padding: 8px 16px;
   border-radius: 8px;
@@ -372,6 +379,7 @@ body {
         <div class="tab active" onclick="switchTab(this, '最新')">最新</div>
         <div class="tab" onclick="switchTab(this, '热门')">热门</div>
         <div class="tab" onclick="switchTab(this, '关注')">关注</div>
+        <div class="tab-search"><input id="feedSearch" type="search" placeholder="搜帖子内容…" oninput="applySearch(this.value)"></div>
       </div>
     </div>
     <div class="composer">
