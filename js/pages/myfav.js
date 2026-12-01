@@ -52,6 +52,8 @@
     return Math.floor(h / 24) + " 天前";
   }
 
+  // 一条收藏 = 一行。整行可点（去社区看），右下角一个「取消收藏」。
+  // 不放大卡片、不重复标题，列表密度优先：三条能在一屏里看完。
   function card(post) {
     const row = el("div", "item");
     const body = el("div", "item-body");
@@ -65,13 +67,9 @@
 
     const foot = el("div", "item-foot");
     foot.appendChild(el("span", null, "♥ " + post.likes + " · 💬 " + post.comments));
-    const ops = el("span", null, null);
-    const a = el("a", "go", "查看");
-    a.href = "/community/";
-    ops.appendChild(a);
     const del = el("button", "del", "取消收藏");
-    del.style.marginLeft = ".7rem";
-    del.addEventListener("click", async () => {
+    del.addEventListener("click", async (ev) => {
+      ev.stopPropagation();
       if (del.dataset.busy === "1") return;
       del.dataset.busy = "1";
       del.textContent = "取消中…";
@@ -81,18 +79,18 @@
         ok = !!(d && d.ok);
       } catch (e) { ok = false; }
       del.dataset.busy = "0";
-      if (!ok) { del.textContent = "取消收藏"; return; }
+      if (!ok) { del.textContent = "没取消掉，再试"; setTimeout(() => { del.textContent = "取消收藏"; }, 1200); return; }
       row.remove();
-      const n = document.querySelectorAll(".item").length;
+      const left = document.querySelectorAll(".item").length;
       const stat = document.getElementById("favStat");
-      if (stat) stat.textContent = n ? "共 " + n + " 条" : "";
-      if (!n) run();
+      if (stat) stat.textContent = left ? "共 " + left + " 条" : "";
+      if (!left) run();
     });
-    ops.appendChild(del);
-    foot.appendChild(ops);
+    foot.appendChild(del);
     body.appendChild(foot);
 
     row.appendChild(body);
+    row.addEventListener("click", () => { window.location.href = "/community/"; });
     return row;
   }
 
