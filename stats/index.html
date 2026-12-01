@@ -97,8 +97,11 @@
 
   <div id="stage"><div class="state">正在算账…</div></div>
 
+  <div id="live"></div>
+  <script src="/js/theme/stats-live.js" defer></script>
+
   <div class="note">
-    算法：字数 = 正文去空白后的字符数（中英混排按字符计，不等于词的个数）；每月落笔按文章的发布日归月；标签用量按标签在全部文章里出现的次数。数据来源 `search.json` 与 `content/posts.json`，页面本身不存任何统计。
+    算法：字数 = 正文去空白后的字符数（中英混排按字符计，不等于词的个数）；每月落笔按文章的发布日归月；标签用量按标签在全部文章里出现的次数。数据来源 `search.json` 与 `content/posts.json`，页面本身不存任何统计。「真实访问」那一块是云函数记的账，去掉了原来的第三方统计服务。
   </div>
 
   <footer>
