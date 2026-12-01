@@ -33,7 +33,10 @@ function enterMaintenance() {
       '<span>后端连接暂时不可用，登录与发帖已暂停。想说话可以先到页面下方「同频留言」，那里用 GitHub 账号就能发言；服务恢复后刷新本页即可继续使用。</span>';
     header.insertAdjacentElement('afterend', banner);
   }
-  loadPosts();
+  const list = document.getElementById('postsList');
+  if (list) {
+    list.innerHTML = '<div class="empty-state" style="text-align:center;padding:28px;color:var(--text-dim);">后端恢复后，这里的帖子会重新出现。现在可以先在下方「同频留言」说话。</div>';
+  }
 }
 async function init() {
   const alive = await backendAlive();
