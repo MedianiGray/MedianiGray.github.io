@@ -1,15 +1,14 @@
 /* 由页内 inline 抽出，defer 执行：等 supabase UMD 就绪再建 client */
 const supabaseUrl = 'https://xyxrwstdhmauwrbrojnr.supabase.co';
 const supabaseKey = 'sb_publishable_Vu7vCurGlKENUEo2i8cl9w_jHo36hjG';
-const sb = supabase.createClient(supabaseUrl, supabaseKey);
+const sb = CloudSB.createClient();
 let selectedMood = '😌';
 let currentUser = null;
 let posts = [];
 // 后端健康检查：域名解析失败或服务不可达时，转入维护态而不是拼命跳登录页
 async function backendAlive() {
   try {
-    const r = await fetch(supabaseUrl + '/auth/v1/health', { method: 'GET', cache: 'no-store' });
-    return r.ok;
+    return await CloudSB.health();
   } catch (e) { return false; }
 }
 function enterMaintenance() {

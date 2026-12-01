@@ -23,8 +23,8 @@
     
     // 初始化Supabase客户端
     function initSupabase() {
-        if (typeof supabase !== 'undefined' && supabase.createClient) {
-            sb = supabase.createClient(supabaseUrl, supabaseKey);
+        if (typeof CloudSB !== 'undefined' && CloudSB.createClient) {
+            sb = CloudSB.createClient();
             return true;
         }
         return false;

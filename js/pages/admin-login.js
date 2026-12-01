@@ -1,7 +1,7 @@
 /* 由页内 inline 抽出，defer 执行：等 supabase UMD 就绪再建 client */
 const SUPABASE_URL = "https://xyxrwstdhmauwrbrojnr.supabase.co";
         const SUPABASE_ANON_KEY = "sb_publishable_Vu7vCurGlKENUEo2i8cl9w_jHo36hjG";
-        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const sb = CloudSB.createClient();
 
         // 先探测后端是否可达；不可达时直接进入维护提示，避免按钮点了只报网络错误
         function markServiceDown() {
@@ -18,9 +18,9 @@ const SUPABASE_URL = "https://xyxrwstdhmauwrbrojnr.supabase.co";
                 b.style.cursor = 'not-allowed';
             });
         }
-        fetch(SUPABASE_URL + '/auth/v1/health', { cache: 'no-store' })
-            .then(function (r) {
-                if (!r.ok) { markServiceDown(); return; }
+        Promise.resolve(CloudSB.health())
+            .then(function (ok) {
+                if (!ok) { markServiceDown(); return; }
                 return sb.auth.getSession().then(function (res) {
                     if (res && res.data && res.data.session) window.location.href = 'index.html';
                 }).catch(function () { markServiceDown(); });

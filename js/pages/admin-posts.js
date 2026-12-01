@@ -1,7 +1,7 @@
 /* 由页内 inline 抽出，defer 执行：等 supabase UMD 就绪再建 client */
 const supabaseUrl = 'https://xyxrwstdhmauwrbrojnr.supabase.co';
 const supabaseKey = 'sb_publishable_Vu7vCurGlKENUEo2i8cl9w_jHo36hjG';
-const sb = supabase.createClient(supabaseUrl, supabaseKey);
+const sb = CloudSB.createClient();
 
 let currentUser = null;
 let allPosts = [];

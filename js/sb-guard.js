@@ -29,6 +29,14 @@
 
   window.sbGuardBanner = banner;
 
+  // 统一探测：优先问兼容层当前驱动的后端（云开发 / 本地仿真），回落到旧的 Supabase 健康检查
+  function probeBackend() {
+    if (window.CloudSB && CloudSB.health) return CloudSB.health();
+    return fetch(SUPABASE_URL + '/auth/v1/health', { cache: 'no-store' })
+      .then(function (r) { return r.ok; })
+      .catch(function () { return false; });
+  }
+
   function check() {
     var done = false;
     var timer = setTimeout(function () {
@@ -41,12 +49,12 @@
       banner('🛠 <b>后台服务维护中</b>：数据服务暂不可达，登录与读写已暂停。恢复后刷新本页即可。');
     }
     try {
-      fetch(SUPABASE_URL + '/auth/v1/health', { cache: 'no-store' })
-        .then(function (r) {
+      probeBackend()
+        .then(function (ok) {
           clearTimeout(timer);
           if (done) return;
           done = true;
-          if (!r.ok) down();
+          if (!ok) down();
         })
         .catch(function () {
           clearTimeout(timer);

@@ -1,7 +1,7 @@
 /* 由页内 inline 抽出，defer 执行：等 supabase UMD 就绪再建 client */
 const SUPABASE_URL = "https://xyxrwstdhmauwrbrojnr.supabase.co";
         const SUPABASE_ANON_KEY = "sb_publishable_Vu7vCurGlKENUEo2i8cl9w_jHo36hjG";
-        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const sb = CloudSB.createClient();
 
         sb.auth.getSession().then(async ({ data: { session } }) => {
             if (!session) { window.location.href = 'login.html'; return; }

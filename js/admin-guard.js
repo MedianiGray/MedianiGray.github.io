@@ -61,6 +61,13 @@
     }
   }
 
+  function probeBackend(opt) {
+    if (window.CloudSB && CloudSB.health) return CloudSB.health();
+    return fetch(SUPABASE_URL + '/auth/v1/health', opt)
+      .then(function (r) { return r.ok; })
+      .catch(function () { return false; });
+  }
+
   function probe(manual) {
     var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var tid = setTimeout(function () { if (ctl) { try { ctl.abort(); } catch (e) {} } }, 6000);
@@ -71,10 +78,10 @@
       if (st0) { st0.textContent = '正在重试…'; }
     }
 
-    fetch(SUPABASE_URL + '/auth/v1/health', opt)
-      .then(function (r) {
+    probeBackend(opt)
+      .then(function (ok) {
         clearTimeout(tid);
-        if (!r.ok) { throw new Error('HTTP ' + r.status); }
+        if (!ok) { throw new Error('backend down'); }
         setDown(false);
         if (retryTimer) { clearInterval(retryTimer); retryTimer = null; }
       })
