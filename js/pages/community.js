@@ -20,6 +20,8 @@
   const MOOD_EMOJI = { 平静: "😌", 思考: "🤔", 灵感: "✨", 感慨: "💭" };
 
   let posts = [];
+  let cursor = 0;      // 下一段从哪条时间之前开始
+  let hasMore = false;
   let currentView = "最新";
   let currentMood = null;
   let currentQuery = "";
@@ -99,14 +101,28 @@
   }
 
   // ---------- 数据加载 ----------
-  async function loadPosts() {
+  async function loadPosts(more) {
     const listEl = document.getElementById("postsList");
-    if (listEl) listEl.innerHTML = "";
-    if (listEl) listEl.appendChild(el("div", "", "加载中…"));
-    const d = await get("cPosts");
-    posts = (d && d.ok && d.list) || [];
+    const btn = document.getElementById("loadMore");
+    if (btn) btn.textContent = "加载中…";
+    const q = more && cursor ? "&before=" + cursor : "";
+    const d = await get("cPosts", q);
+    const list = (d && d.ok && d.list) || [];
+    posts = more ? posts.concat(list) : list;
+    cursor = (d && d.before) || cursor;
+    hasMore = !!(d && d.more) && list.length > 0;
     if (listEl) render();
+    if (btn) btn.textContent = "加载更早的";
     updateSidebar();
+    syncMoreBtn();
+  }
+
+  // 「加载更早的」只在按时间浏览时出现：筛选、搜索、收藏视图里翻页没有意义
+  function syncMoreBtn() {
+    const btn = document.getElementById("loadMore");
+    if (!btn) return;
+    const show = hasMore && currentView === "最新" && !currentQuery && !currentMood;
+    btn.style.display = show ? "" : "none";
   }
 
   // ---------- 视图过滤 ----------
@@ -160,6 +176,7 @@
       return;
     }
     list.forEach((p) => listEl.appendChild(postCard(p)));
+    syncMoreBtn();
   }
 
   function postCard(post) {
@@ -444,6 +461,8 @@
       m.setAttribute("data-mood", MOODS[i]);
       if (MOODS[i] === selectedMood) m.classList.add("active");
     });
+    const btn = document.getElementById("loadMore");
+    if (btn) btn.addEventListener("click", () => { if (hasMore) loadPosts(true); });
     await syncFavs();
     await loadPosts();
   }

@@ -350,6 +350,8 @@ a[href*="/admin/login.html"] { display: inline-flex; align-items: center; min-he
 .nick-row input{width:100%;background:transparent;border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-size:.88rem;outline:none}
 .nick-row input:focus{border-color:var(--main)}
 .empty-state{text-align:center;padding:28px;color:var(--text-dim);font-size:.9rem;line-height:1.7}
+.load-more{display:block;width:100%;margin:14px 0 4px;padding:9px;background:transparent;border:1px solid var(--border);border-radius:10px;color:var(--text-dim);font-size:.84rem;cursor:pointer}
+.load-more:hover{color:var(--main);border-color:rgba(104,159,137,.4)}
 .empty-link{display:inline-block;margin-top:8px;color:var(--main);text-decoration:none;border-bottom:1px solid rgba(104,159,137,.4)}
 .reply-empty{text-align:center;padding:14px;color:var(--text-dim);font-size:.85rem}
 .comment-foot .comment-like{cursor:pointer;user-select:none;color:var(--text-dim);font-size:.78rem}
@@ -423,6 +425,7 @@ a[href*="/admin/login.html"] { display: inline-flex; align-items: center; min-he
     <div id="postsList">
       <div style="text-align:center;padding:40px;color:var(--text-dim);">加载中...</div>
     </div>
+    <button id="loadMore" class="load-more" style="display:none;">加载更早的</button>
   </main>
   <aside class="sidebar-right">
     <div class="stats-card">
