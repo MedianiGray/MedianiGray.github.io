@@ -28,36 +28,65 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
+          set -uo pipefail
           API="https://class-cloud-d0gpmd6vg58eab7aa-1533844902.ap-shanghai.app.tcloudbase.com/site"
-          # 用 Actions 自带 token 当通行证，云端会回查 GitHub 确认它对本仓库有 push 权限，
-          # 仓库里不用长期存任何静态密钥。
-          # --fail：401/429/5xx 直接让本步失败，备份失败不会被静默吞掉。
-          curl -sS --fail --retry 2 --retry-delay 3 -X POST "$API?action=bBackup" \
-            -H "Content-Type: application/json" \
-            -d "{\"ghToken\":\"$GH_TOKEN\"}" -o /tmp/payload.json
-          jq -e '.ok == true' /tmp/payload.json > /dev/null
+          # 用 Actions 自带 token 当通行证：云端会回查 GitHub，确认它对本仓库有写权限才放行。
+          # 仓库里不存任何长期密钥。失败时把原因记下来，下一步写进仓库，事后能查。
+          code="000"
+          code=$(curl -sS -o /tmp/payload.json -w '%{http_code}' \
+              --retry 4 --retry-delay 12 --retry-all-errors \
+              -X POST "$API?action=bBackup" \
+              -H "Content-Type: application/json" \
+              -d "{\"ghToken\":\"$GH_TOKEN\"}" 2>/tmp/curl.err) || code="${code}"
+          echo "HTTP=$code"
+          echo "$code" > /tmp/status
+          echo "curl 输出：$(cat /tmp/curl.err 2>/dev/null | tail -c 300)" || true
+          echo "响应体：$(head -c 300 /tmp/payload.json 2>/dev/null)" || true
 
-      - name: 写入备份文件
+      - name: 写入备份文件或失败记录
         run: |
-          set -euo pipefail
+          set -uo pipefail
           mkdir -p data/backup
-          STAMP="$(date -u +%Y%m%d-%H%M%S)"
-          cp /tmp/payload.json "data/backup/snapshot-$STAMP.json"
-          cp /tmp/payload.json "data/backup/latest.json"
-          # 只保留最近 14 份快照
-          mapfile -t snaps < <(ls -1 data/backup/snapshot-*.json 2>/dev/null | sort)
-          keep=14
-          if [ "${#snaps[@]}" -gt "$keep" ]; then
-            drop=$((${#snaps[@]} - keep))
-            printf '%s\n' "${snaps[@]}" | head -n "$drop" | xargs -r rm -f
+          code="$(cat /tmp/status 2>/dev/null || echo 000)"
+          ok="no"
+          if [ "$code" = "200" ] && jq -e '.ok == true' /tmp/payload.json > /dev/null 2>&1; then
+            ok="yes"
           fi
-          rows=$(jq -r '[.data[]? | length] | add // 0' /tmp/payload.json)
-          echo "$(date -u +%F\ %T)  OK via=github-token 行数合计=$rows" >> data/backup/backup.log
+          if [ "$ok" = "yes" ]; then
+            STAMP="$(date -u +%Y%m%d-%H%M%S)"
+            cp /tmp/payload.json "data/backup/snapshot-$STAMP.json"
+            cp /tmp/payload.json "data/backup/latest.json"
+            # 只保留最近 14 份快照
+            mapfile -t snaps < <(ls -1 data/backup/snapshot-*.json 2>/dev/null | sort)
+            keep=14
+            if [ "${#snaps[@]}" -gt "$keep" ]; then
+              drop=$((${#snaps[@]} - keep))
+              printf '%s\n' "${snaps[@]}" | head -n "$drop" | xargs -r rm -f
+            fi
+            rm -f data/backup/BACKUP-ERROR.txt
+            rows=$(jq -r '[.data[]? | length] | add // 0' /tmp/payload.json)
+            echo "$(date -u +%F\ %T)  OK via=github-token 行数合计=$rows" >> data/backup/backup.log
+          else
+            {
+              echo "备份失败于 $(date -u +%F\ %T)Z"
+              echo "HTTP 状态：$code"
+              echo "curl 信息：$(tail -c 300 /tmp/curl.err 2>/dev/null)"
+              echo "接口响应：$(head -c 400 /tmp/payload.json 2>/dev/null)"
+              echo ""
+              echo "排查顺序："
+              echo "  1. 若 why=gh-http-XXX：云端用 Actions token 回查 GitHub 时报了这个状态码"
+              echo "  2. 若 why=no-push：该 token 对该仓库没有写权限，检查 workflow 的 permissions 段"
+              echo "  3. 若 why=net-：云函数出网异常"
+              echo "  4. 若 HTTP=429：触发限流，等一会儿重跑即可（重试已内置 4 次）"
+            } > data/backup/BACKUP-ERROR.txt
+            echo "$(date -u +%F\ %T)  FAIL HTTP=$code" >> data/backup/backup.log
+          fi
+          echo "$ok" > /tmp/result
 
       - name: 提交并推送
+        if: always()
         run: |
-          set -euo pipefail
+          set -uo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/backup
@@ -66,4 +95,12 @@ jobs:
           else
             git commit -m "自动备份云端数据 $(date -u +%Y-%m-%d)"
             git push
+          fi
+
+      - name: 失败则标红
+        if: always()
+        run: |
+          if [ "$(cat /tmp/result 2>/dev/null || echo no)" != "yes" ]; then
+            echo "::error::本次备份未成功，详情见 data/backup/BACKUP-ERROR.txt"
+            exit 1
           fi
