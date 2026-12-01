@@ -5,7 +5,7 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>页面内容 · 造物工作台</title><link rel="shortcut icon" href="/img/favicon.png">
-    <script src="/libs/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+    <script src="/libs/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer="defer"></script>
 <script src="/js/sb-guard.js" defer="defer"></script>
     <style>
         :root {
@@ -157,37 +157,7 @@
         </div>
     </main>
 
-    <script>
-        const SUPABASE_URL = "https://xyxrwstdhmauwrbrojnr.supabase.co";
-        const SUPABASE_ANON_KEY = "sb_publishable_Vu7vCurGlKENUEo2i8cl9w_jHo36hjG";
-        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-        sb.auth.getSession().then(async ({ data: { session } }) => {
-            if (!session) window.location.href = 'login.html';
-            
-            const { data: profile } = await sb.from('profiles')
-                .select('role')
-                .eq('id', session.user.id)
-                .single();
-            
-            if (profile) {
-                const role = profile.role;
-                if (role !== 'admin' && role !== 'super_admin') {
-                    alert('您没有权限访问管理后台');
-                    window.location.href = '/profile/';
-                    return;
-                }
-                if (role === 'super_admin') {
-                    document.querySelectorAll('.super-only').forEach(el => el.style.display = 'flex');
-                }
-            }
-        });
-
-        async function logout() {
-            await sb.auth.signOut();
-            window.location.href = 'login.html';
-        }
-    </script>
+    <script src="/js/pages/admin-pages.js" defer="defer"></script>
 </body>
 </html>
 
