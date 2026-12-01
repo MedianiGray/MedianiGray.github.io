@@ -1,0 +1,53 @@
+name: 云端数据自动备份
+
+# 每天 UTC 17:30（北京 01:30）跑一次；也支持在 Actions 页面手动触发
+on:
+  schedule:
+    - cron: "30 17 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 拉取云端备份
+        env:
+          BACKUP_KEY: ${{ secrets.BACKUP_KEY }}
+        run: |
+          set -euo pipefail
+          API="https://class-cloud-d0gpmd6vg58eab7aa-1533844902.ap-shanghai.app.tcloudbase.com/site"
+          # --fail：401/429/5xx 直接让本步失败，备份失败不会被静默吞掉
+          curl -sS --fail --retry 2 -X POST "$API?action=bBackup" \
+            -H "Content-Type: application/json" \
+            -d "{\"key\":\"$BACKUP_KEY\"}" -o /tmp/payload.json
+          # 校验返回结构确实成功
+          jq -e '.ok == true' /tmp/payload.json >/dev/null
+
+      - name: 写入备份文件
+        run: |
+          set -euo pipefail
+          mkdir -p data/backup
+          STAMP="$(date -u +%Y%m%d-%H%M%S)"
+          cp /tmp/payload.json "data/backup/snapshot-$STAMP.json"
+          cp /tmp/payload.json "data/backup/latest.json"
+          # 只保留最近 14 份快照
+          ls -1 data/backup/snapshot-*.json | sort | head -n -14 | xargs -r rm -f
+
+      - name: 提交并推送
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/backup
+          if git diff --staged --quiet; then
+            echo "数据无变化，无需提交"
+          else
+            git commit -m "自动备份云端数据 $(date -u +%Y-%m-%d)"
+            git push
+          fi
