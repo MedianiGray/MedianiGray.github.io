@@ -1,217 +1,40 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="robots" content="noindex, nofollow">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>评论管理</title><link rel="shortcut icon" href="/img/favicon.png">
-    <script src="/js/cloud-compat.js" defer="defer"></script>
-<script src="/js/sb-guard.js" defer="defer"></script>
-    <style>
-        :root {
-            --main: #689F89;
-            --main-glow: rgba(104,159,137,0.15);
-            --bg: #0a0f0e;
-            --bg-secondary: #121a18;
-            --bg-card: rgba(255,255,255,0.03);
-            --bg-hover: rgba(255,255,255,0.06);
-            --text: #e8edf2;
-            --text-dim: #7a8595;
-            --border: rgba(255,255,255,0.08);
-            --danger: #e06c6c;
-            --warning: #e0b36c;
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-        }
-        .sidebar {
-            position: fixed;
-            left: 0; top: 0; bottom: 0;
-            width: 240px;
-            background: var(--bg-secondary);
-            border-right: 1px solid var(--border);
-            padding: 24px 0;
-            z-index: 100;
-        }
-        .sidebar-logo { padding: 0 24px 24px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
-        .sidebar-logo h2 {
-            font-size: 1.1rem;
-            background: linear-gradient(135deg, #fff, var(--main));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        .nav-section { padding: 16px 24px 8px; font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; }
-        .nav-item {
-            display: flex; align-items: center; gap: 12px;
-            padding: 10px 24px; color: var(--text-dim);
-            cursor: pointer; transition: all 0.2s;
-            font-size: 0.9rem; text-decoration: none;
-        }
-        .nav-item:hover { background: var(--bg-hover); color: var(--text); }
-        .nav-item.active { background: var(--main-glow); color: var(--main); border-right: 2px solid var(--main); }
-        .main { margin-left: 240px; padding: 32px; }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-        .header h1 { font-size: 1.5rem; }
-        .tabs { display: flex; gap: 8px; }
-        .tab {
-            padding: 8px 16px; border-radius: 8px; cursor: pointer;
-            font-size: 0.9rem; color: var(--text-dim);
-            background: var(--bg-card); border: 1px solid var(--border);
-            transition: all 0.2s;
-        }
-        .tab:hover { background: var(--bg-hover); }
-        .tab.active { background: var(--main); color: white; border-color: var(--main); }
-        .comments-list { display: flex; flex-direction: column; gap: 16px; }
-        .scope-note {
-            margin: 0 0 16px; padding: 10px 14px; border-radius: 10px; font-size: .82rem; line-height: 1.7;
-            background: #f6f8f6; border: 1px solid #e3e7e3; color: #6b756e;
-        }
-        .scope-note b { color: #2f3a33; }
-        .comment-item {
-            background: var(--bg-card); border: 1px solid var(--border);
-            border-radius: 12px; padding: 20px; transition: all 0.2s;
-        }
-        .comment-item:hover { border-color: var(--main); }
-        .comment-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-        .comment-avatar {
-            width: 40px; height: 40px; border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            font-weight: bold; color: white; font-size: 1rem;
-            background: linear-gradient(135deg, #689F89, #4E7A68);
-        }
-        .comment-user { flex: 1; }
-        .comment-name { font-weight: 600; font-size: 0.95rem; }
-        .comment-time { font-size: 0.8rem; color: var(--text-dim); margin-top: 2px; }
-        .comment-post {
-            padding: 4px 10px; border-radius: 6px;
-            background: var(--bg-hover); font-size: 0.8rem; color: var(--text-dim);
-        }
-        .status-badge {
-            padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 500;
-        }
-        .status-pending { background: rgba(224,179,108,0.15); color: var(--warning); }
-        .status-approved { background: rgba(104,159,137,0.15); color: var(--main); }
-        .status-spam { background: rgba(224,108,108,0.15); color: var(--danger); }
-        .comment-content { font-size: 0.95rem; line-height: 1.6; margin-bottom: 16px; color: var(--text); }
-        .comment-actions { display: flex; gap: 8px; }
-        .action-btn {
-            padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border);
-            background: transparent; color: var(--text-dim); cursor: pointer;
-            font-size: 0.85rem; transition: all 0.2s;
-        }
-        .action-btn:hover { background: var(--bg-hover); color: var(--text); }
-        .action-btn.warning:hover { border-color: var(--warning); color: var(--warning); }
-        .action-btn.danger:hover { border-color: var(--danger); color: var(--danger); }
-        .empty-state { text-align: center; padding: 60px 20px; color: var(--text-dim); }
-        .empty-state .icon { font-size: 3rem; margin-bottom: 16px; }
-        .loading { text-align: center; padding: 40px; color: var(--text-dim); }
-        .toast {
-            position: fixed; top: 80px; right: 32px;
-            background: var(--main); color: white;
-            padding: 12px 24px; border-radius: 10px;
-            font-size: 0.9rem; z-index: 1000;
-            animation: slideIn 0.3s ease;
-        }
-        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-        @media (max-width: 1024px) {
-            .sidebar { display: none; }
-            .main { margin-left: 0; }
-        }
-    
-/* 移动端适配 */
-@media (max-width: 768px) {
-  .admin-sidebar {
-    width: 60px !important;
-    overflow: hidden;
-  }
-  .admin-sidebar .nav-text {
-    display: none !important;
-  }
-  .admin-main {
-    margin-left: 60px !important;
-    padding: 15px !important;
-  }
-  .stats-grid {
-    grid-template-columns: 1fr !important;
-    gap: 15px !important;
-  }
-  .table-container {
-    overflow-x: auto !important;
-  }
-  table {
-    min-width: 600px !important;
-  }
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>评论管理 · 已迁出</title>
+<link rel="shortcut icon" href="/img/favicon.png">
+<style>
+:root{
+  --main:#689F89; --bg:#161d1b; --bg2:#1e2825;
+  --text:#e8eaf0; --muted:#9ba3b4; --border:rgba(255,255,255,.1);
 }
-
-@media (max-width: 480px) {
-  .admin-sidebar {
-    width: 50px !important;
-  }
-  .admin-main {
-    margin-left: 50px !important;
-    padding: 10px !important;
-  }
-  .page-header {
-    flex-direction: column !important;
-    gap: 10px !important;
-  }
-  .page-header h1 {
-    font-size: 1.3rem !important;
-  }
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  background:var(--bg); color:var(--text);
+  min-height:100vh; display:flex; align-items:center; justify-content:center; padding:2rem 1rem;
 }
+.wrap{max-width:520px;width:100%}
+h1{font-size:1.25rem;color:var(--main);font-weight:600;margin-bottom:.9rem;letter-spacing:.02em}
+p{color:var(--muted);font-size:.92rem;line-height:1.9;margin-bottom:.7rem}
+a.btn{
+  display:inline-block;margin-top:1.2rem;padding:.6rem 1.4rem;border-radius:99px;
+  background:var(--main);color:#fff;text-decoration:none;font-size:.9rem;
+}
+a.btn:hover{opacity:.88}
+.note{margin-top:1.6rem;padding-top:1rem;border-top:1px solid var(--border);font-size:.82rem;color:#6b7385}
 </style>
-<style id="mobile-touch">@media (max-width:600px){.nav-item{min-height:44px}input,select,textarea{min-height:44px;box-sizing:border-box;max-width:100%}.btn,.action-btn{min-height:44px}.setting-control{width:auto!important;flex:1 1 200px;min-width:0}}</style>
 </head>
 <body>
-<script src="/js/admin-guard.js" defer="defer"></script>
-
-<aside class="sidebar">
-    <div class="sidebar-logo">
-        <h2>🌌 造物工作台</h2>
-    </div>
-    <div class="nav-section">概览</div>
-    <a href="/admin.html" class="nav-item">📊 仪表盘</a>
-    <div class="nav-section">内容管理</div>
-    <a href="/admin/posts.html" class="nav-item">📝 文章管理</a>
-    <a href="/admin/comments.html" class="nav-item active">💬 评论管理</a>
-    <a href="/admin/pages.html" class="nav-item">📄 页面管理</a>
-    <div class="nav-section">用户</div>
-    <a href="/admin/users.html" class="nav-item">👥 用户管理</a>
-    <div class="nav-section">系统</div>
-    <a href="/admin/settings.html" class="nav-item">⚙️ 系统设置</a>
-    <a href="/home/" class="nav-item">🏠 返回门廊</a>
-</aside>
-
-<main class="main">
-    <div class="header">
-        <h1>评论管理</h1>
-        <div class="tabs">
-            <div class="tab active" onclick="switchTab(this, 'pending')">待审核 (<span id="count-pending">0</span>)</div>
-            <div class="tab" onclick="switchTab(this, 'approved')">已通过 (<span id="count-approved">0</span>)</div>
-            <div class="tab" onclick="switchTab(this, 'all')">全部</div>
-        </div>
-    </div>
-
-    <div class="scope-note">
-        <b>这里只管云开发驱动下写进 comments 集合的评论。</b>
-        博客文章页的评论现在走 giscus（存在本仓库的 GitHub Discussions 里，访客用 GitHub 账号发言），在 GitHub 仓库的 Discussions 里直接看；
-        只有把文章页切到 <code>?comments=cloudbase</code> 时，评论才会回到这里。
-    </div>
-
-    <div class="comments-list" id="comments-list">
-        <div class="loading">加载中...</div>
-    </div>
-</main>
-
-<script src="/js/pages/admin-comments.js" defer="defer"></script>
-
+<div class="wrap">
+  <h1>评论管理已迁出</h1>
+  <p>这套旧后台依赖的服务早已下线，页面保留只为不留下死链。</p>
+  <p>现在唯一在用的后台是「直接台账」，数据概览、留言清理与改口令都在那里。</p>
+  <a class="btn" href="/admin/live.html">前往直接台账 →</a>
+  <div class="note">本页不可被搜索引擎收录。若你是从旧书签进来的，直接改用上面的链接即可。</div>
+</div>
 </body>
 </html>
-
-
-

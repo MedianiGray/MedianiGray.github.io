@@ -1,176 +1,40 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="robots" content="noindex, nofollow">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>页面内容 · 造物工作台</title><link rel="shortcut icon" href="/img/favicon.png">
-    <script src="/js/cloud-compat.js" defer="defer"></script>
-<script src="/js/sb-guard.js" defer="defer"></script>
-    <style>
-        :root {
-            --main: #689F89;
-            --bg-primary: #161d1b;
-            --bg-secondary: #1e2825;
-            --bg-card: rgba(255, 255, 255, 0.05);
-            --bg-card-hover: rgba(255, 255, 255, 0.08);
-            --text-primary: #e8eaf0;
-            --text-secondary: #9ba3b4;
-            --text-muted: #6b7385;
-            --border: rgba(255, 255, 255, 0.1);
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-            background: var(--bg-primary);
-            color: var(--text-primary);
-            min-height: 100vh;
-        }
-        .sidebar {
-            position: fixed;
-            left: 0; top: 0; bottom: 0;
-            width: 220px;
-            background: var(--bg-secondary);
-            border-right: 1px solid var(--border);
-            padding: 1.5rem 0;
-            z-index: 100;
-            overflow-y: auto;
-        }
-        .sidebar-logo { padding: 0 1.5rem 1.5rem; border-bottom: 1px solid var(--border); margin-bottom: 1rem; }
-        .sidebar-logo h2 { font-size: 1.2rem; color: var(--main); }
-        .sidebar-logo p { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem; }
-        .nav-item {
-            display: flex; align-items: center; gap: 0.75rem;
-            padding: 0.75rem 1.5rem; color: var(--text-secondary);
-            cursor: pointer; transition: all 0.2s; font-size: 0.9rem; text-decoration: none;
-        }
-        .nav-item:hover { background: var(--bg-card-hover); color: var(--text-primary); }
-        .nav-item.active { background: rgba(104, 159, 137, 0.2); color: var(--main); border-right: 2px solid var(--main); }
-        .main { margin-left: 240px; padding: 2rem; }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
-        .header h1 { font-size: 1.5rem; }
-        .btn {
-            padding: 0.75rem 1.5rem; border-radius: 8px; border: none;
-            cursor: pointer; font-size: 0.95rem; background: var(--bg-card);
-            color: var(--text-primary); border: 1px solid var(--border);
-        }
-        .placeholder-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 4rem 2rem;
-            text-align: center;
-        }
-        .placeholder-card .icon { font-size: 4rem; margin-bottom: 1.5rem; }
-        .placeholder-card h2 { margin-bottom: 1rem; color: var(--text-primary); }
-        .placeholder-card p { color: var(--text-secondary); line-height: 1.8; max-width: 500px; margin: 0 auto; }
-        @media (max-width: 992px) {
-            .sidebar { width: 70px; }
-            .sidebar-logo { padding: 1rem; text-align: center; }
-            .sidebar-logo h2 { display: none; }
-            .sidebar-logo p { display: none; }
-            .nav-item { justify-content: center; padding: 0.8rem 0; }
-            .nav-text { display: none !important; }
-            .main { margin-left: 70px; }
-        }
-    
-/* 移动端适配 */
-@media (max-width: 768px) {
-  .admin-sidebar {
-    width: 60px !important;
-    overflow: hidden;
-  }
-  .admin-sidebar .nav-text {
-    display: none !important;
-  }
-  .admin-main {
-    margin-left: 60px !important;
-    padding: 15px !important;
-  }
-  .stats-grid {
-    grid-template-columns: 1fr !important;
-    gap: 15px !important;
-  }
-  .table-container {
-    overflow-x: auto !important;
-  }
-  table {
-    min-width: 600px !important;
-  }
-}
-
-@media (max-width: 480px) {
-  .admin-sidebar {
-    width: 50px !important;
-  }
-  .admin-main {
-    margin-left: 50px !important;
-    padding: 10px !important;
-  }
-  .page-header {
-    flex-direction: column !important;
-    gap: 10px !important;
-  }
-  .page-header h1 {
-    font-size: 1.3rem !important;
-  }
-}
-</style>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>页面内容 · 已迁出</title>
+<link rel="shortcut icon" href="/img/favicon.png">
 <style>
-.hc-block{margin:0 0 18px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:12px;overflow:hidden}
-.hc-title{padding:10px 14px;font-size:.85rem;letter-spacing:.04em;background:rgba(255,255,255,.04);color:var(--text-dim,#9aa)}
-.hc-row{display:flex;align-items:center;gap:12px;padding:9px 14px;border-top:1px solid var(--border,rgba(255,255,255,.08));font-size:.86rem}
-.hc-name{min-width:150px}
-.hc-path{flex:1;color:var(--text-dim,#9aa);font-size:.8rem}
-.hc-code{font-variant-numeric:tabular-nums}
-.hc-code.ok{color:#68c39f}
-.hc-code.bad{color:#e08a8a}
+:root{
+  --main:#689F89; --bg:#161d1b; --bg2:#1e2825;
+  --text:#e8eaf0; --muted:#9ba3b4; --border:rgba(255,255,255,.1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  background:var(--bg); color:var(--text);
+  min-height:100vh; display:flex; align-items:center; justify-content:center; padding:2rem 1rem;
+}
+.wrap{max-width:520px;width:100%}
+h1{font-size:1.25rem;color:var(--main);font-weight:600;margin-bottom:.9rem;letter-spacing:.02em}
+p{color:var(--muted);font-size:.92rem;line-height:1.9;margin-bottom:.7rem}
+a.btn{
+  display:inline-block;margin-top:1.2rem;padding:.6rem 1.4rem;border-radius:99px;
+  background:var(--main);color:#fff;text-decoration:none;font-size:.9rem;
+}
+a.btn:hover{opacity:.88}
+.note{margin-top:1.6rem;padding-top:1rem;border-top:1px solid var(--border);font-size:.82rem;color:#6b7385}
 </style>
-<style id="mobile-touch">@media (max-width:600px){.nav-item{min-height:44px}input,select,textarea{min-height:44px;box-sizing:border-box;max-width:100%}.btn,.action-btn{min-height:44px}.setting-control{width:auto!important;flex:1 1 200px;min-width:0}}</style>
 </head>
 <body>
-<script src="/js/admin-guard.js" defer="defer"></script>
-    <aside class="sidebar">
-        <div class="sidebar-logo">
-            <h2>造物工作台</h2>
-            <p>观照之境 · 管理后台</p>
-        </div>
-        <nav>
-            <a class="nav-item" href="index.html"><span>📊</span><span class="nav-text">仪表盘</span></a>
-            <a class="nav-item" href="posts.html"><span>📝</span><span class="nav-text">文章管理</span></a>
-            <a class="nav-item active" href="pages.html"><span>📄</span><span class="nav-text">页面内容</span></a>
-            <a class="nav-item " href="comments.html"><span>💬</span><span class="nav-text">评论管理</span></a>
-            <a class="nav-item super-only" href="users.html" style="display:none"><span>👥</span><span class="nav-text">用户管理</span></a>
-            <a class="nav-item super-only " href="settings.html" style="display:none"><span>⚙️</span><span class="nav-text">网站设置</span></a>
-            <a class="nav-item" href="#" onclick="logout()"><span>🚪</span><span class="nav-text">退出登录</span></a>
-        </nav>
-    </aside>
-
-    <main class="main">
-        <div class="header">
-            <h1>📄 页面内容</h1>
-            <button class="btn" onclick="history.back()">返回</button>
-        </div>
-        
-        <div class="placeholder-card" style="text-align:left;">
-            <div class="icon" style="text-align:center;">🧭</div>
-            <h2 style="text-align:center;">页面与数据体检</h2>
-            <p style="text-align:center;margin-bottom:18px;">逐页打一遍，哪页没通、哪些集合还是空的，一眼看到。</p>
-            <div id="health-pages">检测中…</div>
-            <div style="margin-top:22px;font-size:.85rem;line-height:1.9;color:var(--text-dim);">
-                说明：在线文章编辑在「文章管理」，评论审核在「评论管理」，站点与主题设置在「设置」。此页只做体检，不做编辑。
-            </div>
-        </div>
-    </main>
-
-    <script src="/js/pages/admin-pages.js" defer="defer"></script>
+<div class="wrap">
+  <h1>页面内容已迁出</h1>
+  <p>这套旧后台依赖的服务早已下线，页面保留只为不留下死链。</p>
+  <p>现在唯一在用的后台是「直接台账」，数据概览、留言清理与改口令都在那里。</p>
+  <a class="btn" href="/admin/live.html">前往直接台账 →</a>
+  <div class="note">本页不可被搜索引擎收录。若你是从旧书签进来的，直接改用上面的链接即可。</div>
+</div>
 </body>
 </html>
-
-
-
-
-
-
-
-

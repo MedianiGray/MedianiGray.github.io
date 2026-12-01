@@ -4,8 +4,6 @@
  * 后端100%控制前端所有元素
  */
 (function() {
-    const supabaseUrl = 'https://xyxrwstdhmauwrbrojnr.supabase.co';
-    const supabaseKey = 'sb_publishable_Vu7vCurGlKENUEo2i8cl9w_jHo36hjG';
     
     // 默认配置
     const defaults = {
@@ -58,36 +56,8 @@
         if (theme.radius) root.style.setProperty('--radius', theme.radius);
     }
     
-    // 应用自定义CSS
-    function applyCustomCSS(css) {
-        if (!css) return;
-        const style = document.createElement('style');
-        style.textContent = css;
-        style.setAttribute('data-site-config', 'custom-css');
-        document.head.appendChild(style);
-    }
     
-    // 应用自定义JS
-    function applyCustomJS(js) {
-        if (!js) return;
-        try {
-            const script = document.createElement('script');
-            script.textContent = js;
-            script.setAttribute('data-site-config', 'custom-js');
-            document.body.appendChild(script);
-        } catch (e) {
-            console.warn('自定义JS执行失败:', e);
-        }
-    }
     
-    // 应用统计代码
-    function applyAnalytics(code) {
-        if (!code) return;
-        const div = document.createElement('div');
-        div.innerHTML = code;
-        div.setAttribute('data-site-config', 'analytics');
-        document.head.appendChild(div);
-    }
     
     // 更新页面标题
     function updatePageTitle(seo, basic) {
@@ -124,36 +94,15 @@
     }
     
     // 加载配置
+    // 远端配置随旧后端（Supabase）一同下线了，现在只保留本地默认值。
+    // 新的云端后端不放行 site_config（那里面存着后台口令），所以不再远程拉取；
+    // 将来若要恢复可远程配置，应走 siteApi 另开一个只读的公开配置行，而不是把口令表开放出去。
     async function loadConfig() {
-        // 先用默认配置
         config = JSON.parse(JSON.stringify(defaults));
         applyTheme(config.theme);
-        
-        if (!initSupabase()) {
-            console.warn('Supabase客户端未加载，使用默认配置');
-            return config;
-        }
-        
-        try {
-            const { data, error } = await sb.from('site_config').select('*').limit(1).single();
-            if (error) throw error;
-            if (data && data.config_json) {
-                config = mergeDefaults(data.config_json);
-                // 应用配置
-                applyTheme(config.theme);
-                applyCustomCSS(config.advanced.custom_css);
-                applyCustomJS(config.advanced.custom_js);
-                applyAnalytics(config.advanced.analytics_code);
-                updatePageTitle(config.seo, config.basic);
-                updateMetaTags(config.seo);
-            }
-        } catch (e) {
-            console.warn('加载配置失败，使用默认配置:', e.message);
-        }
-        
         return config;
     }
-    
+
     // 获取配置（同步，需要先调用loadConfig）
     function getConfig() {
         return config || defaults;

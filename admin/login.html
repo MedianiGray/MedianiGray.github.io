@@ -1,176 +1,40 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="robots" content="noindex, nofollow">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>登录 · 观照之境</title><link rel="shortcut icon" href="/img/favicon.png">
-    <script src="/js/cloud-compat.js" defer="defer"></script>
-    <style>
-        :root {
-            --main: #689F89;
-            --main-deep: #4E7A68;
-            --bg-primary: #161d1b;
-            --bg-secondary: #1e2825;
-            --bg-card: rgba(255, 255, 255, 0.05);
-            --text-primary: #e8eaf0;
-            --text-secondary: #9ba3b4;
-            --text-muted: #6b7385;
-            --border: rgba(255, 255, 255, 0.1);
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-            background: var(--bg-primary);
-            color: var(--text-primary);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .login-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 3rem;
-            width: 100%;
-            max-width: 400px;
-        }
-        .login-card h1 { font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--main); }
-        .login-card p { color: var(--text-muted); margin-bottom: 2rem; font-size: 0.9rem; }
-        .form-group { margin-bottom: 1.2rem; }
-        .form-group label { display: block; margin-bottom: 0.5rem; color: var(--text-secondary); font-size: 0.9rem; }
-        .form-group input {
-            width: 100%;
-            padding: 0.75rem;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            color: var(--text-primary);
-            font-size: 0.95rem;
-        }
-        .btn {
-            padding: 0.75rem 1.5rem;
-            border-radius: 8px;
-            border: none;
-            cursor: pointer;
-            font-size: 0.95rem;
-            width: 100%;
-            background: var(--main);
-            color: white;
-        }
-        .btn:hover { background: var(--main-deep); }
-        .switch-text { text-align: center; margin-top: 1rem; font-size: 0.8rem; color: var(--text-muted); }
-        .switch-text a { color: var(--main); cursor: pointer; }
-    
-/* 移动端适配 */
-@media (max-width: 768px) {
-  .admin-sidebar {
-    width: 60px !important;
-    overflow: hidden;
-  }
-  .admin-sidebar .nav-text {
-    display: none !important;
-  }
-  .admin-main {
-    margin-left: 60px !important;
-    padding: 15px !important;
-  }
-  .stats-grid {
-    grid-template-columns: 1fr !important;
-    gap: 15px !important;
-  }
-  .table-container {
-    overflow-x: auto !important;
-  }
-  table {
-    min-width: 600px !important;
-  }
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登录 · 已迁出</title>
+<link rel="shortcut icon" href="/img/favicon.png">
+<style>
+:root{
+  --main:#689F89; --bg:#161d1b; --bg2:#1e2825;
+  --text:#e8eaf0; --muted:#9ba3b4; --border:rgba(255,255,255,.1);
 }
-
-@media (max-width: 480px) {
-  .admin-sidebar {
-    width: 50px !important;
-  }
-  .admin-main {
-    margin-left: 50px !important;
-    padding: 10px !important;
-  }
-  .page-header {
-    flex-direction: column !important;
-    gap: 10px !important;
-  }
-  .page-header h1 {
-    font-size: 1.3rem !important;
-  }
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  background:var(--bg); color:var(--text);
+  min-height:100vh; display:flex; align-items:center; justify-content:center; padding:2rem 1rem;
 }
+.wrap{max-width:520px;width:100%}
+h1{font-size:1.25rem;color:var(--main);font-weight:600;margin-bottom:.9rem;letter-spacing:.02em}
+p{color:var(--muted);font-size:.92rem;line-height:1.9;margin-bottom:.7rem}
+a.btn{
+  display:inline-block;margin-top:1.2rem;padding:.6rem 1.4rem;border-radius:99px;
+  background:var(--main);color:#fff;text-decoration:none;font-size:.9rem;
+}
+a.btn:hover{opacity:.88}
+.note{margin-top:1.6rem;padding-top:1rem;border-top:1px solid var(--border);font-size:.82rem;color:#6b7385}
 </style>
-<style id="mobile-touch">@media (max-width:600px){.nav-item{min-height:44px}input,select,textarea{min-height:44px;box-sizing:border-box;max-width:100%}.btn,.action-btn{min-height:44px}.setting-control{width:auto!important;flex:1 1 200px;min-width:0}}</style>
 </head>
 <body>
-    <div class="login-card">
-        <div style="margin:-6px 0 22px;padding:14px 16px;border:1px solid rgba(201,162,39,.35);border-radius:10px;background:rgba(201,162,39,.07);font-size:.84rem;line-height:1.8;color:#b6bcc7">
-          这里的邮箱登录走腾讯云开发认证，体验版套餐挡了域名白名单，<strong style="color:#c9a227">走不通</strong>。<br>
-          能用的门在另一页：<a href="/admin/live.html" style="color:#c9a227;text-decoration:none;font-weight:600">直接台账 →</a>
-          （口令进出，能看真实数据、删留言）
-        </div>
-        <div id="login-form">
-            <h1>登录</h1>
-            <p>观照之境 · 用户登录</p>
-            <div class="form-group">
-                <label>邮箱</label>
-                <input type="email" id="login-email" placeholder="admin@example.com">
-            </div>
-            <div class="form-group">
-                <label>密码</label>
-                <input type="password" id="login-password" placeholder="••••••••">
-            </div>
-            <button class="btn" onclick="login()">登录</button>
-            <p class="switch-text">
-                忘记密码？<a onclick="showResetPassword()">找回密码</a>
-                &nbsp;·&nbsp;
-                还没有账号？<a onclick="showRegister()">注册</a>
-            </p>
-        </div>
-        <div id="register-form" style="display:none;">
-            <h1>注册账号</h1>
-            <p>创建普通用户账号</p>
-            <div class="form-group">
-                <label>邮箱</label>
-                <input type="email" id="reg-email" placeholder="your@email.com">
-            </div>
-            <div class="form-group">
-                <label>昵称（可选）</label>
-                <input type="text" id="reg-username" placeholder="给自己起个名字">
-            </div>
-            <div class="form-group">
-                <label>密码</label>
-                <input type="password" id="reg-password" placeholder="至少6位">
-            </div>
-            <button class="btn" onclick="register()">注册</button>
-            <p class="switch-text">已有账号？<a onclick="showLogin()">登录</a></p>
-        </div>
-
-        <div id="reset-form" style="display:none;">
-            <h1>找回密码</h1>
-            <p>输入你的邮箱，我们会发送重置链接</p>
-            <div class="form-group">
-                <label>邮箱</label>
-                <input type="email" id="reset-email" placeholder="your@email.com">
-            </div>
-            <button class="btn" onclick="resetPassword()">发送重置邮件</button>
-            <p class="switch-text">想起密码了？<a onclick="showLogin()">返回登录</a></p>
-        </div>
-
-    </div>
-
-    <script src="/js/pages/admin-login.js" defer="defer"></script>
+<div class="wrap">
+  <h1>登录已迁出</h1>
+  <p>这套旧后台依赖的服务早已下线，页面保留只为不留下死链。</p>
+  <p>现在唯一在用的后台是「直接台账」，数据概览、留言清理与改口令都在那里。</p>
+  <a class="btn" href="/admin/live.html">前往直接台账 →</a>
+  <div class="note">本页不可被搜索引擎收录。若你是从旧书签进来的，直接改用上面的链接即可。</div>
+</div>
 </body>
 </html>
-
-
-
-
-
-
-
