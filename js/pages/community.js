@@ -65,7 +65,7 @@ async function loadPosts() {
   } catch (e) {
     console.error('加载帖子失败:', e);
     postsList.innerHTML = '<div class="empty-state" style="text-align:center;padding:28px;color:var(--text-dim);">还没有人发帖，写下第一条吧</div>';
-    showToast('使用示例数据（数据库未连接）');
+    showToast('数据库没连上，暂时只能显示空列表');
   }
 }
 function renderPosts() {
