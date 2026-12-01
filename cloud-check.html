@@ -3,181 +3,180 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>云开发环境连通自检 · 观照之境</title>
+<meta name="robots" content="noindex,nofollow">
+<title>后端连通自检 · 观照之境</title>
 <style>
   :root{--accent:#689F89;--ink:#20252b;--dim:#6b7681;--line:#e2e6ea;--bg:#f6f8f7;--ok:#2f855a;--bad:#c53030;}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
   .wrap{max-width:760px;margin:0 auto;padding:32px 20px 64px}
   h1{font-size:22px;margin:0 0 6px}
+  h2{font-size:16px;margin:0 0 8px}
   .sub{color:var(--dim);margin:0 0 22px;font-size:14px}
   .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
   .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  input[type=text]{flex:1;min-width:220px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit}
+  input[type=password],input[type=text]{flex:1;min-width:220px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit}
   button{padding:10px 16px;min-height:44px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:inherit;cursor:pointer}
   button[disabled]{opacity:.5;cursor:not-allowed}
   .ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
   ol{list-style:none;margin:0;padding:0}
-  li{padding:11px 0;border-bottom:1px dashed var(--line)}
+  li{padding:11px 0;border-bottom:1px dashed var(--line);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
   li:last-child{border-bottom:0}
-  .st{display:inline-block;width:22px;text-align:center;font-weight:700}
+  li b{font-weight:600}
+  .st{display:inline-block;width:22px;text-align:center;font-weight:700;flex-shrink:0}
   .ok{color:var(--ok)} .bad{color:var(--bad)} .wait{color:var(--dim)}
-  .msg{color:var(--dim);font-size:13px;margin-top:3px;white-space:pre-wrap;word-break:break-word}
-  .hint{background:#fff8e6;border:1px solid #f0e0b0;border-radius:10px;padding:12px 14px;font-size:13.5px;margin-top:12px;display:none}
-  pre{background:#0f1419;color:#d9e2ec;padding:14px;border-radius:10px;overflow:auto;font-size:12.5px;margin:12px 0 0}
-  a{color:var(--accent)}
+  .msg{color:var(--dim);font-size:13px;flex-basis:100%;padding-left:32px;word-break:break-word}
+  code{background:#eef1ef;padding:1px 6px;border-radius:6px;font-size:13px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>云开发环境连通自检</h1>
-  <p class="sub">填环境 ID，跑六步：SDK 载入 → 初始化 → 匿名登录 → 数据库读 → 数据库写 → 清理。每步把原始报错留在下面，不猜、不吞。</p>
+  <h1>后端连通自检</h1>
+  <p class="sub">站点的真实读写走云函数 <code>siteApi</code> 的 HTTPS 通道（体验版不允许本站域名直连 SDK，那条路已确认走不通）。本页直接测这个在用的通道：只读项自动跑、不产生垃圾数据；写测试在隔离区进行，可凭后台口令清理。</p>
 
   <div class="card">
-    <label for="env" style="font-size:13px;color:var(--dim)">环境 ID（控制台「环境 → 环境 ID」，形如 xxx-1a2b3c）</label>
-    <div class="row" style="margin-top:8px">
-      <input id="env" type="text" placeholder="填你的云开发环境 ID" autocomplete="off">
-      <button id="run">开始自检</button>
-      <button id="clear" class="ghost">清掉记忆</button>
+    <div class="row">
+      <button id="run">重新检测</button>
+      <span id="summary" class="sub" style="margin:0"></span>
     </div>
-    <div class="hint" id="hint"></div>
   </div>
 
   <div class="card">
     <ol id="steps">
-      <li data-k="sdk"><span class="st wait">·</span><b>SDK 载入</b><div class="msg">等待</div></li>
-      <li data-k="init"><span class="st wait">·</span><b>初始化环境</b><div class="msg">等待</div></li>
-      <li data-k="login"><span class="st wait">·</span><b>匿名登录</b><div class="msg">等待</div></li>
-      <li data-k="read"><span class="st wait">·</span><b>数据库读取</b><div class="msg">等待</div></li>
-      <li data-k="write"><span class="st wait">·</span><b>数据库写入</b><div class="msg">等待</div></li>
-      <li data-k="clean"><span class="st wait">·</span><b>清理测试数据</b><div class="msg">等待</div></li>
-      <li data-k="cols"><span class="st wait">·</span><b>必需集合清单</b><div class="msg">等待</div></li>
+      <li data-k="ping"><span class="st wait">·</span><b>端点可达 ping</b><div class="msg">等待</div></li>
+      <li data-k="overview"><span class="st wait">·</span><b>统计读取 overview</b><div class="msg">等待</div></li>
+      <li data-k="cposts"><span class="st wait">·</span><b>社区读取 cPosts</b><div class="msg">等待</div></li>
+      <li data-k="comments"><span class="st wait">·</span><b>评论读取 comments</b><div class="msg">等待</div></li>
+      <li data-k="cors"><span class="st wait">·</span><b>跨域放行 CORS</b><div class="msg">等待</div></li>
     </ol>
-    <pre id="raw" style="display:none"></pre>
   </div>
 
-  <p class="sub" style="margin:0">本页只用 <code>/js/cloudbase-config.js</code> 里那一处配置，不碰其他页面。正式页面等你环境通了再改。</p>
-  <p class="sub" style="margin:0">如果第 3 步报 <code>AuthError / unreachable</code>，先看套餐：<b>体验版会以 <code>OperationDenied.FreePackageDenied</code> 拒绝把 medianigray.github.io 加进 WEB 安全域名</b>，那种情况开匿名登录也没用，得升级套餐或换后端。</p>
+  <div class="card">
+    <h2>写链路测试（可选）</h2>
+    <p class="sub" style="margin:0 0 12px">会在隔离区 <code>page=__cloudcheck__</code> 写一条自检留言，不碰任何真实文章。</p>
+    <div class="row">
+      <button id="write">测写入</button>
+      <span id="writeResult" class="sub" style="margin:0"></span>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <input id="token" type="password" placeholder="后台口令，用于清理自检留言" autocomplete="off">
+      <button id="clean" class="ghost">清理自检留言</button>
+    </div>
+  </div>
 </div>
 
-<script src="/js/cloudbase-config.js"></script>
 <script>
 (function(){
-  var COL = 'probe';                    // 自检用的集合，控制台里先建一个同名集合（权限「所有用户可读，仅创建者可写」即可）
-  var els = {}, log = [];
-  document.querySelectorAll('#steps li').forEach(function(li){ els[li.dataset.k] = li; });
-
+  "use strict";
+  var API = "https://class-cloud-d0gpmd6vg58eab7aa-1533844902.ap-shanghai.app.tcloudbase.com/site?action=";
+  var CHECK_PAGE = "__cloudcheck__";
+  var lastId = null;
+  var els = {};
+  document.querySelectorAll("#steps li").forEach(function(li){
+    els[li.dataset.k] = li;
+  });
   function mark(k, state, msg){
     var li = els[k]; if(!li) return;
-    li.querySelector('.st').textContent = state === 'ok' ? '✓' : state === 'bad' ? '✗' : '·';
-    li.querySelector('.st').className = 'st ' + (state === 'ok' ? 'ok' : state === 'bad' ? 'bad' : 'wait');
-    li.querySelector('.msg').textContent = msg || '';
+    var st = li.querySelector(".st");
+    st.textContent = state === "ok" ? "✓" : state === "bad" ? "✗" : "·";
+    st.className = "st " + state;
+    li.querySelector(".msg").textContent = msg || "";
   }
-  function dump(){
-    var pre = document.getElementById('raw');
-    pre.style.display = 'block';
-    pre.textContent = log.map(function(x){ return x; }).join('\n');
+  function get(action, extra){
+    return fetch(API + action + (extra || ""), { headers: { Accept: "application/json" } })
+      .then(function(r){ return r.json().then(function(d){ return { r: r, d: d }; }); });
   }
-  function hint(text){ var h = document.getElementById('hint'); h.style.display='block'; h.innerHTML = text; }
-
-  var app = null, db = null, probeId = null, failed = false;
-
-  function step(k){ return { ok: function(m){ mark(k,'ok',m); log.push('[' + k + '] OK: ' + m); },
-                             bad: function(m){ failed = true; mark(k,'bad',m); log.push('[' + k + '] FAIL: ' + m); } }; }
-
-  function errText(e){
-    if(!e) return '未知错误';
-    if(typeof e === 'string') return e;
-    var o = {};
-    try{
-      ['message','code','error_description','error','msg','status'].forEach(function(k){ if(e[k] !== undefined) o[k] = e[k]; });
-      if(Object.keys(o).length === 0) return JSON.stringify(e).slice(0, 300);
-    }catch(x){ return String(e); }
-    return Object.keys(o).map(function(k){ return k + '=' + o[k]; }).join(' | ');
+  function post(action, body){
+    return fetch(API + action, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }).then(function(r){ return r.json().then(function(d){ return { r: r, d: d }; }); });
   }
 
   async function run(){
-    ['sdk','init','login','read','write','clean'].forEach(function(k){ mark(k,'wait','等待'); });
-    document.getElementById('raw').style.display='none'; log = [];
-    var env = document.getElementById('env').value.trim();
-    if(env) CloudBase.setEnv(env); else env = CloudBase.envId();
-    if(!env){ hint('先填环境 ID：<a href="https://console.cloud.tencent.com/tcb" target="_blank" rel="noopener">云开发控制台</a> → 环境 → 环境 ID。'); mark('sdk','bad','没有环境 ID'); return; }
+    Object.keys(els).forEach(function(k){ mark(k, "wait", "检测中…"); });
+    document.getElementById("run").disabled = true;
+    var pass = 0, total = 0;
+    function done(ok){ total++; if(ok) pass++; }
 
-    document.getElementById('run').disabled = true;
-    var stopped = false;
-    function stop(k){ mark(k,'wait','未执行（前一步失败）'); stopped = true; }
+    // 1 ping
     try{
-      // 1 SDK
-      var s = step('sdk');
-      try { await CloudBase.loadSDK(); s.ok('cloudbase 全局就绪'); log.push('SDK: ' + (window.cloudbase && window.cloudbase.version ? window.cloudbase.version : 'loaded')); }
-      catch(e){ s.bad(errText(e)); }
+      var x = await get("ping");
+      var ok = x.d && x.d.ok && x.d.service === "medianigray-site-api";
+      mark("ping", ok ? "ok" : "bad", ok ? ("服务在线，环境 " + x.d.env) : "返回异常");
+      done(ok);
 
-      // 2 init
-      var i = step('init');
-      if(failed){ stop('init'); } else {
-        try { app = await CloudBase.getApp(); i.ok('init({env:"' + env + '"}) 返回实例'); }
-        catch(e){ i.bad(errText(e)); }
-      }
+      // 5 CORS（用 ping 的响应头判断，顺带完成）
+      var allow = x.r.headers.get("access-control-allow-origin");
+      mark("cors", allow ? "ok" : "bad", allow ? ("允许来源：" + allow) : "没看到 CORS 头");
+      done(!!allow);
+    }catch(e){ mark("ping","bad",String(e)); mark("cors","bad","端点不可达"); done(false); done(false); }
 
-      // 3 匿名登录
-      var l = step('login');
-      if(failed){ stop('login'); } else {
-        try{
-          var st = await app.auth().getLoginState();
-          if(st && st.user){ l.ok('已有登录态：' + (st.user.uid || st.user.id || '匿名用户')); }
-          else { await app.auth().signInAnonymously(); var st2 = await app.auth().getLoginState();
-                 if(st2 && st2.user){ l.ok('匿名登录成功：' + (st2.user.uid || st2.user.id || 'ok')); }
-                 else { l.bad('调用没抛错但拿不到登录态——凭据未生效（环境 ID 不对、控制台没开「匿名登录」，或套餐不允许本站域名）'); } }
-        }catch(e){ l.bad(errText(e) + '（多半是控制台没开「匿名登录」，或套餐不允许本站域名）'); }
-      }
+    // 2 overview
+    try{
+      var o = await get("overview");
+      var ook = o.d && o.d.ok;
+      mark("overview", ook ? "ok" : "bad", ook ? ("全站浏览 " + o.d.sitePv + "，独立访客 " + o.d.siteUv) : "读取失败");
+      done(ook);
+    }catch(e){ mark("overview","bad",String(e)); done(false); }
 
-      // 4 读
-      var r = step('read');
-      if(failed){ stop('read'); } else {
-        try{ db = app.database(); var q = await db.collection(COL).limit(1).get();
-             r.ok('读取 ' + COL + ' 成功，返回 ' + ((q && q.data && q.data.length) || 0) + ' 条'); }
-        catch(e){ r.bad(errText(e) + '（集合 ' + COL + ' 不存在或权限未设）'); }
-      }
+    // 3 cPosts
+    try{
+      var p = await get("cPosts");
+      var pok = p.d && p.d.ok;
+      mark("cposts", pok ? "ok" : "bad", pok ? ("社区现有 " + p.d.list.length + " 条帖子") : "读取失败");
+      done(pok);
+    }catch(e){ mark("cposts","bad",String(e)); done(false); }
 
-      // 5 写
-      var w = step('write');
-      if(failed){ stop('write'); } else {
-        try{ var add = await db.collection(COL).add({ t: 'probe-' + Date.now(), from: 'cloud-check' });
-             probeId = add && add.id; w.ok('写入成功，_id=' + (probeId || '(未返回)')); }
-        catch(e){ w.bad(errText(e) + '（权限若为「仅创建者可写」，匿名用户也能写；只读则必失败）'); }
-      }
+    // 4 comments
+    try{
+      var c = await get("comments", "&page=" + encodeURIComponent(CHECK_PAGE));
+      var cok = c.d && c.d.ok;
+      mark("comments", cok ? "ok" : "bad", cok ? ("评论通道可读，隔离区 " + c.d.list.length + " 条") : "读取失败");
+      done(cok);
+    }catch(e){ mark("comments","bad",String(e)); done(false); }
 
-      // 6 清理
-      var c = step('clean');
-      if(failed){ stop('clean'); }
-      else if(!probeId){ c.ok('无写入，跳过清理'); }
-      else { try{ await db.collection(COL).doc(probeId).remove(); c.ok('已删除测试记录'); }
-             catch(e){ c.bad(errText(e)); } }
-      // 7 集合清单：真环境开通后一眼看出哪些集合还没建/没权限
-      var cc = step('cols');
-      if(failed){ stop('cols'); } else {
-        var NEED = ['posts','comments','profiles','community_posts','community_replies','favorites','site_config','visits'];
-        var missing = [];
-        for(var k = 0; k < NEED.length; k++){
-          try { await db.collection(NEED[k]).limit(1).get(); }
-          catch(e){ missing.push(NEED[k]); }
-        }
-        if(!missing.length){ cc.ok('八个集合都能读'); }
-        else { cc.bad('读不到：' + missing.join('、') + '（控制台里建集合，权限设「所有用户可读」）'); }
-      }
-    } finally {
-      document.getElementById('run').disabled = false;
-      dump();
-    }
+    var sum = document.getElementById("summary");
+    sum.textContent = "只读检测 " + pass + "/" + total + (pass === total ? "，后端通道健康。" : "，有异常项。");
+    document.getElementById("run").disabled = false;
   }
 
-  document.getElementById('run').addEventListener('click', run);
-  document.getElementById('clear').addEventListener('click', function(){
-    try{ localStorage.removeItem('cb_env_id'); }catch(e){}
-    document.getElementById('env').value = '';
-    hint('已清掉本地记忆的环境 ID。');
+  document.getElementById("run").addEventListener("click", run);
+
+  document.getElementById("write").addEventListener("click", function(){
+    var btn = this, out = document.getElementById("writeResult");
+    btn.disabled = true; out.textContent = "写入中…";
+    post("comment", { page: CHECK_PAGE, name: "自检", text: "自检留言 " + new Date().toISOString() })
+      .then(function(res){
+        if(res.d && res.d.ok){
+          lastId = res.d.id;
+          out.textContent = "写入成功，记录 id：" + lastId + "（可在下方清理）。";
+        } else {
+          out.textContent = "写入失败：" + ((res.d && res.d.err) || "未知错误");
+        }
+      })
+      .catch(function(e){ out.textContent = "网络异常：" + String(e); })
+      .finally(function(){ btn.disabled = false; });
   });
-  document.getElementById('env').value = CloudBase.envId() || '';
+
+  document.getElementById("clean").addEventListener("click", function(){
+    var token = document.getElementById("token").value.trim();
+    var out = document.getElementById("writeResult");
+    if(!token){ out.textContent = "先填后台口令才能清理。"; return; }
+    if(!lastId){ out.textContent = "本页还没有可清理的自检留言（先测写入）。"; return; }
+    var btn = this;
+    btn.disabled = true;
+    post("adminDel", { token: token, id: lastId })
+      .then(function(res){
+        if(res.d && res.d.ok){ out.textContent = "自检留言已清理。"; lastId = null; }
+        else out.textContent = "清理失败：" + ((res.d && res.d.err) || "口令不对或记录已删");
+      })
+      .catch(function(e){ out.textContent = "网络异常：" + String(e); })
+      .finally(function(){ btn.disabled = false; });
+  });
+
+  run();
 })();
 </script>
 </body>
