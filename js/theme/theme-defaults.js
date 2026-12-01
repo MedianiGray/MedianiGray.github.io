@@ -77,7 +77,7 @@
     const chartJSEle = document.querySelectorAll('#article-container .chartjs-container')
     if (chartJSEle.length === 0) return
 
-    window.loadChartJS ? runChartJS(chartJSEle) : btf.getScript('https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js').then(() => runChartJS(chartJSEle))
+    window.loadChartJS ? runChartJS(chartJSEle) : btf.getScript('/libs/npm/chart.js@4.5.1/dist/chart.umd.min.js').then(() => runChartJS(chartJSEle))
   }
 
   // Listen for theme change events
