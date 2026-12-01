@@ -174,7 +174,7 @@
     if (lsGet("cb_pliked:" + post.id)) likeBtn.classList.add("liked");
     likeBtn.addEventListener("click", () => {
       if (lsGet("cb_pliked:" + post.id)) { showToast("这帖已经点过赞了。"); return; }
-      post("cLike", { id: post.id, dir: 1 }).then((d) => {
+      post("cLike", { id: post.id, dir: 1, uid: uid() }).then((d) => {
         if (d && d.ok) {
           lsSet("cb_pliked:" + post.id, "1");
           likeBtn.classList.add("liked");
@@ -279,7 +279,7 @@
     like.appendChild(n);
     like.addEventListener("click", () => {
       if (lsGet("cb_rliked:" + r.id)) { showToast("已经点过了。"); return; }
-      post("cReplyLike", { id: r.id }).then((d) => {
+      post("cReplyLike", { id: r.id, uid: uid() }).then((d) => {
         if (d && d.ok) {
           lsSet("cb_rliked:" + r.id, "1");
           like.classList.add("liked");

@@ -36,6 +36,18 @@
     "https://class-cloud-d0gpmd6vg58eab7aa-1533844902.ap-shanghai.app.tcloudbase.com/site";
 
   const pageKey = location.pathname.replace(/\.html$/, ".html");
+
+  // 访客身份：与 site-pv.js 共用 localStorage 的 cb_uid，没有就按同一格式补一个
+  function getUid() {
+    try {
+      let u = localStorage.getItem("cb_uid");
+      if (!u) {
+        u = "u" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        localStorage.setItem("cb_uid", u);
+      }
+      return u;
+    } catch (e) { return ""; }
+  }
   const CSS = `
   .cloud-comments{margin:34px 0 10px}
   .cloud-comments .cc-head{display:flex;align-items:center;gap:12px;font-size:1.1em;font-weight:600;color:var(--main-color,#689F89);margin-bottom:14px}
@@ -138,7 +150,7 @@
         fetch(API + "like", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ page: pageKey }),
+          body: JSON.stringify({ page: pageKey, uid: getUid() }),
         })
           .then((r) => r.json())
           .then((d) => {
@@ -239,7 +251,7 @@
         fetch(API + "comment", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ page: pageKey, name: qn.value, text: text }),
+          body: JSON.stringify({ page: pageKey, name: qn.value, text: text, uid: getUid() }),
         })
           .then(function (r) { return r.json(); })
           .then(function (d) {
