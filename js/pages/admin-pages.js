@@ -4,7 +4,7 @@ const SUPABASE_URL = "https://xyxrwstdhmauwrbrojnr.supabase.co";
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         sb.auth.getSession().then(async ({ data: { session } }) => {
-            if (!session) window.location.href = 'login.html';
+            if (!session) { window.location.href = 'login.html'; return; }
             
             const { data: profile } = await sb.from('profiles')
                 .select('role')
