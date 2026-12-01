@@ -3,7 +3,7 @@
  * 换环境只改 CLOUD_ENV_ID；留空时所有依赖云的页面自动降级为「未配置」提示，不抛错。
  */
 (function (w) {
-  var CLOUD_ENV_ID = '';              // ← 开通云开发后把环境 ID 填这里
+  var CLOUD_ENV_ID = 'class-cloud-d0gpmd6vg58eab7aa';   // 腾讯云开发环境（上海，体验版）
   var SDK_PATH = '/libs/cloudbase/3.11.2/cloudbase.full.js';
 
   function envId() {
