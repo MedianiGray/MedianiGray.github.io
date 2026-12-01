@@ -30,7 +30,7 @@ function enterMaintenance() {
     banner.className = 'svc-banner';
     banner.setAttribute('style', 'display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin:14px 0;padding:14px 16px;border-radius:14px;background:#fff7ed;border:1px solid #f2dcc4;color:#8a5a33;font-size:.9rem;line-height:1.7;');
     banner.innerHTML = '<b style="font-size:.95rem">🛠 社区服务维护中</b>' +
-      '<span>后端连接暂时不可用，登录与发帖已暂停。服务恢复后刷新本页即可继续使用。</span>';
+      '<span>后端连接暂时不可用，登录与发帖已暂停。想说话可以先到页面下方「同频留言」，那里用 GitHub 账号就能发言；服务恢复后刷新本页即可继续使用。</span>';
     header.insertAdjacentElement('afterend', banner);
   }
   loadPosts();
