@@ -111,6 +111,12 @@ body {
   margin-bottom: 20px;
 }
 .tabs { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+.follow-chip {
+  display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 10px;
+  font-size: .72rem; line-height: 1.6; cursor: pointer; vertical-align: middle;
+  border: 1px solid var(--main, #68a); color: var(--main, #68a); background: transparent;
+}
+.follow-chip.on { background: var(--main, #68a); color: #fff; border-color: var(--main, #68a); }
 .tab-search { margin-left: auto; }
 .tab-search input::-webkit-search-cancel-button { cursor: pointer; }
 a[href*="/admin/login.html"] { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; padding: 0 8px; }

@@ -12,6 +12,7 @@ let posts = [];
 let currentView = '最新';
 let currentMood = null;
 let currentQuery = '';
+let myFollows = new Set();   // 我关注的人（user_id）
 // 后端健康检查：域名解析失败或服务不可达时，转入维护态而不是拼命跳登录页
 async function backendAlive() {
   try {
@@ -81,6 +82,7 @@ async function loadPosts() {
       .limit(20);
     if (error) throw error;
     posts = data || [];
+    await loadFollows();
     await renderCurrent();
   } catch (e) {
     console.error('加载帖子失败:', e);
@@ -90,7 +92,18 @@ async function loadPosts() {
       : '：本地仿真后端没起（python3 交付/云开发-本地仿真后端.py --port 8126 --root blog）'));
   }
 }
-function renderPosts(listArg) {
+const nameCache = {};
+async function userName(id) {
+  if (!id) return '匿名用户';
+  if (nameCache[id]) return nameCache[id];
+  try {
+    const { data } = await sb.from('profiles').select('username').eq('id', id);
+    const n = (data || [])[0] && (data || [])[0].username;
+    if (n) { nameCache[id] = n; return n; }
+  } catch (e) { /* 拿不到就退回匿名 */ }
+  return '匿名用户';
+}
+async function renderPosts(listArg) {
   const postsList = document.getElementById('postsList');
   const list = Array.isArray(listArg) ? listArg : posts;
   if (list.length === 0) {
@@ -108,9 +121,10 @@ function renderPosts(listArg) {
     return;
   }
   
-  // 先渲染真实帖子
-  let html = list.map(post => {
-    const username = '匿名用户';
+  // 先拿用户名（缓存过的不再查）
+  const names = await Promise.all(list.map(p => userName(p.user_id)));
+  let html = list.map((post, idx) => {
+    const username = names[idx];
     const avatarChar = username.charAt(0).toUpperCase();
     const timeAgo = formatTime(post.created_at);
     const likes = post.likes || 0;
@@ -121,7 +135,11 @@ function renderPosts(listArg) {
         <div class="post-header">
           <div class="avatar">${avatarChar}</div>
           <div class="post-user">
-            <div class="post-username">${escapeHtml(username)}</div>
+            <div class="post-username">${escapeHtml(username)}${
+              (currentUser && post.user_id && post.user_id !== currentUser.id)
+                ? `<span class="follow-chip${myFollows.has(post.user_id) ? ' on' : ''}" onclick="toggleFollow('${post.user_id}', this)">${myFollows.has(post.user_id) ? '已关注' : '关注'}</span>`
+                : ''
+            }</div>
             <div class="post-time">${timeAgo}</div>
           </div>
           <div class="post-mood">${moodEmoji(post.mood)}</div>
@@ -235,8 +253,9 @@ async function loadComments(postId) {
       listEl.innerHTML = '<div style="text-align:center;padding:14px;color:var(--text-dim);font-size:0.85rem;">还没有评论，来做第一个</div>';
       return;
     }
-    listEl.innerHTML = data.map(comment => {
-      const username = '匿名用户';
+    const cNames = await Promise.all(data.map(c => userName(c.user_id)));
+    listEl.innerHTML = data.map((comment, idx) => {
+      const username = cNames[idx];
       const avatarChar = username.charAt(0).toUpperCase();
       const timeAgo = formatTime(comment.created_at);
       return `
@@ -305,6 +324,40 @@ async function submitComment(postId) {
     showToast('评论失败：' + e.message);
   }
 }
+async function toggleFollow(targetId, el) {
+  if (!currentUser) { showToast('登录后才能关注别人'); return; }
+  if (targetId === currentUser.id) { showToast('不能关注自己'); return; }
+  const on = myFollows.has(targetId);
+  try {
+    if (on) {
+      const { data } = await sb.from('follows').select('id').eq('user_id', currentUser.id).eq('target_id', targetId);
+      const row = (data || [])[0];
+      if (row) await sb.from('follows').delete().eq('id', row.id);
+      myFollows.delete(targetId);
+      showToast('已取消关注');
+    } else {
+      await sb.from('follows').insert({ user_id: currentUser.id, target_id: targetId, created_at: new Date().toISOString() });
+      myFollows.add(targetId);
+      showToast('已关注，可在「关注」里只看 TA 的帖子');
+    }
+    document.querySelectorAll('.follow-chip[onclick*="' + targetId + '"]').forEach(c => {
+      c.classList.toggle('on', myFollows.has(targetId));
+      c.textContent = myFollows.has(targetId) ? '已关注' : '关注';
+    });
+    if (currentView === '关注') renderCurrent();
+  } catch (e) {
+    console.error('关注失败:', e);
+    showToast('关注失败：' + (e.message || e));
+  }
+}
+async function loadFollows() {
+  myFollows = new Set();
+  if (!currentUser) return;
+  try {
+    const { data } = await sb.from('follows').select('target_id').eq('user_id', currentUser.id);
+    (data || []).forEach(r => myFollows.add(r.target_id));
+  } catch (e) { console.error('读取关注失败:', e); }
+}
 function formatTime(dateStr) {
   const date = new Date(dateStr);
   const now = new Date();
@@ -331,7 +384,6 @@ function showToast(msg) {
 function switchTab(el, name) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   el.classList.add('active');
-  if (name === '关注') { showToast('关注功能还没做，先按最新浏览'); return; }
   applyView(name);
 }
 function switchNav(el, name) {
@@ -352,7 +404,7 @@ async function applyMood(mood) {
 }
 async function renderCurrent() {
   const list = await computeViewPosts();
-  renderPosts(list);
+  await renderPosts(list);
 }
 async function computeViewPosts() {
   let list = posts.slice();
@@ -370,6 +422,9 @@ async function computeViewPosts() {
     const { data } = await sb.from('community_replies').select('post_id').eq('user_id', currentUser.id);
     const ids = new Set((data || []).map(r => r.post_id));
     list = list.filter(p => ids.has(p.id));
+  } else if (currentView === '关注') {
+    if (!currentUser) return [];
+    list = list.filter(p => myFollows.has(p.user_id));
   } else if (currentView === '我收藏的') {
     if (!currentUser) return [];
     const { data } = await sb.from('favorites').select('post_id').eq('user_id', currentUser.id);
