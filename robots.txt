@@ -4,5 +4,6 @@ Disallow: /admin/
 Disallow: /profile/
 Disallow: /cloud-check.html
 Disallow: /cloud-import.html
+Disallow: /data/backup/
 
 Sitemap: https://medianigray.github.io/sitemap.xml
