@@ -1321,3 +1321,14 @@ body,
 #article-container { line-height: 1.9; }
 #article-container p { margin-bottom: 1.1em; }
 /* === 阅读微调结束 === */
+
+/* 浏览量由 busuanzi 异步写入。数字晚到时会让文章信息行折行数变化，
+   整个正文容器跟着位移（实测冷启动 CLS 0.13~0.20）。这里预留宽度，
+   数字到位不再重排。tabular-nums 让 1→2 位数时宽度也不跳。 */
+#busuanzi_value_page_pv,
+#busuanzi_value_site_pv,
+#busuanzi_value_site_uv {
+  display: inline-block;
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
+}
