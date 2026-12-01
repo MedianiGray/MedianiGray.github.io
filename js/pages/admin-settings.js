@@ -43,6 +43,10 @@ async function loadSettings() {
                 }
             }
             fillForm();
+        } else {
+            // 库里还没有配置时，表单要填默认值；否则一保存就把主题色写成 #000000
+            currentConfig = JSON.parse(JSON.stringify(defaults));
+            fillForm();
         }
     } catch (e) {
         console.log('使用默认设置:', e.message);

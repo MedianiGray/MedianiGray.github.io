@@ -12,9 +12,15 @@ async function init() {
   const { data: { user } } = await sb.auth.getUser();
   
   if (!user) {
+    // 后端挂了就别把人往登录页踢：停在原页给出维护提示，恢复后刷新即可
+    const online = await CloudSB.health();
+    if (!online) {
+      const box = document.querySelector('main, #main, .container') || document.body;
+      box.insertAdjacentHTML('afterbegin', '<div class="notice-card" style="margin:18px auto;max-width:640px;padding:16px 18px;border:1px solid rgba(255,255,255,0.12);border-radius:12px;line-height:1.8;">登录服务维护中，登录与注册暂停。恢复后刷新本页即可继续。</div>');
+      return;
+    }
     showToast('请先登录，3秒后跳转登录页...');
-setTimeout(() => window.location.href = '/admin/login.html?redirect=' + encodeURIComponent(window.location.pathname), 3000);
-    setTimeout(() => window.location.href = '/admin/login.html', 1500);
+    setTimeout(() => window.location.href = '/admin/login.html?redirect=' + encodeURIComponent(window.location.pathname), 3000);
     return;
   }
   

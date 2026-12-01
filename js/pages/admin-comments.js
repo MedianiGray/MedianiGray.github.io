@@ -32,7 +32,8 @@ async function loadComments() {
     list.innerHTML = '<div class="loading">加载中...</div>';
     
     try {
-        let query = sb.from('comments').select('*, posts(title)').order('created_at', { ascending: false });
+        // 云开发没有连表：先取评论，再按 post_id 补文章标题
+        let query = sb.from('comments').select('*').order('created_at', { ascending: false });
         
         if (currentTab !== 'all') {
             query = query.eq('status', currentTab);
@@ -42,6 +43,13 @@ async function loadComments() {
         if (error) throw error;
         
         allComments = data || [];
+        const ids = Array.from(new Set(allComments.map(c => c.post_id).filter(Boolean)));
+        if (ids.length) {
+          const { data: posts } = await sb.from('posts').select('id,title');
+          const map = {};
+          (posts || []).forEach(p => { map[p.id] = p.title; });
+          allComments.forEach(c => { c._postTitle = map[c.post_id]; });
+        }
         renderComments();
     } catch(e) {
         console.error('加载评论失败:', e);
@@ -59,7 +67,7 @@ function renderComments() {
     
     list.innerHTML = allComments.map(comment => {
         const username = '匿名用户';
-        const postTitle = comment.posts?.title || '未知文章';
+        const postTitle = comment._postTitle || comment.posts?.title || '未知文章';
         const avatarChar = username.charAt(0);
         const timeAgo = formatTime(comment.created_at);
         const statusText = { pending: '待审核', approved: '已通过', spam: '垃圾' }[comment.status] || comment.status;
