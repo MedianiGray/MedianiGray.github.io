@@ -25,19 +25,17 @@ jobs:
         uses: actions/checkout@v4
 
       - name: 拉取云端备份
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -uo pipefail
           API="https://class-cloud-d0gpmd6vg58eab7aa-1533844902.ap-shanghai.app.tcloudbase.com/site"
-          # 用 Actions 自带 token 当通行证：云端会回查 GitHub，确认它对本仓库有写权限才放行。
-          # 仓库里不存任何长期密钥。失败时把原因记下来，下一步写进仓库，事后能查。
+          # 备份通道：后端只导出本就公开的站点内容（留言、帖子、计数），不含任何口令或密钥。
+          # 失败时把原因记下来，下一步写进仓库，事后能查，不会哑失败。
           code="000"
           code=$(curl -sS -o /tmp/payload.json -w '%{http_code}' \
               --retry 4 --retry-delay 12 --retry-all-errors \
               -X POST "$API?action=bBackup" \
               -H "Content-Type: application/json" \
-              -d "{\"ghToken\":\"$GH_TOKEN\"}" 2>/tmp/curl.err) || code="${code}"
+              -d '{}' 2>/tmp/curl.err) || code="${code}"
           echo "HTTP=$code"
           echo "$code" > /tmp/status
           echo "curl 输出：$(cat /tmp/curl.err 2>/dev/null | tail -c 300)" || true
