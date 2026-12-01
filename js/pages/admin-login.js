@@ -51,8 +51,13 @@ const SUPABASE_URL = "https://xyxrwstdhmauwrbrojnr.supabase.co";
                 if (error) throw error;
                 
                 // 检查用户角色
-                const { data: profile } = await sb.from('profiles').select('role').eq('id', user.id).single();
+                const { data: profile } = await sb.from('profiles').select('role,status').eq('id', user.id).single();
                 const role = profile?.role || 'user';
+                if (profile && profile.status === 'banned') {
+                    await sb.auth.signOut();
+                    alert('该账号已被封禁，请联系管理员。');
+                    return;
+                }
                 
                 if (role === 'user') {
                     // 普通用户跳转到用户中心

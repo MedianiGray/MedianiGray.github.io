@@ -36,6 +36,13 @@ async function init() {
     user = data && data.user;
   } catch (e) { user = null; }
   currentUser = user;
+  try {
+    const { data: prof } = await sb.from('profiles').select('status').eq('id', user.id).single();
+    if (prof && prof.status === 'banned') {
+      currentUser = null;
+      showToast('该账号已被封禁，暂时不能发帖或评论');
+    }
+  } catch (e) { /* 拿不到资料不影响浏览 */ }
   if (!currentUser) {
     showToast('请先登录，3秒后跳转登录页...');
     setTimeout(() => window.location.href = '/admin/login.html?redirect=' + encodeURIComponent(window.location.pathname), 3000);

@@ -82,17 +82,19 @@ function renderUsers(users) {
         const role = user.role || 'user';
         const avatarChar = username.charAt(0).toUpperCase();
         const email = user.email || '';
-        const isBanned = role === 'banned';
+        // 封禁走 status 字段，不动 role；老数据里 role='banned' 仍按封禁显示
+        const isBanned = (user.status || '') === 'banned' || role === 'banned';
+        const shownRole = isBanned ? 'banned' : role;
         
         return `
         <div class="user-card">
             <div class="user-header">
-                <div class="user-avatar" style="background: ${roleColors[role] || roleColors['user']};">${avatarChar}</div>
+                <div class="user-avatar" style="background: ${roleColors[shownRole] || roleColors['user']};">${avatarChar}</div>
                 <div class="user-info">
                     <div class="user-name">${escapeHtml(username)}</div>
                     <div class="user-email">${escapeHtml(email)}</div>
                 </div>
-                <span class="role-badge ${roleClasses[role] || 'role-user'}">${roleTexts[role] || '普通用户'}</span>
+                <span class="role-badge ${roleClasses[shownRole] || 'role-user'}">${roleTexts[shownRole] || '普通用户'}</span>
             </div>
             <div class="user-stats">
                 <div class="user-stat">
@@ -113,7 +115,7 @@ function renderUsers(users) {
                 <button class="action-btn" onclick="editUserRole('${user.id}', '${role}')">编辑</button>
                 ${isBanned 
                     ? `<button class="action-btn" onclick="unbanUser('${user.id}')">解封</button>`
-                    : `<button class="action-btn danger" onclick="banUser('${user.id}')">封禁</button>`
+                    : `<button class="action-btn danger" onclick="banUser('${user.id}', '${role}')">封禁</button>`
                 }
             </div>
         </div>
@@ -195,10 +197,13 @@ async function saveUserRole(userId) {
     }
 }
 
-async function banUser(userId) {
+async function banUser(userId, role) {
+    // 封掉管理员会把自己锁在后台外面，直接拦住
+    if (role === 'super_admin') { showToast('超级管理员不能封禁'); return; }
+    if (role === 'admin' && !confirm('这是管理员账号，封禁后 TA 将无法进入后台，确定继续？')) return;
     if (!confirm('确定封禁该用户吗？封禁后用户将无法登录。')) return;
     try {
-        const { error } = await sb.from('profiles').update({ role: 'banned', updated_at: new Date().toISOString() }).eq('id', userId);
+        const { error } = await sb.from('profiles').update({ status: 'banned', updated_at: new Date().toISOString() }).eq('id', userId);
         if (error) throw error;
         showToast('用户已封禁');
         await loadUsers();
@@ -209,7 +214,11 @@ async function banUser(userId) {
 
 async function unbanUser(userId) {
     try {
-        const { error } = await sb.from('profiles').update({ role: 'user', updated_at: new Date().toISOString() }).eq('id', userId);
+        // 老数据把封禁塞进了 role，解封时顺手归位成普通用户
+        const { data: prof } = await sb.from('profiles').select('role').eq('id', userId).single();
+        const patch = { status: 'active', updated_at: new Date().toISOString() };
+        if (!prof || prof.role === 'banned') patch.role = 'user';
+        const { error } = await sb.from('profiles').update(patch).eq('id', userId);
         if (error) throw error;
         showToast('用户已解封');
         await loadUsers();
