@@ -5,6 +5,10 @@ on:
   schedule:
     - cron: "30 17 * * *"
   workflow_dispatch:
+  # 改动本文件就立即跑一次，方便改完当场验证链路是否通
+  push:
+    paths:
+      - ".github/workflows/backup.yml"
 
 permissions:
   contents: write
