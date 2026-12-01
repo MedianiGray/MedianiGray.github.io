@@ -76,14 +76,19 @@ input{width:100%;padding:.75rem;background:var(--bg-secondary);border:1px solid 
   function setToken(t) { try { localStorage.setItem(TK, t); } catch (e) {} }
   function dropToken() { try { localStorage.removeItem(TK); } catch (e) {} }
 
+  // 口令走 body / query，不走自定义 header——自定义 header 会触发 CORS 预检，
+  // 而云函数只放行了 Content-Type。走 body 就同源普通请求，不预检。
   function call(action, body, method) {
+    var t = token();
     var opts = { method: method || (body ? "POST" : "GET"), cache: "no-store", headers: {} };
     if (body) {
       opts.headers["Content-Type"] = "application/json";
       opts.body = JSON.stringify(body);
+    } else if (t && action !== "adminInit") {
+      opts.body = JSON.stringify({ token: t });
+      opts.method = "POST";
+      opts.headers["Content-Type"] = "application/json";
     }
-    var t = token();
-    if (t) opts.headers["x-site-token"] = t;
     return fetch(API + action, opts).then(function (r) { return r.json(); });
   }
 
