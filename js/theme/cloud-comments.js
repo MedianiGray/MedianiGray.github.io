@@ -31,6 +31,10 @@
     } catch (e) { return "giscus"; }
   })();
 
+  // 站点自己的后端：云函数 + HTTP 访问服务，绕开套餐的域名白名单（详见 云开发/functions/siteApi）
+  const SITE_API =
+    "https://class-cloud-d0gpmd6vg58eab7aa-1533844902.ap-shanghai.app.tcloudbase.com/site";
+
   const pageKey = location.pathname.replace(/\.html$/, ".html");
   const CSS = `
   .cloud-comments{margin:34px 0 10px}
@@ -71,6 +75,10 @@
   .cloud-comments{margin:38px 0 8px}
   .cloud-comments .cc-head{display:flex;align-items:baseline;gap:12px;font-size:1.1em;font-weight:600;color:var(--main-color,#689F89);margin-bottom:16px}
   .cloud-comments .cc-head .cc-n{font-weight:400;font-size:.78em;color:var(--light-grey,#999)}
+  .cloud-comments .cc-like{margin-left:auto;cursor:pointer;font-weight:400;font-size:.85em;color:var(--light-grey,#999);user-select:none;transition:color .2s}
+  .cloud-comments .cc-like:hover{color:#e2626b}
+  .cloud-comments .cc-like.on{color:#e2626b;cursor:default}
+  .cloud-comments .cc-like b{font-weight:600}
   .giscus-frame{width:100%;border:0}
     `;
     document.head.appendChild(style);
@@ -82,9 +90,45 @@
     head.appendChild(document.createTextNode("评论"));
     const sub = document.createElement("span");
     sub.className = "cc-n";
-    sub.textContent = "GitHub 账号登录后发言 · 未登录可读 · 点表情即点赞";
+    sub.textContent = "♥ 点赞不必登录 · 发言需 GitHub 账号（未登录可读）";
     head.appendChild(sub);
     box.appendChild(head);
+
+    // 免登录点赞：走云函数端点，读者不需要 GitHub 账号
+    const likeEl = document.createElement("span");
+    likeEl.className = "cc-like";
+    likeEl.title = "喜欢这篇（不必登录）";
+    likeEl.innerHTML = "♥ <b>—</b>";
+    head.appendChild(likeEl);
+    (function mountLike() {
+      const API = SITE_API + "?action=";
+      const key = "cb_liked:" + pageKey;
+      const nEl = likeEl.querySelector("b");
+      let busy = false;
+      if (localStorage.getItem(key)) likeEl.classList.add("on");
+      fetch(API + "likes&page=" + encodeURIComponent(pageKey))
+        .then((r) => r.json())
+        .then((d) => { if (d && typeof d.n === "number") nEl.textContent = d.n; })
+        .catch(() => {});
+      likeEl.addEventListener("click", () => {
+        if (busy || localStorage.getItem(key)) return;
+        busy = true;
+        fetch(API + "like", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ page: pageKey }),
+        })
+          .then((r) => r.json())
+          .then((d) => {
+            if (d && typeof d.n === "number") {
+              nEl.textContent = d.n;
+              if (d.ok) { localStorage.setItem(key, "1"); likeEl.classList.add("on"); }
+            }
+          })
+          .catch(() => {})
+          .finally(() => { busy = false; });
+      });
+    })();
 
     const holder = document.createElement("div");
     holder.className = "giscus";
