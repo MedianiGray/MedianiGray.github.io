@@ -82,7 +82,7 @@
     head.appendChild(document.createTextNode("评论"));
     const sub = document.createElement("span");
     sub.className = "cc-n";
-    sub.textContent = "GitHub 账号登录后发言 · 未登录可读";
+    sub.textContent = "GitHub 账号登录后发言 · 未登录可读 · 点表情即点赞";
     head.appendChild(sub);
     box.appendChild(head);
 
