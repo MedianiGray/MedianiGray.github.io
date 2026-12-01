@@ -88,7 +88,7 @@ async function loadPosts() {
     console.error('加载帖子失败:', e);
     postsList.innerHTML = '<div class="empty-state" style="text-align:center;padding:28px;color:var(--text-dim);">帖子没加载出来</div>';
     showToast('数据库没连上' + (window.CloudSB && CloudSB.driver === 'cloudbase'
-      ? '：云开发鉴权没通（控制台要开匿名或邮箱密码登录）'
+      ? '：云开发鉴权没通（控制台要开匿名/邮箱登录，体验版套餐还不允许本站域名）'
       : '：本地仿真后端没起（python3 交付/云开发-本地仿真后端.py --port 8126 --root blog）'));
   }
 }

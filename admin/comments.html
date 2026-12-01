@@ -67,6 +67,11 @@
         .tab:hover { background: var(--bg-hover); }
         .tab.active { background: var(--main); color: white; border-color: var(--main); }
         .comments-list { display: flex; flex-direction: column; gap: 16px; }
+        .scope-note {
+            margin: 0 0 16px; padding: 10px 14px; border-radius: 10px; font-size: .82rem; line-height: 1.7;
+            background: #f6f8f6; border: 1px solid #e3e7e3; color: #6b756e;
+        }
+        .scope-note b { color: #2f3a33; }
         .comment-item {
             background: var(--bg-card); border: 1px solid var(--border);
             border-radius: 12px; padding: 20px; transition: all 0.2s;
@@ -190,6 +195,12 @@
             <div class="tab" onclick="switchTab(this, 'approved')">已通过 (<span id="count-approved">0</span>)</div>
             <div class="tab" onclick="switchTab(this, 'all')">全部</div>
         </div>
+    </div>
+
+    <div class="scope-note">
+        <b>这里只管云开发驱动下写进 comments 集合的评论。</b>
+        博客文章页的评论现在走 giscus（存在本仓库的 GitHub Discussions 里，访客用 GitHub 账号发言），在 GitHub 仓库的 Discussions 里直接看；
+        只有把文章页切到 <code>?comments=cloudbase</code> 时，评论才会回到这里。
     </div>
 
     <div class="comments-list" id="comments-list">

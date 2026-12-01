@@ -57,6 +57,7 @@
   </div>
 
   <p class="sub" style="margin:0">本页只用 <code>/js/cloudbase-config.js</code> 里那一处配置，不碰其他页面。正式页面等你环境通了再改。</p>
+  <p class="sub" style="margin:0">如果第 3 步报 <code>AuthError / unreachable</code>，先看套餐：<b>体验版会以 <code>OperationDenied.FreePackageDenied</code> 拒绝把 medianigray.github.io 加进 WEB 安全域名</b>，那种情况开匿名登录也没用，得升级套餐或换后端。</p>
 </div>
 
 <script src="/js/cloudbase-config.js"></script>
@@ -126,8 +127,8 @@
           if(st && st.user){ l.ok('已有登录态：' + (st.user.uid || st.user.id || '匿名用户')); }
           else { await app.auth().signInAnonymously(); var st2 = await app.auth().getLoginState();
                  if(st2 && st2.user){ l.ok('匿名登录成功：' + (st2.user.uid || st2.user.id || 'ok')); }
-                 else { l.bad('调用没抛错但拿不到登录态——凭据未生效（环境 ID 不对，或控制台没开「匿名登录」）'); } }
-        }catch(e){ l.bad(errText(e) + '（多半是控制台没开「匿名登录」或域名未加白）'); }
+                 else { l.bad('调用没抛错但拿不到登录态——凭据未生效（环境 ID 不对、控制台没开「匿名登录」，或套餐不允许本站域名）'); } }
+        }catch(e){ l.bad(errText(e) + '（多半是控制台没开「匿名登录」，或套餐不允许本站域名）'); }
       }
 
       // 4 读
