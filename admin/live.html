@@ -82,6 +82,7 @@ input{width:100%;padding:.75rem;background:var(--bg-secondary);border:1px solid 
     var t = token();
     var opts = { method: method || (body ? "POST" : "GET"), cache: "no-store", headers: {} };
     if (body) {
+      if (t && action !== "adminInit") body.token = t;
       opts.headers["Content-Type"] = "application/json";
       opts.body = JSON.stringify(body);
     } else if (t && action !== "adminInit") {
