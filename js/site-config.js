@@ -91,6 +91,8 @@
     
     // 更新页面标题
     function updatePageTitle(seo, basic) {
+        // 只在页面显式声明 data-config-title 时覆盖标题，别把博客/社区的页面身份冲掉
+        if (!document.documentElement.hasAttribute('data-config-title')) return;
         if (seo && seo.title) {
             document.title = seo.title;
         } else if (basic && basic.site_name) {

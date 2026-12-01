@@ -116,6 +116,16 @@
   }
 }
 </style>
+<style>
+.hc-block{margin:0 0 18px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:12px;overflow:hidden}
+.hc-title{padding:10px 14px;font-size:.85rem;letter-spacing:.04em;background:rgba(255,255,255,.04);color:var(--text-dim,#9aa)}
+.hc-row{display:flex;align-items:center;gap:12px;padding:9px 14px;border-top:1px solid var(--border,rgba(255,255,255,.08));font-size:.86rem}
+.hc-name{min-width:150px}
+.hc-path{flex:1;color:var(--text-dim,#9aa);font-size:.8rem}
+.hc-code{font-variant-numeric:tabular-nums}
+.hc-code.ok{color:#68c39f}
+.hc-code.bad{color:#e08a8a}
+</style>
 </head>
 <body>
 <script src="/js/admin-guard.js" defer="defer"></script>
@@ -141,19 +151,14 @@
             <button class="btn" onclick="history.back()">返回</button>
         </div>
         
-        <div class="placeholder-card">
-            <div class="icon">📄</div>
-            <h2></h2>
-            <p>该模块正在开发中，将在后续阶段上线。<br><br>
-            当前版本已完成：<br>
-            ✅ 三级权限系统<br>
-            ✅ 门廊主页 9 扇门<br>
-            ✅ 统一设计系统<br>
-            ✅ 用户管理（超级管理员）<br>
-            ⬜ 在线文章编辑<br>
-            ⬜ 评论审核<br>
-            ⬜ 全站可视化设置
-            </p>
+        <div class="placeholder-card" style="text-align:left;">
+            <div class="icon" style="text-align:center;">🧭</div>
+            <h2 style="text-align:center;">页面与数据体检</h2>
+            <p style="text-align:center;margin-bottom:18px;">逐页打一遍，哪页没通、哪些集合还是空的，一眼看到。</p>
+            <div id="health-pages">检测中…</div>
+            <div style="margin-top:22px;font-size:.85rem;line-height:1.9;color:var(--text-dim);">
+                说明：在线文章编辑在「文章管理」，评论审核在「评论管理」，站点与主题设置在「设置」。此页只做体检，不做编辑。
+            </div>
         </div>
     </main>
 
