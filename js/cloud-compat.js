@@ -173,12 +173,17 @@
       var seq = Promise.resolve();
       self.rows.forEach(function (row) {
         seq = seq.then(function () {
-          var p = (self.action === 'upsert')
-            ? b.query({ table: self.table, filters: self.filters, limit: 1 }).then(function (q) {
-                var hit = q.data && q.data[0];
-                return hit ? b.update(self.table, hit.id, row) : b.insert(self.table, row);
-              })
-            : b.insert(self.table, row);
+          var p;
+          if (self.action === 'upsert') {
+            // 有 eq 过滤就用过滤条件；没有就用行里的 id 做主键匹配（Supabase 的 upsert 语义）
+            var filters = self.filters.length ? self.filters : (row.id ? [{ k: 'id', v: row.id }] : []);
+            p = b.query({ table: self.table, filters: filters, limit: 1 }).then(function (q) {
+              var hit = q.data && q.data[0];
+              return hit ? b.update(self.table, hit.id, row) : b.insert(self.table, row);
+            });
+          } else {
+            p = b.insert(self.table, row);
+          }
           return p.then(function (r) {
             if (r.error) throw r.error;
             written.push(r.data);
