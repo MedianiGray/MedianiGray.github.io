@@ -92,6 +92,12 @@
       if (Object.keys(cond).length) col = col.where(cond);
       (q.order || []).forEach(function (o) { col = col.orderBy(o.k, o.asc ? 'asc' : 'desc'); });
       if (q.limit) col = col.limit(q.limit);
+      if (q.count) {
+        // Supabase 的 count:'exact' —— 云开发用 collection.count() 单独取总数
+        return col.count().then(function (c) {
+          return { data: [], count: (c && (c.total !== undefined ? c.total : c)) || 0, error: null };
+        });
+      }
       return col.get().then(function (r) {
         var rows = (r.data || []).map(mapRow);
         return { data: q.single ? (rows[0] || null) : rows, count: undefined, error: null };
