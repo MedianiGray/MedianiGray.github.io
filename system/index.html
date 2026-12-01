@@ -264,13 +264,13 @@ function toggleSwitch(el) {
 }
 function showToast(msg) {
   const toast = document.createElement('div');
-  toast.style.cssText = 
+  toast.style.cssText = ` 
     position: fixed; top: 32px; left: 50%;
     transform: translateX(-50%);
     background: var(--main); color: white;
     padding: 12px 24px; border-radius: 99px;
     font-size: 0.9rem; z-index: 1000;
-  ;
+  `;
   toast.textContent = msg;
   document.body.appendChild(toast);
   setTimeout(() => toast.remove(), 2000);
