@@ -92,6 +92,16 @@
   .cloud-comments .cc-q-empty{color:var(--light-grey,#999);margin:6px 0 0}
   .cloud-comments .cc-q-note{color:var(--light-grey,#999);font-size:.8em;margin:0 0 8px}
   .giscus-frame{width:100%;border:0}
+  @media (max-width:600px){
+    .cloud-comments{margin:28px 0 6px}
+    .cloud-comments .cc-head{flex-wrap:wrap;gap:6px 10px;margin-bottom:14px}
+    .cloud-comments .cc-head .cc-n{flex-basis:100%;font-size:.76em;line-height:1.6}
+    .cloud-comments .cc-like{margin-left:0;font-size:.92em;min-height:36px}
+    .cloud-comments .cc-quick{padding:12px}
+    .cloud-comments .cc-quick .cc-q-name{width:100%;flex:1 1 100%;min-height:40px}
+    .cloud-comments .cc-quick .cc-q-text{min-width:0;flex:1 100%;min-height:72px}
+    .cloud-comments .cc-quick .cc-q-send{padding:8px 18px;min-height:40px}
+  }
     `;
     document.head.appendChild(style);
 
@@ -426,5 +436,21 @@
     document.addEventListener("DOMContentLoaded", start, { once: true });
   } else {
     start();
+  }
+
+  // 站点用 pjax 局部切页：切到另一篇文章时脚本不重跑，评论区会丢。
+  // 监听 pjaxComplete 重新启动；bootGiscus 自带守卫，新页面节点干净，能正确重建。
+  function hookPjax() {
+    if (window.btf && typeof window.btf.addGlobalFn === "function") {
+      window.btf.addGlobalFn("pjaxComplete", start, "cloud-comments");
+      return true;
+    }
+    return false;
+  }
+  if (!hookPjax()) {
+    let tries = 0;
+    const timer = setInterval(() => {
+      if (hookPjax() || ++tries > 20) clearInterval(timer);
+    }, 150);
   }
 })();

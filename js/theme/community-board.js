@@ -98,4 +98,19 @@
   } else {
     mount();
   }
+
+  // pjax 切到社区页时重挂；mount 自带守卫，新页面节点干净，不会重复。
+  function hookPjax() {
+    if (window.btf && typeof window.btf.addGlobalFn === "function") {
+      window.btf.addGlobalFn("pjaxComplete", mount, "community-board");
+      return true;
+    }
+    return false;
+  }
+  if (!hookPjax()) {
+    let tries = 0;
+    const timer = setInterval(() => {
+      if (hookPjax() || ++tries > 20) clearInterval(timer);
+    }, 150);
+  }
 })();

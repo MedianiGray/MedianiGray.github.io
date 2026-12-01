@@ -21,6 +21,7 @@
   #live .num{flex:1;min-width:132px;padding:14px 16px;border:1px solid var(--line,#2a3140);border-radius:10px;background:var(--panel,#141821)}
   #live .num .k{color:var(--mute,#6f7887);font-size:.86em}
   #live .num .v{font-size:1.6em;font-weight:600;color:var(--gold,#c9a227);line-height:1.4}
+  #live .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
   #live table{width:100%;border-collapse:collapse;font-size:.92em}
   #live thead th{text-align:left;color:var(--mute,#6f7887);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line,#2a3140)}
   #live tbody td{padding:7px 8px;border-bottom:1px solid var(--line-soft,#20262f)}
@@ -83,7 +84,10 @@
         });
       table.appendChild(thead);
       table.appendChild(tb);
-      box.appendChild(table);
+      const scroll = document.createElement("div");
+      scroll.className = "table-scroll";
+      scroll.appendChild(table);
+      box.appendChild(scroll);
     }
 
     if (d.updatedAt) {
