@@ -10,7 +10,11 @@ const SUPABASE_URL = "https://xyxrwstdhmauwrbrojnr.supabase.co";
             var tip = document.createElement('div');
             tip.id = 'svc-down-tip';
             tip.setAttribute('style', 'margin:0 0 18px;padding:12px 14px;border-radius:12px;background:#fff7ed;border:1px solid #f2dcc4;color:#8a5a33;font-size:.85rem;line-height:1.7;');
-            tip.innerHTML = '<b>🛠 登录服务维护中</b><br>后端暂时不可用，登录与注册已暂停。恢复后刷新本页即可继续。';
+            tip.innerHTML = '<b>🛠 登录服务维护中</b><br>后台走腾讯云开发，体验版不允许把本站域名加进安全域名白名单，登录与写入暂时不通。恢复后刷新本页即可继续。' +
+                '<br><span style="display:inline-block;margin-top:8px">现在要改内容：' +
+                '<a href="https://github.com/MedianiGray/MedianiGray.github.io/blob/main/content/posts.json" target="_blank" rel="noopener" style="color:#8a5a33;text-decoration:underline">改文章索引</a> · ' +
+                '<a href="https://github.com/MedianiGray/MedianiGray.github.io/discussions" target="_blank" rel="noopener" style="color:#8a5a33;text-decoration:underline">管评论</a> · ' +
+                '<a href="/home/" style="color:#8a5a33;text-decoration:underline">返回门廊</a></span>';
             card.insertBefore(tip, card.firstChild);
             Array.prototype.forEach.call(card.querySelectorAll('button.btn'), function (b) {
                 b.disabled = true;

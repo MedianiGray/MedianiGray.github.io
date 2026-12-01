@@ -16,7 +16,7 @@ async function init() {
     const online = await CloudSB.health();
     if (!online) {
       const box = document.querySelector('main, #main, .container') || document.body;
-      box.insertAdjacentHTML('afterbegin', '<div class="notice-card" style="margin:18px auto;max-width:640px;padding:16px 18px;border:1px solid rgba(255,255,255,0.12);border-radius:12px;line-height:1.8;">登录服务维护中，登录与注册暂停。恢复后刷新本页即可继续。</div>');
+      box.insertAdjacentHTML('afterbegin', '<div class="notice-card" style="margin:18px auto;max-width:640px;padding:16px 18px;border:1px solid rgba(255,255,255,0.12);border-radius:12px;line-height:1.8;">登录服务维护中，登录与注册暂停。恢复后刷新本页即可继续；想留言可以先去 <a href="/community/" style="text-decoration:underline">同频相聚</a>，那边用 GitHub 账号就能说话。</div>');
       return;
     }
     showToast('请先登录，3秒后跳转登录页...');
