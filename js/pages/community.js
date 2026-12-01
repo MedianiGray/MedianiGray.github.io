@@ -2,9 +2,15 @@
 const supabaseUrl = 'https://xyxrwstdhmauwrbrojnr.supabase.co';
 const supabaseKey = 'sb_publishable_Vu7vCurGlKENUEo2i8cl9w_jHo36hjG';
 const sb = CloudSB.createClient();
-let selectedMood = '😌';
+let selectedMood = '平静';
+const MOOD_EMOJI = { '平静': '😌', '思考': '🤔', '灵感': '✨', '感慨': '💭' };
+const MOOD_NAME = { '😌': '平静', '🤔': '思考', '✨': '灵感', '💭': '感慨' };
+function moodName(m) { const t = String(m || '').trim(); return MOOD_NAME[t] || t || '平静'; }
+function moodEmoji(m) { return MOOD_EMOJI[moodName(m)] || (String(m || '').trim() || '😌'); }
 let currentUser = null;
 let posts = [];
+let currentView = '最新';
+let currentMood = null;
 // 后端健康检查：域名解析失败或服务不可达时，转入维护态而不是拼命跳登录页
 async function backendAlive() {
   try {
@@ -22,7 +28,7 @@ function enterMaintenance() {
     banner.className = 'svc-banner';
     banner.setAttribute('style', 'display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin:14px 0;padding:14px 16px;border-radius:14px;background:#fff7ed;border:1px solid #f2dcc4;color:#8a5a33;font-size:.9rem;line-height:1.7;');
     banner.innerHTML = '<b style="font-size:.95rem">🛠 社区服务维护中</b>' +
-      '<span>后端连接暂时不可用，登录与发帖已暂停；下方为示例动态。服务恢复后刷新本页即可继续使用。</span>';
+      '<span>后端连接暂时不可用，登录与发帖已暂停。服务恢复后刷新本页即可继续使用。</span>';
     header.insertAdjacentElement('afterend', banner);
   }
   loadPosts();
@@ -44,11 +50,24 @@ async function init() {
     }
   } catch (e) { /* 拿不到资料不影响浏览 */ }
   if (!currentUser) {
-    showToast('请先登录，3秒后跳转登录页...');
-    setTimeout(() => window.location.href = '/admin/login.html?redirect=' + encodeURIComponent(window.location.pathname), 3000);
-    return;
+    // 游客也能读：不踢去登录页，只在发帖区提示
+    const composer = document.querySelector('.composer');
+    if (composer) {
+      composer.innerHTML = '<div style="padding:14px 16px;border-radius:14px;background:rgba(104,159,137,.1);border:1px solid rgba(104,159,137,.28);font-size:.88rem;line-height:1.8;">' +
+        '<a href="/admin/login.html?redirect=' + encodeURIComponent('/community/') + '" style="color:var(--main,#689f89);text-decoration:underline;">登录</a> 后可以发帖、评论、点赞和收藏；现在可以先看大家的动态。</div>';
+    }
   }
   await loadPosts();
+  if (currentUser) recordVisit().catch(() => {});
+}
+
+async function recordVisit() {
+  try {
+    const key = 'visit:' + location.pathname;
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, '1');
+    await sb.from('visits').insert({ path: location.pathname, user_id: currentUser ? currentUser.id : null, created_at: new Date().toISOString() });
+  } catch (e) { /* 统计失败不影响页面 */ }
 }
 async function loadPosts() {
   const postsList = document.getElementById('postsList');
@@ -61,22 +80,29 @@ async function loadPosts() {
       .limit(20);
     if (error) throw error;
     posts = data || [];
-    renderPosts();
+    await renderCurrent();
   } catch (e) {
     console.error('加载帖子失败:', e);
     postsList.innerHTML = '<div class="empty-state" style="text-align:center;padding:28px;color:var(--text-dim);">还没有人发帖，写下第一条吧</div>';
     showToast('数据库没连上，暂时只能显示空列表');
   }
 }
-function renderPosts() {
+function renderPosts(listArg) {
   const postsList = document.getElementById('postsList');
-  if (posts.length === 0) {
-    postsList.innerHTML = '<div class="empty-state" style="text-align:center;padding:28px;color:var(--text-dim);">还没有人发帖，写下第一条吧</div>';
+  const list = Array.isArray(listArg) ? listArg : posts;
+  if (list.length === 0) {
+    const tips = {
+      '最新': '还没有人发帖，写下第一条吧',
+      '热门': '还没有帖子，热门榜先空着',
+      '我的回复': currentUser ? '你还没回复过帖子' : '登录后能看到你回复过的帖子',
+      '我收藏的': currentUser ? '你还没收藏帖子' : '登录后能看到你收藏的帖子'
+    };
+    postsList.innerHTML = '<div class="empty-state" style="text-align:center;padding:28px;color:var(--text-dim);">' + (tips[currentView] || '这里还没有内容') + '</div>';
     return;
   }
   
   // 先渲染真实帖子
-  let html = posts.map(post => {
+  let html = list.map(post => {
     const username = '匿名用户';
     const avatarChar = username.charAt(0).toUpperCase();
     const timeAgo = formatTime(post.created_at);
@@ -91,7 +117,7 @@ function renderPosts() {
             <div class="post-username">${escapeHtml(username)}</div>
             <div class="post-time">${timeAgo}</div>
           </div>
-          <div class="post-mood">${post.mood || '😌'}</div>
+          <div class="post-mood">${moodEmoji(post.mood)}</div>
         </div>
         <div class="post-content">${escapeHtml(post.content || '')}</div>
         <div class="post-actions">
@@ -215,6 +241,9 @@ async function loadComments(postId) {
               <span class="comment-time">${timeAgo}</span>
             </div>
             <div class="comment-text">${escapeHtml(comment.content || '')}</div>
+            <div class="comment-foot" style="margin-top:6px;font-size:.78rem;color:var(--text-dim);">
+              <span class="comment-like" onclick="likeComment('${comment.id}', this)" style="cursor:pointer;user-select:none;">❤️ <span>${comment.likes || 0}</span></span>
+            </div>
           </div>
         </div>
       `;
@@ -224,6 +253,25 @@ async function loadComments(postId) {
     listEl.innerHTML = '<div style="text-align:center;padding:14px;color:var(--text-dim);font-size:0.85rem;">评论加载失败，稍后重试</div>';
   }
 }
+async function likeComment(replyId, btn) {
+  if (!currentUser) { showToast('登录后才能点赞'); return; }
+  const span = btn.querySelector('span');
+  const wasLiked = btn.classList.contains('liked');
+  const cur = parseInt(span.textContent) || 0;
+  const next = Math.max(0, cur + (wasLiked ? -1 : 1));
+  btn.classList.toggle('liked', !wasLiked);
+  span.textContent = next;
+  try {
+    const { error } = await sb.from('community_replies').update({ likes: next }).eq('id', replyId);
+    if (error) throw error;
+  } catch (e) {
+    btn.classList.toggle('liked', wasLiked);
+    span.textContent = cur;
+    console.error('评论点赞失败:', e);
+    showToast('点赞没保存上，稍后再试');
+  }
+}
+
 async function submitComment(postId) {
   const input = document.getElementById('commentInput-' + postId);
   const content = input.value.trim();
@@ -276,19 +324,53 @@ function showToast(msg) {
 function switchTab(el, name) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   el.classList.add('active');
-  showToast('切换到：' + name);
+  if (name === '关注') { showToast('关注功能还没做，先按最新浏览'); return; }
+  applyView(name);
 }
 function switchNav(el, name) {
   el.parentElement.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   el.classList.add('active');
-  showToast('切换到：' + name);
+  // 「我的回复」「我收藏的」在左栏是导航，不在心情频道里
+  if (['最新', '热门', '我的回复', '我收藏的'].indexOf(name) >= 0) applyView(name);
+  else applyMood(name);
 }
+async function applyView(name) {
+  currentView = name;
+  await renderCurrent();
+}
+async function applyMood(mood) {
+  currentMood = (currentMood === mood) ? null : mood;
+  showToast(currentMood ? '只看「' + mood + '」' : '取消心情筛选');
+  await renderCurrent();
+}
+async function renderCurrent() {
+  const list = await computeViewPosts();
+  renderPosts(list);
+}
+async function computeViewPosts() {
+  let list = posts.slice();
+  if (currentMood) {
+    list = list.filter(p => ((p.mood || '') + '').indexOf(currentMood) >= 0);
+  }
+  if (currentView === '热门') {
+    list.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+  } else if (currentView === '我的回复') {
+    if (!currentUser) return [];
+    const { data } = await sb.from('community_replies').select('post_id').eq('user_id', currentUser.id);
+    const ids = new Set((data || []).map(r => r.post_id));
+    list = list.filter(p => ids.has(p.id));
+  } else if (currentView === '我收藏的') {
+    if (!currentUser) return [];
+    const { data } = await sb.from('favorites').select('post_id').eq('user_id', currentUser.id);
+    const ids = new Set((data || []).map(r => r.post_id));
+    list = list.filter(p => ids.has(p.id));
+  }
+  return list;
+}
+function switchMoodFilter(el, mood) { applyMood(mood); }
 function selectMood(el) {
   document.querySelectorAll('.mood').forEach(m => m.classList.remove('active'));
   el.classList.add('active');
-  selectedMood = el.textContent;
-}
-function switchMoodFilter(el, mood) {
-  showToast('筛选心情：' + mood);
+  selectedMood = moodName(el.textContent);
 }
 window.addEventListener('load', init);

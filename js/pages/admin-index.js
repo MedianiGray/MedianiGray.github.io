@@ -66,12 +66,18 @@ async function loadStats() {
             .from('comments')
             .select('*', { count: 'exact', head: true });
         
-        // 更新统计卡片
+        // 社区侧数量
+        const { count: cpostCount } = await sb.from('community_posts').select('*', { count: 'exact', head: true });
+        const { count: replyCount } = await sb.from('community_replies').select('*', { count: 'exact', head: true });
+
+        // 更新统计卡片（顺序与页面一致：访问/文章/用户/社区帖/社区回复/评论）
         const stats = document.querySelectorAll('.stat-value');
         if (stats[0]) stats[0].textContent = formatNumber(visitCount || 0);
         if (stats[1]) stats[1].textContent = postCount || 0;
         if (stats[2]) stats[2].textContent = userCount || 0;
-        if (stats[3]) stats[3].textContent = commentCount || 0;
+        if (stats[3]) stats[3].textContent = cpostCount || 0;
+        if (stats[4]) stats[4].textContent = replyCount || 0;
+        if (stats[5]) stats[5].textContent = commentCount || 0;
     } catch (e) {
         console.error('加载统计失败:', e);
         // 保持默认值
