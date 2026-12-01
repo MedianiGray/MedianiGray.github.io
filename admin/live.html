@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>直接台账 · 站点后台</title>
+<link rel="shortcut icon" href="/img/favicon.png">
+<style>
+:root{
+  --main:#689F89; --main-deep:#4E7A68;
+  --bg-primary:#161d1b; --bg-secondary:#1e2825;
+  --bg-card:rgba(255,255,255,.05);
+  --text-primary:#e8eaf0; --text-secondary:#9ba3b4; --text-muted:#6b7385;
+  --border:rgba(255,255,255,.1); --warn:#d98a5f;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  background:var(--bg-primary); color:var(--text-primary);
+  min-height:100vh; padding:2rem 1rem;
+}
+.wrap{max-width:960px;margin:0 auto}
+.head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:.5rem}
+.head h1{font-size:1.35rem;color:var(--main)}
+.head .meta{color:var(--text-muted);font-size:.85rem}
+.head .out{margin-left:auto;color:var(--text-muted);font-size:.85rem;cursor:pointer;background:none;border:0}
+.head .out:hover{color:var(--warn)}
+.lede{color:var(--text-muted);font-size:.9rem;margin-bottom:1.6rem;line-height:1.7}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.4rem;margin-bottom:1.2rem}
+.card h2{font-size:1rem;color:var(--text-secondary);font-weight:500;margin-bottom:1rem}
+.nums{display:flex;flex-wrap:wrap;gap:.8rem}
+.num{flex:1;min-width:120px;padding:.9rem 1rem;border:1px solid var(--border);border-radius:10px;background:var(--bg-secondary)}
+.num .k{color:var(--text-muted);font-size:.82rem}
+.num .v{font-size:1.45rem;font-weight:600;color:var(--main);line-height:1.5}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+thead th{text-align:left;color:var(--text-muted);font-weight:500;padding:.5rem;border-bottom:1px solid var(--border)}
+tbody td{padding:.6rem .5rem;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}
+tbody td.txt{color:var(--text-primary);line-height:1.6;word-break:break-word}
+tbody td.p{color:var(--text-muted);font-size:.82rem}
+tbody td.nk{color:var(--main);white-space:nowrap}
+.del{background:none;border:1px solid var(--border);color:var(--text-muted);border-radius:6px;padding:.25rem .55rem;font-size:.8rem;cursor:pointer}
+.del:hover{border-color:var(--warn);color:var(--warn)}
+.del.armed{border-color:var(--warn);color:var(--warn)}
+.empty{color:var(--text-muted);padding:1rem 0;font-size:.9rem}
+.gate{max-width:420px;margin:8vh auto 0}
+.gate .card{padding:2rem}
+.gate h1{font-size:1.35rem;color:var(--main);margin-bottom:.4rem}
+.gate p{color:var(--text-muted);font-size:.88rem;line-height:1.7;margin-bottom:1.4rem}
+label{display:block;color:var(--text-secondary);font-size:.88rem;margin-bottom:.45rem}
+input{width:100%;padding:.75rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-size:.95rem}
+.btn{width:100%;padding:.78rem;border:0;border-radius:8px;background:var(--main);color:#fff;font-size:.95rem;cursor:pointer;margin-top:1rem}
+.btn:disabled{opacity:.6;cursor:default}
+.msg{font-size:.85rem;margin-top:.9rem;color:var(--text-muted);line-height:1.6}
+.msg.bad{color:var(--warn)}
+.foot{margin-top:2rem;color:var(--text-muted);font-size:.82rem;line-height:1.8}
+.foot a{color:var(--text-secondary);text-decoration:none;margin-right:14px}
+.foot a:hover{color:var(--main)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="card"><p class="empty">载入中…</p></div></div>
+<script>
+(function () {
+  var API = "https://class-cloud-d0gpmd6vg58eab7aa-1533844902.ap-shanghai.app.tcloudbase.com/site?action=";
+  var TK = "site_admin_token";
+  var app = document.getElementById("app");
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function token() { try { return localStorage.getItem(TK) || ""; } catch (e) { return ""; } }
+  function setToken(t) { try { localStorage.setItem(TK, t); } catch (e) {} }
+  function dropToken() { try { localStorage.removeItem(TK); } catch (e) {} }
+
+  function call(action, body, method) {
+    var opts = { method: method || (body ? "POST" : "GET"), cache: "no-store", headers: {} };
+    if (body) {
+      opts.headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(body);
+    }
+    var t = token();
+    if (t) opts.headers["x-site-token"] = t;
+    return fetch(API + action, opts).then(function (r) { return r.json(); });
+  }
+
+  // ---------- 门 ----------
+  function gate(mode, note) {
+    app.textContent = "";
+    var wrap = el("div", "gate");
+    var card = el("div", "card");
+    card.appendChild(el("h1", null, "直接台账"));
+    card.appendChild(
+      el("p", null, mode === "init"
+        ? "还没有设过口令。口令只存在云端，用来开这扇门——想一个只有你知道的，至少 6 位。"
+        : "这扇门要口令。口令是你自己在第一次进来时设的那个，忘了就只能让我清掉重设。")
+    );
+    var lab = el("label", null, mode === "init" ? "设定口令" : "口令");
+    var inp = document.createElement("input");
+    inp.type = "password";
+    inp.autocomplete = "off";
+    inp.placeholder = mode === "init" ? "至少 6 位" : "输入口令";
+    var btn = el("button", "btn", mode === "init" ? "设定并进入" : "进去");
+    btn.type = "button";
+    var msg = el("p", "msg", note || "");
+    card.appendChild(lab); card.appendChild(inp); card.appendChild(btn); card.appendChild(msg);
+    wrap.appendChild(card);
+    wrap.appendChild(foot());
+    app.appendChild(wrap);
+
+    btn.addEventListener("click", function () {
+      var v = inp.value.trim();
+      if (mode === "init" && v.length < 6) { msg.className = "msg bad"; msg.textContent = "至少 6 位。"; return; }
+      if (!v) { inp.focus(); return; }
+      btn.disabled = true; btn.textContent = "等一等…";
+      var p = mode === "init" ? call("adminInit", { token: v }) : Promise.resolve({ ok: true });
+      p.then(function (d) {
+        if (mode === "init") {
+          if (!d.ok) {
+            msg.className = "msg bad";
+            msg.textContent = d.err || "没设成。可能已经被设过了，用下面那行清掉再设。";
+            btn.disabled = false; btn.textContent = "设定并进入";
+            return;
+          }
+          setToken(v);
+          load();
+          return;
+        }
+        setToken(v);
+        call("adminList").then(function (r) {
+          if (r.ok) load();
+          else {
+            dropToken();
+            gate(d.err === "no-token" ? "init" : "login", d.err === "no-token" ? "还没设口令，在这里设一个。" : "口令不对，再试一次。");
+          }
+        });
+      }).catch(function () {
+        msg.className = "msg bad";
+        msg.textContent = "连不上后端。";
+        btn.disabled = false; btn.textContent = "再试";
+      });
+    });
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") btn.click(); });
+  }
+
+  function foot() {
+    var f = el("div", "foot");
+    [["/", "回站点"], ["/stats/", "看数据"], ["/community/", "社区"]].forEach(function (x) {
+      var a = document.createElement("a");
+      a.href = x[0]; a.textContent = x[1];
+      f.appendChild(a);
+    });
+    return f;
+  }
+
+  // ---------- 主界面 ----------
+  function load() {
+    app.textContent = "";
+    var head = el("div", "head");
+    head.appendChild(el("h1", null, "直接台账"));
+    head.appendChild(el("span", "meta", "口令已握在手里，这台机器记得你"));
+    var out = el("button", "out", "退出");
+    out.type = "button";
+    head.appendChild(out);
+    app.appendChild(head);
+    app.appendChild(el("p", "lede", "这一页读的是云函数里的真实数据：谁看过、点了几次、留了什么话。删留言是真删，删了就不回来。"));
+
+    var numCard = el("div", "card");
+    numCard.appendChild(el("h2", null, "现在的数"));
+    var nums = el("div", "nums");
+    var numPv = el("div", "num"); numPv.appendChild(el("div", "k", "全站浏览")); var v1 = el("div", "v", "—"); numPv.appendChild(v1);
+    var numUv = el("div", "num"); numUv.appendChild(el("div", "k", "独立访客")); var v2 = el("div", "v", "—"); numUv.appendChild(v2);
+    var numCm = el("div", "num"); numCm.appendChild(el("div", "k", "留言")); var v3 = el("div", "v", "—"); numCm.appendChild(v3);
+    nums.appendChild(numPv); nums.appendChild(numUv); nums.appendChild(numCm);
+    numCard.appendChild(nums);
+    app.appendChild(numCard);
+
+    var listCard = el("div", "card");
+    listCard.appendChild(el("h2", null, "留言"));
+    var holder = el("div");
+    listCard.appendChild(holder);
+    app.appendChild(listCard);
+    app.appendChild(foot());
+
+    out.addEventListener("click", function () { dropToken(); gate("login", ""); });
+
+    call("adminList").then(function (d) {
+      if (!d.ok) { dropToken(); gate("login", "口令失效了，重新输一次。"); return; }
+      var list = d.list || [];
+      v3.textContent = String(list.length);
+      render(list, holder);
+    }).catch(function () {
+      holder.appendChild(el("p", "empty", "连不上后端。"));
+    });
+
+    // 概览数
+    fetch(API + "overview", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.ok) { v1.textContent = String(d.sitePv || 0); v2.textContent = String(d.siteUv || 0); }
+    }).catch(function () {});
+  }
+
+  function render(list, holder) {
+    holder.textContent = "";
+    if (!list.length) {
+      holder.appendChild(el("p", "empty", "一条也没有。安静也是好事。"));
+      return;
+    }
+    var table = document.createElement("table");
+    var thead = document.createElement("thead");
+    var hr = document.createElement("tr");
+    ["时候", "在哪一页", "谁", "说了什么", ""].forEach(function (h) { hr.appendChild(el("th", null, h)); });
+    thead.appendChild(hr);
+    var tb = document.createElement("tbody");
+    list.forEach(function (x) {
+      var tr = document.createElement("tr");
+      var t = "";
+      if (x.ts) {
+        var d = new Date(Number(x.ts));
+        t = d.toLocaleString("zh-CN", { hour12: false }).replace(/\//g, "-");
+      }
+      tr.appendChild(el("td", "p", t));
+      tr.appendChild(el("td", "p", x.page || ""));
+      tr.appendChild(el("td", "nk", x.name || "过客"));
+      tr.appendChild(el("td", "txt", x.text || ""));
+
+      var td = document.createElement("td");
+      var b = el("button", "del", "删");
+      b.type = "button";
+      var armed = false;
+      var timer = null;
+      b.addEventListener("click", function () {
+        if (!armed) {
+          armed = true;
+          b.textContent = "确定删？";
+          b.classList.add("armed");
+          timer = setTimeout(function () {
+            armed = false;
+            b.textContent = "删";
+            b.classList.remove("armed");
+          }, 3000);
+          return;
+        }
+        clearTimeout(timer);
+        armed = false;
+        b.classList.remove("armed");
+        b.disabled = true; b.textContent = "删中…";
+        call("adminDel", { id: x.id }).then(function (r) {
+          if (r.ok) {
+            tr.parentNode.removeChild(tr);
+            var vv = document.querySelectorAll(".num .v")[2];
+            if (vv) vv.textContent = String(tb.querySelectorAll("tr").length);
+          } else {
+            b.disabled = false; b.textContent = "删";
+          }
+        }).catch(function () { b.disabled = false; b.textContent = "删"; });
+      });
+      td.appendChild(b);
+      tr.appendChild(td);
+      tb.appendChild(tr);
+    });
+    table.appendChild(thead); table.appendChild(tb);
+    holder.appendChild(table);
+  }
+
+  // ---------- 起步 ----------
+  if (token()) {
+    call("adminList").then(function (d) {
+      if (d.ok) load();
+      else { dropToken(); gate("login", "口令失效了，重新输一次。"); }
+    }).catch(function () { gate("login", "连不上后端。"); });
+  } else {
+    // 判断是否已经设过口令：拿一个空请求看答复
+    call("adminList").then(function (d) {
+      if (d && d.err === "no-token") gate("init", "");
+      else gate("login", "");
+    }).catch(function () { gate("login", ""); });
+  }
+})();
+</script>
+</body>
+</html>
