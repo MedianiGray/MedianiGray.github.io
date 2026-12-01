@@ -57,14 +57,14 @@ async function loadPosts() {
     renderPosts();
   } catch (e) {
     console.error('加载帖子失败:', e);
-    postsList.innerHTML = getSamplePosts();
+    postsList.innerHTML = '<div class="empty-state" style="text-align:center;padding:28px;color:var(--text-dim);">还没有人发帖，写下第一条吧</div>';
     showToast('使用示例数据（数据库未连接）');
   }
 }
 function renderPosts() {
   const postsList = document.getElementById('postsList');
   if (posts.length === 0) {
-    postsList.innerHTML = getSamplePosts();
+    postsList.innerHTML = '<div class="empty-state" style="text-align:center;padding:28px;color:var(--text-dim);">还没有人发帖，写下第一条吧</div>';
     return;
   }
   
@@ -90,7 +90,7 @@ function renderPosts() {
         <div class="post-actions">
           <div class="action-btn" onclick="toggleLike(this, '${post.id}')">❤️ <span>${likes}</span></div>
           <div class="action-btn" onclick="toggleComments(this, '${post.id}')">💬 <span>${comments}</span></div>
-          <div class="action-btn" onclick="toggleFav(this)">⭐ 收藏</div>
+          <div class="action-btn" onclick="toggleFav(this, '${post.id}')">⭐ 收藏</div>
         </div>
         <div class="comments-section" id="comments-${post.id}">
           <div class="comment-list" id="commentList-${post.id}">
@@ -105,8 +105,6 @@ function renderPosts() {
     `;
   }).join('');
   
-  // 然后追加示例帖子
-  html += getSamplePosts();
   
   postsList.innerHTML = html;
 }
@@ -135,13 +133,43 @@ async function publishPost() {
   }
 }
 async function toggleLike(btn, postId) {
-  btn.classList.toggle('liked');
+  // 点赞要落库，否则刷新即回零、别人也看不见
+  if (!currentUser) { showToast('请先登录'); return; }
   const span = btn.querySelector('span');
-  span.textContent = parseInt(span.textContent) + (btn.classList.contains('liked') ? 1 : -1);
+  const wasLiked = btn.classList.contains('liked');
+  const cur = parseInt(span.textContent) || 0;
+  const next = Math.max(0, cur + (wasLiked ? -1 : 1));
+  btn.classList.toggle('liked', !wasLiked);
+  span.textContent = next;
+  try {
+    const { error } = await sb.from('community_posts').update({ likes: next }).eq('id', postId);
+    if (error) throw error;
+  } catch (e) {
+    btn.classList.toggle('liked', wasLiked);
+    span.textContent = cur;
+    console.error('点赞失败:', e);
+    showToast('点赞没保存上，稍后再试');
+  }
 }
-function toggleFav(btn) {
-  btn.classList.toggle('liked');
-  if (btn.classList.contains('liked')) { btn.innerHTML = '⭐ 已收藏'; } else { btn.innerHTML = '⭐ 收藏'; }
+async function toggleFav(btn, postId) {
+  // 收藏落在 favorites 集合，刷新后仍能回读
+  if (!currentUser) { showToast('请先登录'); return; }
+  const wasFav = btn.classList.contains('liked');
+  btn.classList.toggle('liked', !wasFav);
+  btn.innerHTML = wasFav ? '⭐ 收藏' : '⭐ 已收藏';
+  try {
+    const { data: rows } = await sb.from('favorites').select('*').eq('user_id', currentUser.id).eq('post_id', postId);
+    const hit = (rows || [])[0];
+    if (wasFav) {
+      if (hit) await sb.from('favorites').delete().eq('id', hit.id);
+    } else if (!hit) {
+      await sb.from('favorites').insert({ user_id: currentUser.id, post_id: postId, created_at: new Date().toISOString() });
+    }
+  } catch (e) {
+    btn.classList.toggle('liked', wasFav);
+    btn.innerHTML = wasFav ? '⭐ 已收藏' : '⭐ 收藏';
+    console.error('收藏失败:', e); showToast('收藏没保存上，稍后再试');
+  }
 }
 function toggleComments(btn, postId) {
   const section = document.getElementById('comments-' + postId);
@@ -156,15 +184,6 @@ async function loadComments(postId) {
   const listEl = document.getElementById('commentList-' + postId);
   listEl.innerHTML = '<div style="text-align:center;padding:10px;color:var(--text-dim);font-size:0.85rem;">加载中...</div>';
   
-  // 示例评论数据
-  const sampleComments = [
-    { username: '林晓风', avatar: '林', time: '1小时前', content: '说得真好！"不需要用力的状态"，这就是我一直想表达但说不出来的感觉。' },
-    { username: '沈清言', avatar: '沈', time: '2小时前', content: '留白比填满更重要。这个观点很深刻。我们总是在追求更多，却忘了空才是关键。' },
-    { username: '观照者', avatar: '观', time: '3小时前', content: '镜子只是如实映照，不评判，不修饰。这就是观照的本质。' },
-    { username: '自然', avatar: '自', time: '5小时前', content: '好文章！读完内心平静了很多。' },
-    { username: '平衡', avatar: '平', time: '昨天', content: '谢谢分享，很有启发。' }
-  ];
-  
   try {
     const { data, error } = await sb
       .from('community_replies')
@@ -173,19 +192,7 @@ async function loadComments(postId) {
       .order('created_at', { ascending: true });
     if (error) throw error;
     if (!data || data.length === 0) {
-      // 显示示例评论
-      listEl.innerHTML = sampleComments.map(comment => `
-        <div class="comment-item">
-          <div class="comment-avatar">${comment.avatar}</div>
-          <div class="comment-content">
-            <div class="comment-header">
-              <span class="comment-username">${comment.username}</span>
-              <span class="comment-time">${comment.time}</span>
-            </div>
-            <div class="comment-text">${comment.content}</div>
-          </div>
-        </div>
-      `).join('');
+      listEl.innerHTML = '<div style="text-align:center;padding:14px;color:var(--text-dim);font-size:0.85rem;">还没有评论，来做第一个</div>';
       return;
     }
     listEl.innerHTML = data.map(comment => {
@@ -207,19 +214,7 @@ async function loadComments(postId) {
     }).join('');
   } catch (e) {
     console.error('加载评论失败:', e);
-    // 显示示例评论
-    listEl.innerHTML = sampleComments.map(comment => `
-      <div class="comment-item">
-        <div class="comment-avatar">${comment.avatar}</div>
-        <div class="comment-content">
-          <div class="comment-header">
-            <span class="comment-username">${comment.username}</span>
-            <span class="comment-time">${comment.time}</span>
-          </div>
-          <div class="comment-text">${comment.content}</div>
-        </div>
-      </div>
-    `).join('');
+    listEl.innerHTML = '<div style="text-align:center;padding:14px;color:var(--text-dim);font-size:0.85rem;">评论加载失败，稍后重试</div>';
   }
 }
 async function submitComment(postId) {
@@ -235,6 +230,13 @@ async function submitComment(postId) {
     if (error) throw error;
     input.value = '';
     showToast('评论发布成功');
+    try {
+      const { data: rows } = await sb.from('community_posts').select('comments').eq('id', postId);
+      const cur = parseInt(((rows || [])[0] || {}).comments) || 0;
+      await sb.from('community_posts').update({ comments: cur + 1 }).eq('id', postId);
+      const badge = document.querySelector('.post-card[data-id="' + postId + '"] .action-btn[onclick*="toggleComments"] span');
+      if (badge) badge.textContent = cur + 1;
+    } catch (e) { console.error('评论计数更新失败:', e); }
     await loadComments(postId);
   } catch (e) {
     console.error('评论失败:', e);
@@ -257,106 +259,6 @@ function escapeHtml(text) {
   const div = document.createElement('div');
   div.textContent = text;
   return div.innerHTML;
-}
-function getSamplePosts() {
-  return `
-    <div class="post-card">
-      <div class="post-header">
-        <div class="avatar">林</div>
-        <div class="post-user">
-          <div class="post-username">林晓风</div>
-          <div class="post-time">2小时前</div>
-        </div>
-        <div class="post-mood">✨</div>
-      </div>
-      <div class="post-content">今天傍晚的风很温柔，坐在窗边看了很久的云。突然觉得，所谓的"道"，也许就是这种不需要用力的状态。不是刻意追求什么，只是允许一切自然发生。</div>
-      <div class="post-actions">
-        <div class="action-btn">❤️ <span>48</span></div>
-        <div class="action-btn">💬 <span>18</span></div>
-        <div class="action-btn">⭐ 收藏</div>
-      </div>
-    </div>
-    <div class="post-card">
-      <div class="post-header">
-        <div class="avatar">沈</div>
-        <div class="post-user">
-          <div class="post-username">沈清言</div>
-          <div class="post-time">5小时前</div>
-        </div>
-        <div class="post-mood">🤔</div>
-      </div>
-      <div class="post-content">读了《道德经》里"三十辐共一毂，当其无，有车之用"这一句，突然懂了为什么留白比填满更重要。我们总是在追求拥有更多，却忘了"空"才是让一切运转起来的关键。</div>
-      <div class="post-actions">
-        <div class="action-btn">❤️ <span>86</span></div>
-        <div class="action-btn">💬 <span>24</span></div>
-        <div class="action-btn">⭐ 收藏</div>
-      </div>
-    </div>
-    <div class="post-card">
-      <div class="post-header">
-        <div class="avatar">Med</div>
-        <div class="post-user">
-          <div class="post-username">MedianiGray</div>
-          <div class="post-time">昨天</div>
-        </div>
-        <div class="post-mood">💭</div>
-      </div>
-      <div class="post-content">做这个站的初衷，是想找一个安静的地方，把那些说不清道不明的感受写下来。不是为了给谁看，只是想给自己一个"观照"的空间。就像镜子一样，只是如实映照，不评判，不修饰。</div>
-      <div class="post-actions">
-        <div class="action-btn">❤️ <span>128</span></div>
-        <div class="action-btn">💬 <span>32</span></div>
-        <div class="action-btn">⭐ 收藏</div>
-      </div>
-    </div>
-    <div class="post-card">
-      <div class="post-header">
-        <div class="avatar">苏</div>
-        <div class="post-user">
-          <div class="post-username">苏映雪</div>
-          <div class="post-time">昨天</div>
-        </div>
-        <div class="post-mood">🌸</div>
-      </div>
-      <div class="post-content">今天在图书馆翻到一本旧书，扉页上有前主人写的字："愿你在纷繁世界里，守住自己的节奏。"突然被这句话击中了。我们总是被外界推着走，却忘了自己本来的节奏是什么。</div>
-      <div class="post-actions">
-        <div class="action-btn">❤️ <span>64</span></div>
-        <div class="action-btn">💬 <span>15</span></div>
-        <div class="action-btn">⭐ 收藏</div>
-      </div>
-    </div>
-    <div class="post-card">
-      <div class="post-header">
-        <div class="avatar">陆</div>
-        <div class="post-user">
-          <div class="post-username">陆远山</div>
-          <div class="post-time">2天前</div>
-        </div>
-        <div class="post-mood">🌄</div>
-      </div>
-      <div class="post-content">周末去爬山，在山顶坐了很久。看着远处的城市，突然觉得那些让自己焦虑的事情，在更高的视角下都变得很小。所谓的"问题"，也许只是我们站得太低了。</div>
-      <div class="post-actions">
-        <div class="action-btn">❤️ <span>92</span></div>
-        <div class="action-btn">💬 <span>21</span></div>
-        <div class="action-btn">⭐ 收藏</div>
-      </div>
-    </div>
-    <div class="post-card">
-      <div class="post-header">
-        <div class="avatar">江</div>
-        <div class="post-user">
-          <div class="post-username">江晚吟</div>
-          <div class="post-time">3天前</div>
-        </div>
-        <div class="post-mood">🌙</div>
-      </div>
-      <div class="post-content">深夜睡不着，起来泡了杯茶。看着窗外的月亮，突然想起小时候在乡下外婆家的夜晚。那时候没有手机，没有网络，但是时间好像过得很慢，很安静。原来"慢"本身就是一种礼物。</div>
-      <div class="post-actions">
-        <div class="action-btn">❤️ <span>76</span></div>
-        <div class="action-btn">💬 <span>19</span></div>
-        <div class="action-btn">⭐ 收藏</div>
-      </div>
-    </div>
-  `;
 }
 function showToast(msg) {
   const toast = document.getElementById('toast');
