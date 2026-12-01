@@ -67,8 +67,22 @@ const SUPABASE_URL = "https://xyxrwstdhmauwrbrojnr.supabase.co";
                     window.location.href = 'index.html';
                 }
             } catch(e) {
-                alert('登录失败: ' + e.message);
+                alert('登录失败：' + loginErrorText(e));
             }
+        }
+        function loginErrorText(e) {
+            var raw = (e && (e.message || e.code || e.error_description)) || String(e || '');
+            var all = raw + ' ' + ((e && e.code) || '');
+            if (/unreachable|SERVICE_ERROR|AuthError/i.test(all)) {
+                return '云开发登录服务没通。控制台要先开「匿名登录」和「邮箱密码登录」，并把 medianigray.github.io 加进 WEB 安全域名。';
+            }
+            if (/credentials not found|unauthenticated/i.test(all)) {
+                return '没有登录态，请重新登录。';
+            }
+            if (/邮箱或密码不对|invalid|401/i.test(all)) {
+                return '邮箱或密码不对，或这个邮箱还没注册。';
+            }
+            return raw || '未知错误';
         }
 
         async function register() {
@@ -76,33 +90,32 @@ const SUPABASE_URL = "https://xyxrwstdhmauwrbrojnr.supabase.co";
             const username = document.getElementById('reg-username').value;
             const password = document.getElementById('reg-password').value;
             try {
-                const { data: { user }, error } = await sb.auth.signUp({ email, password });
+                const { data: { user }, error } = await sb.auth.signUp({
+                    email, password, options: { data: { username: username || email.split('@')[0] } }
+                });
                 if (error) throw error;
-                
-                // 自动创建profiles记录
+
+                // 真环境的 meta 不一定落库，这里兜底写一条 profiles（按 id 主键，不另起一行）
                 await sb.from('profiles').upsert({
                     id: user.id,
                     username: username || email.split('@')[0],
                     role: 'user'
                 });
-                
-                alert('注册成功！请用刚才的账号登录。');
-                showLogin();
+
+                // 注册完直接登录，省掉「再填一遍账号密码」这一步
+                const s = await sb.auth.signInWithPassword({ email, password });
+                if (s.error) {
+                    alert('注册成功，但自动登录没成，请手动登录一次。');
+                    showLogin();
+                    return;
+                }
+                window.location.href = '/profile/';
             } catch(e) {
                 alert('注册失败: ' + e.message);
             }
         }
 
-        async function resetPassword() {
-            const email = document.getElementById('reset-email').value;
-            try {
-                const { error } = await sb.auth.resetPasswordForEmail(email, {
-                    redirectTo: window.location.origin + '/profile/'
-                });
-                if (error) throw error;
-                alert('重置邮件已发送！请检查你的邮箱。');
-                showLogin();
-            } catch(e) {
-                alert('发送失败: ' + e.message);
-            }
+        function resetPassword() {
+            alert('云开发不提供自助邮件重置密码。\n两条路：找管理员核对账号，或在云开发控制台 → 身份认证 → 用户管理里重置该用户密码。');
+            showLogin();
         }
