@@ -1,6 +1,6 @@
 name: 云端数据自动备份
 
-# 每天 UTC 17:30（北京 01:30）跑一次；也支持在 Actions 页面手动触发
+# 每天 UTC 17:30（北京 01:30）跑一次；也可在 Actions 页面手动触发
 on:
   schedule:
     - cron: "30 17 * * *"
@@ -8,6 +8,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
 
 jobs:
   backup:
@@ -18,16 +22,17 @@ jobs:
 
       - name: 拉取云端备份
         env:
-          BACKUP_KEY: ${{ secrets.BACKUP_KEY }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           API="https://class-cloud-d0gpmd6vg58eab7aa-1533844902.ap-shanghai.app.tcloudbase.com/site"
-          # --fail：401/429/5xx 直接让本步失败，备份失败不会被静默吞掉
-          curl -sS --fail --retry 2 -X POST "$API?action=bBackup" \
+          # 用 Actions 自带 token 当通行证，云端会回查 GitHub 确认它对本仓库有 push 权限，
+          # 仓库里不用长期存任何静态密钥。
+          # --fail：401/429/5xx 直接让本步失败，备份失败不会被静默吞掉。
+          curl -sS --fail --retry 2 --retry-delay 3 -X POST "$API?action=bBackup" \
             -H "Content-Type: application/json" \
-            -d "{\"key\":\"$BACKUP_KEY\"}" -o /tmp/payload.json
-          # 校验返回结构确实成功
-          jq -e '.ok == true' /tmp/payload.json >/dev/null
+            -d "{\"ghToken\":\"$GH_TOKEN\"}" -o /tmp/payload.json
+          jq -e '.ok == true' /tmp/payload.json > /dev/null
 
       - name: 写入备份文件
         run: |
@@ -37,7 +42,14 @@ jobs:
           cp /tmp/payload.json "data/backup/snapshot-$STAMP.json"
           cp /tmp/payload.json "data/backup/latest.json"
           # 只保留最近 14 份快照
-          ls -1 data/backup/snapshot-*.json | sort | head -n -14 | xargs -r rm -f
+          mapfile -t snaps < <(ls -1 data/backup/snapshot-*.json 2>/dev/null | sort)
+          keep=14
+          if [ "${#snaps[@]}" -gt "$keep" ]; then
+            drop=$((${#snaps[@]} - keep))
+            printf '%s\n' "${snaps[@]}" | head -n "$drop" | xargs -r rm -f
+          fi
+          rows=$(jq -r '[.data[]? | length] | add // 0' /tmp/payload.json)
+          echo "$(date -u +%F\ %T)  OK via=github-token 行数合计=$rows" >> data/backup/backup.log
 
       - name: 提交并推送
         run: |
