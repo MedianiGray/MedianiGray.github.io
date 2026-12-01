@@ -2,475 +2,54 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>个人中心</title><meta name="robots" content="noindex, nofollow">
-<script src="/js/cloud-compat.js" defer="defer"></script>
-<script src="/js/site-config.js" defer="defer"></script>
-<script src="/js/sb-guard.js" defer="defer"></script>
+<title>我的收藏 · 观照之境</title>
+<link rel="shortcut icon" href="/img/favicon.png">
 <style>
-* { margin: 0; padding: 0; box-sizing: border-box; }
-:root {
-  --main: #689F89;
-  --main-glow: rgba(104,159,137,0.2);
-  --bg: #0a0f0e;
-  --bg-card: rgba(255,255,255,0.03);
-  --bg-hover: rgba(255,255,255,0.06);
-  --text: #e8edf2;
-  --text-dim: #7a8595;
-  --border: rgba(255,255,255,0.08);
+:root{
+  --main:#689F89; --bg:#161d1b; --bg2:#1e2825;
+  --text:#e8eaf0; --muted:#9ba3b4; --border:rgba(255,255,255,.1);
 }
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
-  min-height: 100vh;
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  background:var(--bg); color:var(--text); min-height:100vh; padding:2.4rem 1rem 4rem;
 }
-
-.top-nav {
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  height: 60px;
-  background: rgba(10,15,14,0.8);
-  backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 24px;
-  z-index: 100;
-}
-.back-btn {
-  color: var(--text-dim);
-  text-decoration: none;
-  font-size: 0.9rem;
-  padding: 8px 16px;
-  border-radius: 99px;
-  border: 1px solid var(--border);
-  transition: all 0.2s;
-}
-.back-btn:hover { color: var(--main); border-color: var(--main); }
-.nav-title {
-  font-size: 1.1rem;
-  font-weight: 600;
-  background: linear-gradient(135deg, #fff, var(--main));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.container {
-  max-width: 900px;
-  margin: 84px auto 40px;
-  padding: 0 24px;
-}
-
-/* 个人资料卡片 */
-.profile-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 32px;
-  margin-bottom: 24px;
-  display: flex;
-  gap: 24px;
-  align-items: center;
-}
-.avatar {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--main), #4E7A68);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2rem;
-  color: white;
-  font-weight: 600;
-}
-.profile-info { flex: 1; }
-.username {
-  font-size: 1.4rem;
-  font-weight: 600;
-  margin-bottom: 4px;
-}
-.bio {
-  color: var(--text-dim);
-  font-size: 0.95rem;
-  margin-bottom: 12px;
-}
-.role-badge {
-  display: inline-block;
-  padding: 4px 12px;
-  background: var(--main-glow);
-  color: var(--main);
-  border-radius: 99px;
-  font-size: 0.8rem;
-}
-.edit-btn {
-  padding: 10px 20px;
-  background: var(--main);
-  border: none;
-  color: white;
-  border-radius: 10px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  transition: all 0.2s;
-}
-.edit-btn:hover { background: #5a8f79; }
-
-/* 统计数据 */
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-bottom: 24px;
-}
-.stat-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 20px;
-  text-align: center;
-}
-.stat-number {
-  font-size: 1.8rem;
-  font-weight: 700;
-  color: var(--main);
-  margin-bottom: 4px;
-}
-.stat-label {
-  color: var(--text-dim);
-  font-size: 0.85rem;
-}
-
-/* Tab切换 */
-.tabs {
-  display: flex;
-  gap: 4px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 99px;
-  padding: 4px;
-  margin-bottom: 20px;
-}
-.tab {
-  flex: 1;
-  padding: 10px;
-  text-align: center;
-  border-radius: 99px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  color: var(--text-dim);
-  transition: all 0.2s;
-}
-.tab.active {
-  background: var(--main);
-  color: white;
-}
-
-/* 内容列表 */
-.content-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.content-item {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 20px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.content-item:hover {
-  background: var(--bg-hover);
-  transform: translateX(4px);
-}
-.content-item h4 {
-  margin-bottom: 8px;
-  font-size: 1.05rem;
-}
-.content-item p {
-  color: var(--text-dim);
-  font-size: 0.9rem;
-  line-height: 1.6;
-}
-.content-meta {
-  margin-top: 12px;
-  font-size: 0.8rem;
-  color: var(--text-dim);
-  display: flex;
-  gap: 16px;
-}
-
-/* 设置项 */
-.settings-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.setting-item {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 16px 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.setting-label { font-size: 0.95rem; }
-.setting-desc {
-  font-size: 0.8rem;
-  color: var(--text-dim);
-  margin-top: 4px;
-}
-.toggle {
-  width: 48px;
-  height: 28px;
-  border-radius: 99px;
-  background: var(--border);
-  position: relative;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.toggle.on {
-  background: var(--main);
-}
-.toggle::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: white;
-  transition: all 0.2s;
-}
-.toggle.on::after {
-  left: 23px;
-}
-
-.logout-btn {
-  width: 100%;
-  padding: 14px;
-  background: rgba(224,108,108,0.1);
-  border: 1px solid rgba(224,108,108,0.3);
-  color: #e06c6c;
-  border-radius: 12px;
-  cursor: pointer;
-  font-size: 0.95rem;
-  margin-top: 24px;
-  transition: all 0.2s;
-}
-.logout-btn:hover {
-  background: rgba(224,108,108,0.2);
-}
-
-.toast {
-  position: fixed;
-  top: 80px;
-  left: 50%;
-  transform: translateX(-50%) translateY(-20px);
-  background: var(--main);
-  color: white;
-  padding: 12px 24px;
-  border-radius: 99px;
-  font-size: 0.9rem;
-  opacity: 0;
-  transition: all 0.3s;
-  z-index: 1000;
-  pointer-events: none;
-}
-.toast.show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
-
-@media (max-width: 768px) {
-  .profile-card { flex-direction: column; text-align: center; }
-  .stats-grid { grid-template-columns: 1fr; }
-}
-
-@media (max-width:600px){.back-btn,.edit-btn,button{min-height:44px}}
+.wrap{max-width:680px;margin:0 auto}
+h1{font-size:1.25rem;color:var(--main);font-weight:600;letter-spacing:.02em}
+.sub{color:var(--muted);font-size:.88rem;line-height:1.9;margin-top:.5rem}
+.stat{color:var(--main);font-size:.82rem;margin-top:.9rem;min-height:1em}
+#favList{margin-top:1.6rem;display:flex;flex-direction:column;gap:.9rem}
+.item{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1rem 1.1rem}
+.item-head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem}
+.mood{font-size:.75rem;color:var(--main);border:1px solid rgba(104,159,137,.4);border-radius:99px;padding:.1rem .55rem}
+.meta{font-size:.78rem;color:var(--muted)}
+.text{font-size:.92rem;line-height:1.85;color:#d8deea;white-space:pre-wrap;word-break:break-word}
+.item-foot{display:flex;align-items:center;justify-content:space-between;margin-top:.75rem;gap:.8rem}
+.go{font-size:.8rem;color:var(--main);text-decoration:none;white-space:nowrap}
+.go:hover{text-decoration:underline}
+.loading,.empty{color:var(--muted);font-size:.88rem;line-height:1.9;padding:1.4rem 0}
+.empty-t{color:var(--text);font-size:.95rem;margin-bottom:.4rem}
+.empty-d{font-size:.86rem}
+.tail{color:#6b7385;font-size:.78rem;padding-top:.4rem}
+.links{margin-top:2.2rem;padding-top:1.2rem;border-top:1px solid var(--border);display:flex;gap:1.2rem;flex-wrap:wrap}
+.links a{color:var(--muted);font-size:.84rem;text-decoration:none}
+.links a:hover{color:var(--main)}
 </style>
-<link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://medianigray.github.io/"}, {"@type": "ListItem", "position": 2, "name": "个人中心", "item": "https://medianigray.github.io/profile/"}]}</script><meta property="og:type" content="website"><meta property="og:title" content="个人中心"><meta property="og:url" content="https://medianigray.github.io/profile/"><meta property="og:site_name" content="MedianiGray的博客hub"><meta property="og:description" content="技术是载体，哲学是内核，人是终极。MedianiGray 的思想随笔：向内观照的思考，也留技术折腾的痕迹。"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://medianigray.github.io/img/og-cover.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="MedianiGray的博客hub — 技术是载体，哲学是内核，人是终极"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="个人中心"><meta name="twitter:description" content="技术是载体，哲学是内核，人是终极。MedianiGray 的思想随笔：向内观照的思考，也留技术折腾的痕迹。"><meta name="twitter:image" content="https://medianigray.github.io/img/og-cover.png"><meta name="theme-color" content="#0d1014"></head>
-<body><h1 style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">个人中心</h1>
-
-<div class="toast" id="toast"></div>
-
-<nav class="top-nav">
-  <a href="/home/" class="back-btn">← 返回门廊</a>
-  <div class="nav-title">个人中心</div>
-</nav>
-
-<div class="container">
-  <!-- 顶部Banner（大厂风格） -->
-  <div style="position:relative;height:160px;background:linear-gradient(135deg, #1a3a2a, #2d5a4a, #1a3a2a);border-radius:16px;overflow:hidden;">
-    <div style="position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(circle at 30% 50%, rgba(104,159,137,0.3) 0%, transparent 50%);"></div>
-  </div>
-  
-  <!-- 个人资料卡片（头像叠加在Banner上） -->
-  <div class="profile-card" style="margin-top:-50px;position:relative;z-index:10;display:flex;align-items:center;gap:20px;padding:20px;">
-    <div class="avatar" style="width:80px;height:80px;font-size:2rem;border:4px solid var(--bg-card);flex-shrink:0;">M</div>
-    <div class="profile-info" style="flex:1;">
-      <div class="username" style="font-size:1.4rem;font-weight:700;color:var(--text);">MedianiGray</div>
-      <div class="bio" style="margin-top:4px;color:var(--text-dim);font-size:0.95rem;">喜欢猫猫、黄昏与文字随笔，探索思想的边界</div>
-      <div style="margin-top:8px;display:flex;gap:8px;align-items:center;">
-        <span class="role-badge" style="background:linear-gradient(135deg, rgba(104,159,137,0.3), rgba(74,124,102,0.3));border:1px solid var(--accent);padding:4px 12px;border-radius:16px;font-size:0.8rem;font-weight:600;color:var(--accent);">👑 超级管理员</span>
-        <span style="color:var(--text-dim);font-size:0.85rem;">📍 南宁</span>
-      </div>
-    </div>
-    <button class="edit-btn" onclick="openEditModal()" style="background:var(--accent);color:white;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;flex-shrink:0;">✏️ 编辑资料</button>
-  </div>
-
-  <!-- 编辑资料弹窗 -->
-  <div id="editModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:1000;justify-content:center;align-items:center;">
-    <div style="background:var(--bg-card);border-radius:16px;padding:32px;width:90%;max-width:400px;border:1px solid var(--border);">
-      <h3 style="margin:0 0 24px 0;color:var(--text);">编辑资料</h3>
-      <div style="margin-bottom:16px;">
-        <label style="display:block;margin-bottom:8px;color:var(--text-dim);font-size:0.9rem;">昵称</label>
-        <input type="text" id="editName" style="width:100%;padding:12px;background:var(--bg-hover);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:1rem;" placeholder="输入昵称">
-      </div>
-      <div style="margin-bottom:16px;">
-        <label style="display:block;margin-bottom:8px;color:var(--text-dim);font-size:0.9rem;">简介</label>
-        <textarea id="editBio" style="width:100%;padding:12px;background:var(--bg-hover);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:1rem;resize:none;height:100px;" placeholder="介绍一下自己..."></textarea>
-      </div>
-      <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:24px;">
-        <button onclick="closeEditModal()" style="padding:10px 20px;background:transparent;border:1px solid var(--border);color:var(--text);border-radius:8px;cursor:pointer;">取消</button>
-        <button onclick="saveProfile()" style="padding:10px 20px;background:var(--accent);border:none;color:white;border-radius:8px;cursor:pointer;">保存</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 退出登录按钮 -->
-  <div style="margin-top:16px;text-align:center;">
-    <button onclick="logout()" style="padding:10px 24px;background:transparent;border:1px solid rgba(220,80,80,0.3);color:#e06060;border-radius:8px;cursor:pointer;font-size:0.9rem;">退出登录</button>
-  </div>
-
-  <!-- 统计数据（大厂风格） -->
-  <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 20px;">
-    <div class="stat-card" style="text-align:center;padding:16px;background:var(--bg-card);border-radius:12px;border:1px solid var(--border);">
-      <div class="stat-number" style="font-size:1.5rem;font-weight:700;color:var(--accent);">12</div>
-      <div class="stat-label" style="font-size:0.8rem;color:var(--text-dim);margin-top:4px;">发布文章</div>
-    </div>
-    <div class="stat-card" style="text-align:center;padding:16px;background:var(--bg-card);border-radius:12px;border:1px solid var(--border);">
-      <div class="stat-number" style="font-size:1.5rem;font-weight:700;color:#e8a87c;">48</div>
-      <div class="stat-label" style="font-size:0.8rem;color:var(--text-dim);margin-top:4px;">获得点赞</div>
-    </div>
-    <div class="stat-card" style="text-align:center;padding:16px;background:var(--bg-card);border-radius:12px;border:1px solid var(--border);">
-      <div class="stat-number" style="font-size:1.5rem;font-weight:700;color:#85c1e9;">23</div>
-      <div class="stat-label" style="font-size:0.8rem;color:var(--text-dim);margin-top:4px;">收藏内容</div>
-    </div>
-    <div class="stat-card" style="text-align:center;padding:16px;background:var(--bg-card);border-radius:12px;border:1px solid var(--border);">
-      <div class="stat-number" style="font-size:1.5rem;font-weight:700;color:#d4a5e8;">156</div>
-      <div class="stat-label" style="font-size:0.8rem;color:var(--text-dim);margin-top:4px;">获得关注</div>
-    </div>
-  </div>
-
-  <!-- Tab切换 -->
-  <div class="tabs">
-    <div class="tab active" onclick="switchTab(this, 'posts')">我的发布</div>
-    <div class="tab" onclick="switchTab(this, 'comments')">我的评论</div>
-    <div class="tab" onclick="switchTab(this, 'favorites')">我的收藏</div>
-    <div class="tab" onclick="switchTab(this, 'settings')">设置</div>
-  </div>
-
-  <!-- 我的发布 -->
-  <div class="content-list" id="postsTab">
-    <div class="content-item" onclick="showToast('打开文章：男孩和猫')">
-      <h4>男孩和猫</h4>
-      <p>傍晚的晚风卷着梧桐碎叶，轻轻撞在老居民楼的玻璃窗上。少年背着洗得发白的帆布书包，脚步放得很轻，怀里揣着一团柔软的灰白色影子。</p>
-      <div class="content-meta">
-        <span>📅 2026-09-20</span>
-        <span>👁️ 浏览 55</span>
-        <span>❤️ 点赞 12</span>
-      </div>
-    </div>
-
-    <div class="content-item" onclick="showToast('打开文章：第一篇测试文章')">
-      <h4>第一篇测试文章</h4>
-      <p>这里写文章正文，支持Markdown语法，测试博客系统的基本功能。</p>
-      <div class="content-meta">
-        <span>📅 2026-09-20</span>
-        <span>👁️ 浏览 32</span>
-        <span>❤️ 点赞 8</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- 我的评论 -->
-  <div class="content-list" id="commentsTab" style="display:none">
-    <div class="content-item" onclick="showToast('打开评论')">
-      <h4>关于"道与空"的评论</h4>
-      <p>说得太好了！空不是没有，而是让功能成为可能的那个空间。这个角度很新颖。</p>
-      <div class="content-meta">
-        <span>📅 2小时前</span>
-        <span>💬 回复：观照与觉察</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- 我的收藏 -->
-  <div class="content-list" id="favoritesTab" style="display:none">
-    <div class="content-item" onclick="showToast('打开收藏内容')">
-      <h4>空：从系统设计看哲学</h4>
-      <p>每个功能都要有对应的"空"——可关闭、可撤销、可留白。这才是真正的克制。</p>
-      <div class="content-meta">
-        <span>📅 收藏于 昨天</span>
-        <span>🏷️ 哲学</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- 设置 -->
-  <div id="settingsTab" style="display:none">
-    <div class="settings-list">
-      <div class="setting-item">
-        <div>
-          <div class="setting-label">深色模式</div>
-          <div class="setting-desc">始终使用暗色主题</div>
-        </div>
-        <div class="toggle on" onclick="toggleSwitch(this)"></div>
-      </div>
-
-      <div class="setting-item">
-        <div>
-          <div class="setting-label">粒子效果</div>
-          <div class="setting-desc">在门廊主页显示漂浮粒子（留白）</div>
-        </div>
-        <div class="toggle on" onclick="toggleSwitch(this)"></div>
-      </div>
-
-      <div class="setting-item">
-        <div>
-          <div class="setting-label">自动旋转</div>
-          <div class="setting-desc">门廊主页相机自动缓慢旋转</div>
-        </div>
-        <div class="toggle on" onclick="toggleSwitch(this)"></div>
-      </div>
-
-      <div class="setting-item">
-        <div>
-          <div class="setting-label">声音效果</div>
-          <div class="setting-desc">点击和滚动的环境音</div>
-        </div>
-        <div class="toggle" onclick="toggleSwitch(this)"></div>
-      </div>
-    </div>
-
-    <button class="logout-btn" onclick="logout()">退出登录</button>
+</head>
+<body>
+<div class="wrap">
+  <h1>我的收藏</h1>
+  <p class="sub">这里是从云端读回来的那份收藏：在社区点过「⭐ 收藏」的帖子都在这儿。以前它只存在这台浏览器的本地存储里，换设备或清缓存就没了，现在存在云端。</p>
+  <div class="stat" id="favStat"></div>
+  <div id="favList"></div>
+  <div class="links">
+    <a href="/community/">← 去社区</a>
+    <a href="/home/">回门廊</a>
+    <a href="/">首页</a>
   </div>
 </div>
-
-<script src="/js/pages/profile.js" defer="defer"></script>
-
+<script src="/js/pages/myfav.js" defer="defer"></script>
 </body>
 </html>
-
-
-
-
-
-
-

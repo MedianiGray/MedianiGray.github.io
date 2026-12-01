@@ -7,7 +7,9 @@
  * 身份：
  *   uid  本地随机 id（cb_uid，与访问统计共用），只在本浏览器稳定
  *   昵称 cb_nick（与文章轻留言共用），可留空，默认「过客」
- * 「我的」类数据（收藏、关注、我的回复）都只存在本浏览器，不跨设备；
+ * 「我的」类数据（收藏、关注、我的回复）里，收藏已上云（favorites 集合），
+ * 关掉页面再回来还在；但身份 cb_uid 是本浏览器随机生成的，清缓存即换身份，
+ * 所以「跨设备」要等有了账号体系才谈得上，现在只说「不会被清掉」；
  * 点赞每帖一次、发帖 45 秒限流，用户内容一律 textContent 渲染防 XSS。
  */
 (() => {
@@ -74,6 +76,26 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     }).then((r) => r.json());
+  }
+
+  // ---------- 收藏（云端为准） ----------
+  // 以前只写 localStorage，换浏览器/清缓存就没了。现在一条收藏双写：
+  // 本地当缓存即时出状态，云端 favorites 集合当真相，进页面时以云端列表覆盖本地。
+  async function syncFavs() {
+    try {
+      const d = await get("favList", "&uid=" + encodeURIComponent(uid()));
+      if (d && d.ok && Array.isArray(d.list)) writeArr("cb_fav", d.list.map((x) => x.pid));
+    } catch (e) {}
+  }
+
+  // 返回 true 表示云端也写成功；false 时调用方要把界面状态退回去，别骗用户
+  async function pushFav(pid, on) {
+    try {
+      const d = await post("fav", { uid: uid(), id: pid, dir: on ? 1 : -1 });
+      return !!(d && d.ok);
+    } catch (e) {
+      return false;
+    }
   }
 
   // ---------- 数据加载 ----------
@@ -197,12 +219,27 @@
     actions.appendChild(cmtBtn);
 
     const favBtn = el("div", "action-btn", readArr("cb_fav").indexOf(post.id) >= 0 ? "⭐ 已收藏" : "⭐ 收藏");
-    favBtn.addEventListener("click", () => {
+    favBtn.addEventListener("click", async () => {
+      if (favBtn.dataset.busy === "1") return;
+      favBtn.dataset.busy = "1";
       const cur = readArr("cb_fav");
       const i = cur.indexOf(post.id);
-      if (i >= 0) { cur.splice(i, 1); favBtn.textContent = "⭐ 收藏"; }
-      else { cur.push(post.id); favBtn.textContent = "⭐ 已收藏"; }
+      const on = i < 0;
+      if (on) cur.push(post.id); else cur.splice(i, 1);
       writeArr("cb_fav", cur);
+      favBtn.textContent = on ? "⭐ 已收藏" : "⭐ 收藏";
+      const okCloud = await pushFav(post.id, on);
+      favBtn.dataset.busy = "0";
+      if (!okCloud) {
+        // 云端没写进去就把本地退回去，避免下次进页面被云端覆盖时「收藏凭空消失」
+        const back = readArr("cb_fav");
+        const bi = back.indexOf(post.id);
+        if (on && bi >= 0) back.splice(bi, 1);
+        if (!on && bi < 0) back.push(post.id);
+        writeArr("cb_fav", back);
+        favBtn.textContent = on ? "⭐ 收藏（没存上，稍后再试）" : "⭐ 已收藏（没存上，稍后再试）";
+        setTimeout(() => { favBtn.textContent = on ? "⭐ 收藏" : "⭐ 已收藏"; }, 1600);
+      }
     });
     actions.appendChild(favBtn);
     card.appendChild(actions);
@@ -399,6 +436,7 @@
       m.setAttribute("data-mood", MOODS[i]);
       if (MOODS[i] === selectedMood) m.classList.add("active");
     });
+    await syncFavs();
     await loadPosts();
   }
 
