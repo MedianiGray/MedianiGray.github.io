@@ -71,13 +71,22 @@
 
     let favs = [];
     let posts = [];
+    let partial = false; // 旧后端只回最近 20 条时置真，页脚要如实说
     try {
-      const [f, p] = await Promise.all([
-        get("favList", "&uid=" + encodeURIComponent(uid())),
-        get("cPosts"),
-      ]);
+      const f = await get("favList", "&uid=" + encodeURIComponent(uid()));
       if (f && f.ok && Array.isArray(f.list)) favs = f.list;
-      if (p && p.ok && Array.isArray(p.list)) posts = p.list;
+      if (favs.length) {
+        // 优先按 id 取：收藏的帖子可能早就不在「最近 20 条」里了
+        const ids = favs.map((x) => x.pid).join(",");
+        const byIds = await get("cPosts", "&ids=" + encodeURIComponent(ids));
+        if (byIds && byIds.ok && byIds.byIds) {
+          posts = byIds.list || [];
+        } else {
+          partial = true;
+          const p2 = await get("cPosts");
+          posts = (p2 && p2.ok && p2.list) || [];
+        }
+      }
     } catch (e) {
       list.innerHTML = "";
       list.appendChild(el("div", "loading", "网络没通，收藏暂时读不出来。稍后刷新再试。"));
@@ -105,7 +114,11 @@
       return;
     }
     shown.forEach((p) => list.appendChild(card(p)));
-    if (gone > 0) list.appendChild(el("div", "tail", "另有 " + gone + " 条收藏的帖子已不在社区（可能被删除），暂时无法显示。"));
+    if (gone > 0) {
+      list.appendChild(el("div", "tail",
+        (partial ? "另有 " + gone + " 条收藏暂时读不出来（收藏已记着，但帖子不在当前可见范围内）。"
+                 : "另有 " + gone + " 条收藏的帖子已不在社区（可能被作者删除）。")));
+    }
   }
 
   if (document.readyState === "loading") {
