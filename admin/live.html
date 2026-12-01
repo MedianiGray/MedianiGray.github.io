@@ -192,6 +192,46 @@ input{width:100%;padding:.75rem;background:var(--bg-secondary);border:1px solid 
     var holder = el("div");
     listCard.appendChild(holder);
     app.appendChild(listCard);
+
+    // 改口令：已登录，旧口令自动带，只需输两次新口令
+    var passCard = el("div", "card");
+    passCard.appendChild(el("h2", null, "改口令"));
+    var plab1 = el("label", null, "新口令（至少 6 位）");
+    var pin1 = document.createElement("input");
+    pin1.type = "password"; pin1.autocomplete = "off";
+    var plab2 = el("label", null, "再输一次确认");
+    var pin2 = document.createElement("input");
+    pin2.type = "password"; pin2.autocomplete = "off";
+    var pbtn = el("button", "btn", "改口令");
+    pbtn.type = "button";
+    pbtn.style.width = "auto";
+    pbtn.style.marginTop = ".7rem";
+    var pmsg = el("p", "msg", "");
+    passCard.appendChild(plab1); passCard.appendChild(pin1);
+    passCard.appendChild(plab2); passCard.appendChild(pin2);
+    passCard.appendChild(pbtn); passCard.appendChild(pmsg);
+    app.appendChild(passCard);
+
+    pbtn.addEventListener("click", function () {
+      var a = pin1.value, b = pin2.value;
+      if (a.length < 6) { pmsg.className = "msg bad"; pmsg.textContent = "新口令至少 6 位。"; return; }
+      if (a !== b) { pmsg.className = "msg bad"; pmsg.textContent = "两次输入不一致。"; return; }
+      pbtn.disabled = true; pbtn.textContent = "改中…";
+      call("adminPass", { newToken: a }).then(function (d) {
+        if (d.ok) {
+          setToken(a);
+          pmsg.className = "msg"; pmsg.textContent = "改好了，新口令这台机器已经记住。";
+          pin1.value = ""; pin2.value = "";
+        } else {
+          pmsg.className = "msg bad"; pmsg.textContent = (d && d.err) || "没改成。";
+        }
+      }).catch(function () {
+        pmsg.className = "msg bad"; pmsg.textContent = "连不上后端。";
+      }).finally(function () {
+        pbtn.disabled = false; pbtn.textContent = "改口令";
+      });
+    });
+
     app.appendChild(foot());
 
     out.addEventListener("click", function () { dropToken(); gate("login", ""); });
