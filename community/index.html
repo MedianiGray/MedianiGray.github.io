@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>同频相聚</title><meta property="og:type" content="website"><meta property="og:title" content="同频相聚"><meta property="og:description" content="同频相聚：心情频道、今日数据与活跃话题。社区尚未开放，入口先留在这里。"><meta property="og:url" content="https://medianigray.github.io/community/"><meta property="og:site_name" content="MedianiGray的博客hub"><meta property="og:image" content="https://medianigray.github.io/img/og-cover.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://medianigray.github.io/img/og-cover.png"><link rel="shortcut icon" href="/img/favicon.png"><meta name="description" content="同频相聚：心情频道、今日数据与活跃话题。社区尚未开放，入口先留在这里。"><link rel="canonical" href="https://medianigray.github.io/community/">
+<title>同频相聚</title><meta property="og:type" content="website"><meta property="og:title" content="同频相聚"><meta property="og:description" content="同频相聚：免登录的慢话社区，可发帖、回复、点赞，按心情归类，数据存在站点自己的后端。"><meta property="og:url" content="https://medianigray.github.io/community/"><meta property="og:site_name" content="MedianiGray的博客hub"><meta property="og:image" content="https://medianigray.github.io/img/og-cover.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://medianigray.github.io/img/og-cover.png"><link rel="shortcut icon" href="/img/favicon.png"><meta name="description" content="同频相聚：免登录的慢话社区，可发帖、回复、点赞，按心情归类，数据存在站点自己的后端。"><link rel="canonical" href="https://medianigray.github.io/community/">
 <script src="/js/cloud-compat.js" defer="defer"></script>
 <script src="/js/site-config.js" defer="defer"></script>
 <style>
@@ -346,7 +346,26 @@ a[href*="/admin/login.html"] { display: inline-flex; align-items: center; min-he
 .feed-note,.tools-note{margin:0 0 18px;padding:12px 16px;border-left:2px solid var(--main,#689F89);background:var(--bg-card,rgba(255,255,255,.04));border-radius:10px;font-size:.85rem;line-height:1.85;color:var(--text-dim,#7a8595)}
 .feed-note b,.tools-note b{color:var(--text,#e8edf2);font-weight:600;margin-right:8px}
 
-@media (max-width:600px){.btn{min-height:44px}}
+.nick-row{margin-bottom:12px}
+.nick-row input{width:100%;background:transparent;border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-size:.88rem;outline:none}
+.nick-row input:focus{border-color:var(--main)}
+.empty-state{text-align:center;padding:28px;color:var(--text-dim);font-size:.9rem;line-height:1.7}
+.reply-empty{text-align:center;padding:14px;color:var(--text-dim);font-size:.85rem}
+.comment-foot .comment-like{cursor:pointer;user-select:none;color:var(--text-dim);font-size:.78rem}
+.comment-foot .comment-like.liked{color:#e74c3c}
+
+@media (max-width:600px){
+  .btn{min-height:44px}
+  .main-layout{padding:74px 12px 20px;gap:12px}
+  .top-nav{padding:0 12px}
+  .nav-title{display:none}
+  .composer-footer{flex-wrap:wrap;gap:10px}
+  .composer-footer .btn-primary{width:100%}
+  .post-actions{flex-wrap:wrap;gap:14px}
+  .comment-input-area{flex-wrap:wrap}
+  .comment-input-area .comment-input{flex-basis:100%}
+  .comment-input-area .comment-submit{width:100%}
+}
 </style>
 </head>
 <body><h1 style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">同频相聚</h1>
@@ -406,33 +425,37 @@ a[href*="/admin/login.html"] { display: inline-flex; align-items: center; min-he
   </main>
   <aside class="sidebar-right">
     <div class="stats-card">
-      <h3>今日数据</h3>
+      <h3>社区概览</h3>
       <div class="stat-row">
-        <span>在线人数</span>
-        <span>12</span>
+        <span>帖子</span>
+        <span id="stat_posts">—</span>
       </div>
       <div class="stat-row">
-        <span>今日帖子</span>
-        <span>8</span>
+        <span>点赞</span>
+        <span id="stat_likes">—</span>
       </div>
       <div class="stat-row">
-        <span>总点赞</span>
-        <span>1,247</span>
+        <span>回复</span>
+        <span id="stat_replies">—</span>
       </div>
     </div>
     <div class="stats-card">
-      <h3>活跃话题</h3>
+      <h3>心情分布</h3>
       <div class="stat-row">
-        <span>#观照书写</span>
-        <span>32</span>
+        <span>😌 平静</span>
+        <span id="stat_mood_平静">—</span>
       </div>
       <div class="stat-row">
-        <span>#有无相生</span>
-        <span>18</span>
+        <span>🤔 思考</span>
+        <span id="stat_mood_思考">—</span>
       </div>
       <div class="stat-row">
-        <span>#器用之辨</span>
-        <span>12</span>
+        <span>✨ 灵感</span>
+        <span id="stat_mood_灵感">—</span>
+      </div>
+      <div class="stat-row">
+        <span>💭 感慨</span>
+        <span id="stat_mood_感慨">—</span>
       </div>
     </div>
   </aside>

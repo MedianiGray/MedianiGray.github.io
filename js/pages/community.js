@@ -1,449 +1,425 @@
-/* 由页内 inline 抽出，defer 执行：等 supabase UMD 就绪再建 client */
-const supabaseUrl = 'https://xyxrwstdhmauwrbrojnr.supabase.co';
-const supabaseKey = 'sb_publishable_Vu7vCurGlKENUEo2i8cl9w_jHo36hjG';
-const sb = CloudSB.createClient();
-let selectedMood = '平静';
-const MOOD_EMOJI = { '平静': '😌', '思考': '🤔', '灵感': '✨', '感慨': '💭' };
-const MOOD_NAME = { '😌': '平静', '🤔': '思考', '✨': '灵感', '💭': '感慨' };
-function moodName(m) { const t = String(m || '').trim(); return MOOD_NAME[t] || t || '平静'; }
-function moodEmoji(m) { return MOOD_EMOJI[moodName(m)] || (String(m || '').trim() || '😌'); }
-let currentUser = null;
-let posts = [];
-let currentView = '最新';
-let currentMood = null;
-let currentQuery = '';
-let myFollows = new Set();   // 我关注的人（user_id）
-// 后端健康检查：域名解析失败或服务不可达时，转入维护态而不是拼命跳登录页
-async function backendAlive() {
-  try {
-    return await CloudSB.health();
-  } catch (e) { return false; }
-}
-function enterMaintenance() {
-  document.body.classList.add('svc-down');
-  const feed = document.querySelector('.feed');
-  const header = document.querySelector('.feed-header');
-  const composer = document.querySelector('.composer');
-  if (composer) composer.style.display = 'none';
-  if (feed && header) {
-    const banner = document.createElement('div');
-    banner.className = 'svc-banner';
-    banner.setAttribute('style', 'display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin:14px 0;padding:14px 16px;border-radius:14px;background:#fff7ed;border:1px solid #f2dcc4;color:#8a5a33;font-size:.9rem;line-height:1.7;');
-    banner.innerHTML = '<b style="font-size:.95rem">🛠 社区服务维护中</b>' +
-      '<span>后端连接暂时不可用，登录与发帖已暂停。想说话可以先到页面下方「同频留言」，那里用 GitHub 账号就能发言；服务恢复后刷新本页即可继续使用。</span>';
-    header.insertAdjacentElement('afterend', banner);
-  }
-  const list = document.getElementById('postsList');
-  if (list) {
-    list.innerHTML = '<div class="empty-state" style="text-align:center;padding:28px;color:var(--text-dim);">后端恢复后，这里的帖子会重新出现。现在可以先在下方「同频留言」说话。</div>';
-  }
-}
-async function init() {
-  const alive = await backendAlive();
-  if (!alive) { enterMaintenance(); return; }
-  let user = null;
-  try {
-    const { data } = await sb.auth.getUser();
-    user = data && data.user;
-  } catch (e) { user = null; }
-  currentUser = user;
-  try {
-    const { data: prof } = await sb.from('profiles').select('status').eq('id', user.id).single();
-    if (prof && prof.status === 'banned') {
-      currentUser = null;
-      showToast('该账号已被封禁，暂时不能发帖或评论');
-    }
-  } catch (e) { /* 拿不到资料不影响浏览 */ }
-  if (!currentUser) {
-    // 游客也能读：不踢去登录页，只在发帖区提示
-    const composer = document.querySelector('.composer');
-    if (composer) {
-      composer.innerHTML = '<div style="padding:14px 16px;border-radius:14px;background:rgba(104,159,137,.1);border:1px solid rgba(104,159,137,.28);font-size:.88rem;line-height:1.8;">' +
-        '<a href="/admin/login.html?redirect=' + encodeURIComponent('/community/') + '" style="color:var(--main,#689f89);text-decoration:underline;">登录</a> 后可以发帖、评论、点赞和收藏；现在可以先看大家的动态。</div>';
-    }
-  }
-  await loadPosts();
-  if (currentUser) recordVisit().catch(() => {});
-}
+/**
+ * community.js —— 同频相聚，免登录社区
+ *
+ * 走站点自己的云函数 siteApi（HTTP 端点自己返回 CORS，绕开体验版
+ * 不允许把本站域名加进安全白名单的限制），不依赖任何账号体系。
+ *
+ * 身份：
+ *   uid  本地随机 id（cb_uid，与访问统计共用），只在本浏览器稳定
+ *   昵称 cb_nick（与文章轻留言共用），可留空，默认「过客」
+ * 「我的」类数据（收藏、关注、我的回复）都只存在本浏览器，不跨设备；
+ * 点赞每帖一次、发帖 45 秒限流，用户内容一律 textContent 渲染防 XSS。
+ */
+(() => {
+  const SITE_API =
+    "https://class-cloud-d0gpmd6vg58eab7aa-1533844902.ap-shanghai.app.tcloudbase.com/site";
+  const API = SITE_API + "?action=";
+  const MOODS = ["平静", "思考", "灵感", "感慨"];
+  const MOOD_EMOJI = { 平静: "😌", 思考: "🤔", 灵感: "✨", 感慨: "💭" };
 
-async function recordVisit() {
-  try {
-    const key = 'visit:' + location.pathname;
-    if (sessionStorage.getItem(key)) return;
-    sessionStorage.setItem(key, '1');
-    await sb.from('visits').insert({ path: location.pathname, user_id: currentUser ? currentUser.id : null, created_at: new Date().toISOString() });
-  } catch (e) { /* 统计失败不影响页面 */ }
-}
-async function loadPosts() {
-  const postsList = document.getElementById('postsList');
-  postsList.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-dim);">加载中...</div>';
-  try {
-    const { data, error } = await sb
-      .from('community_posts')
-      .select('*')
-      .order('created_at', { ascending: false })
-      .limit(20);
-    if (error) throw error;
-    posts = data || [];
-    await loadFollows();
-    await renderCurrent();
-  } catch (e) {
-    console.error('加载帖子失败:', e);
-    postsList.innerHTML = '<div class="empty-state" style="text-align:center;padding:28px;color:var(--text-dim);">帖子没加载出来</div>';
-    showToast('数据库没连上' + (window.CloudSB && CloudSB.driver === 'cloudbase'
-      ? '：云开发鉴权没通（控制台要开匿名/邮箱登录，体验版套餐还不允许本站域名）'
-      : '：本地仿真后端没起（python3 交付/云开发-本地仿真后端.py --port 8126 --root blog）'));
+  let posts = [];
+  let currentView = "最新";
+  let currentMood = null;
+  let currentQuery = "";
+  let selectedMood = "平静";
+  let globalsBound = false;
+
+  // ---------- 基础工具 ----------
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
   }
-}
-const nameCache = {};
-async function userName(id) {
-  if (!id) return '匿名用户';
-  if (nameCache[id]) return nameCache[id];
-  try {
-    const { data } = await sb.from('profiles').select('username').eq('id', id);
-    const n = (data || [])[0] && (data || [])[0].username;
-    if (n) { nameCache[id] = n; return n; }
-  } catch (e) { /* 拿不到就退回匿名 */ }
-  return '匿名用户';
-}
-async function renderPosts(listArg) {
-  const postsList = document.getElementById('postsList');
-  const list = Array.isArray(listArg) ? listArg : posts;
-  if (list.length === 0) {
+  function uid() {
+    let u = lsGet("cb_uid");
+    if (!u) {
+      u = "u" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      lsSet("cb_uid", u);
+    }
+    return u;
+  }
+  function readArr(k) {
+    try { const a = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(a) ? a : []; }
+    catch (e) { return []; }
+  }
+  function writeArr(k, a) { lsSet(k, JSON.stringify(Array.from(new Set(a)))); }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2000);
+  }
+  function timeAgo(ts) {
+    const diff = Date.now() - Number(ts || 0);
+    const min = Math.floor(diff / 60000);
+    if (min < 1) return "刚刚";
+    if (min < 60) return min + " 分钟前";
+    const h = Math.floor(min / 60);
+    if (h < 24) return h + " 小时前";
+    return Math.floor(h / 24) + " 天前";
+  }
+
+  // ---------- 网络 ----------
+  function get(action, query) {
+    return fetch(API + action + (query || "")).then((r) => r.json());
+  }
+  function post(action, body) {
+    return fetch(API + action, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }).then((r) => r.json());
+  }
+
+  // ---------- 数据加载 ----------
+  async function loadPosts() {
+    const listEl = document.getElementById("postsList");
+    if (listEl) listEl.innerHTML = "";
+    if (listEl) listEl.appendChild(el("div", "", "加载中…"));
+    const d = await get("cPosts");
+    posts = (d && d.ok && d.list) || [];
+    if (listEl) render();
+    updateSidebar();
+  }
+
+  // ---------- 视图过滤 ----------
+  function viewPosts() {
+    let list = posts.slice();
     if (currentQuery) {
-      postsList.innerHTML = '<div class="empty-state" style="text-align:center;padding:28px;color:var(--text-dim);">没有找到包含「' + escapeHtml(currentQuery) + '」的帖子</div>';
+      const q = currentQuery.toLowerCase();
+      list = list.filter((p) => (p.content || "").toLowerCase().indexOf(q) >= 0);
+    }
+    if (currentMood) list = list.filter((p) => p.mood === currentMood);
+    if (currentView === "热门") {
+      list.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+    } else if (currentView === "关注") {
+      const f = readArr("cb_follows");
+      list = list.filter((p) => p.uid && f.indexOf(p.uid) >= 0);
+    } else if (currentView === "我的回复") {
+      const mine = readArr("cb_myreplies");
+      list = list.filter((p) => mine.indexOf(p.id) >= 0);
+    } else if (currentView === "我收藏的") {
+      const fav = readArr("cb_fav");
+      list = list.filter((p) => fav.indexOf(p.id) >= 0);
+    }
+    return list;
+  }
+
+  // ---------- 渲染 ----------
+  function render() {
+    const listEl = document.getElementById("postsList");
+    if (!listEl) return;
+    listEl.innerHTML = "";
+    const list = viewPosts();
+    if (list.length === 0) {
+      const tips = {
+        最新: "还没有人发帖，写下第一条吧。",
+        热门: "还没有帖子，热门榜先空着。",
+        关注: "还没有在本浏览器关注任何人。",
+        我的回复: "你还没有回复过帖子。",
+        我收藏的: "你还没有收藏帖子。",
+      };
+      listEl.appendChild(el("div", "empty-state", currentQuery
+        ? "没有找到包含「" + currentQuery + "」的帖子。"
+        : (tips[currentView] || "这里还没有内容。")));
       return;
     }
-    const tips = {
-      '最新': '还没有人发帖，写下第一条吧',
-      '热门': '还没有帖子，热门榜先空着',
-      '我的回复': currentUser ? '你还没回复过帖子' : '登录后能看到你回复过的帖子',
-      '我收藏的': currentUser ? '你还没收藏帖子' : '登录后能看到你收藏的帖子'
-    };
-    postsList.innerHTML = '<div class="empty-state" style="text-align:center;padding:28px;color:var(--text-dim);">' + (tips[currentView] || '这里还没有内容') + '</div>';
-    return;
+    list.forEach((p) => listEl.appendChild(postCard(p)));
   }
-  
-  // 先拿用户名（缓存过的不再查）
-  const names = await Promise.all(list.map(p => userName(p.user_id)));
-  let html = list.map((post, idx) => {
-    const username = names[idx];
-    const avatarChar = username.charAt(0).toUpperCase();
-    const timeAgo = formatTime(post.created_at);
-    const likes = post.likes || 0;
-    const comments = post.comments || 0;
-    
-    return `
-      <div class="post-card" data-id="${post.id}">
-        <div class="post-header">
-          <div class="avatar">${avatarChar}</div>
-          <div class="post-user">
-            <div class="post-username">${escapeHtml(username)}${
-              (currentUser && post.user_id && post.user_id !== currentUser.id)
-                ? `<span class="follow-chip${myFollows.has(post.user_id) ? ' on' : ''}" onclick="toggleFollow('${post.user_id}', this)">${myFollows.has(post.user_id) ? '已关注' : '关注'}</span>`
-                : ''
-            }</div>
-            <div class="post-time">${timeAgo}</div>
-          </div>
-          <div class="post-mood">${moodEmoji(post.mood)}</div>
-        </div>
-        <div class="post-content">${escapeHtml(post.content || '')}</div>
-        <div class="post-actions">
-          <div class="action-btn" onclick="toggleLike(this, '${post.id}')">❤️ <span>${likes}</span></div>
-          <div class="action-btn" onclick="toggleComments(this, '${post.id}')">💬 <span>${comments}</span></div>
-          <div class="action-btn" onclick="toggleFav(this, '${post.id}')">⭐ 收藏</div>
-        </div>
-        <div class="comments-section" id="comments-${post.id}">
-          <div class="comment-list" id="commentList-${post.id}">
-            <div style="text-align:center;padding:10px;color:var(--text-dim);font-size:0.85rem;">暂无评论</div>
-          </div>
-          <div class="comment-input-area">
-            <input type="text" class="comment-input" id="commentInput-${post.id}" placeholder="写下你的评论..." />
-            <button class="comment-submit" onclick="submitComment('${post.id}')">发送</button>
-          </div>
-        </div>
-      </div>
-    `;
-  }).join('');
-  
-  
-  postsList.innerHTML = html;
-}
 
-async function publishPost() {
-  const input = document.getElementById('postInput');
-  const content = input.value.trim();
-  if (!content) { showToast('请输入内容'); return; }
-  if (!currentUser) {
-    showToast('请先登录，3秒后跳转登录页...');
-    setTimeout(() => window.location.href = '/admin/login.html?redirect=' + encodeURIComponent(window.location.pathname), 3000);
-    return;
-  }
-  try {
-    const { data, error } = await sb
-      .from('community_posts')
-      .insert({ user_id: currentUser.id, content: content, mood: selectedMood, likes: 0, comments: 0 })
-      .select();
-    if (error) throw error;
-    input.value = '';
-    showToast('发布成功');
-    await loadPosts();
-  } catch (e) {
-    console.error('发布失败:', e);
-    showToast('发布失败：' + e.message);
-  }
-}
-async function toggleLike(btn, postId) {
-  // 点赞要落库，否则刷新即回零、别人也看不见
-  if (!currentUser) { showToast('请先登录'); return; }
-  const span = btn.querySelector('span');
-  const wasLiked = btn.classList.contains('liked');
-  const cur = parseInt(span.textContent) || 0;
-  const next = Math.max(0, cur + (wasLiked ? -1 : 1));
-  btn.classList.toggle('liked', !wasLiked);
-  span.textContent = next;
-  try {
-    const { error } = await sb.from('community_posts').update({ likes: next }).eq('id', postId);
-    if (error) throw error;
-  } catch (e) {
-    btn.classList.toggle('liked', wasLiked);
-    span.textContent = cur;
-    console.error('点赞失败:', e);
-    showToast('点赞没保存上，稍后再试');
-  }
-}
-async function toggleFav(btn, postId) {
-  // 收藏落在 favorites 集合，刷新后仍能回读
-  if (!currentUser) { showToast('请先登录'); return; }
-  const wasFav = btn.classList.contains('liked');
-  btn.classList.toggle('liked', !wasFav);
-  btn.innerHTML = wasFav ? '⭐ 收藏' : '⭐ 已收藏';
-  try {
-    const { data: rows } = await sb.from('favorites').select('*').eq('user_id', currentUser.id).eq('post_id', postId);
-    const hit = (rows || [])[0];
-    if (wasFav) {
-      if (hit) await sb.from('favorites').delete().eq('id', hit.id);
-    } else if (!hit) {
-      await sb.from('favorites').insert({ user_id: currentUser.id, post_id: postId, created_at: new Date().toISOString() });
-    }
-  } catch (e) {
-    btn.classList.toggle('liked', wasFav);
-    btn.innerHTML = wasFav ? '⭐ 已收藏' : '⭐ 收藏';
-    console.error('收藏失败:', e); showToast('收藏没保存上，稍后再试');
-  }
-}
-function toggleComments(btn, postId) {
-  const section = document.getElementById('comments-' + postId);
-  if (section.classList.contains('show')) {
-    section.classList.remove('show');
-  } else {
-    section.classList.add('show');
-    loadComments(postId);
-  }
-}
-async function loadComments(postId) {
-  const listEl = document.getElementById('commentList-' + postId);
-  listEl.innerHTML = '<div style="text-align:center;padding:10px;color:var(--text-dim);font-size:0.85rem;">加载中...</div>';
-  
-  try {
-    const { data, error } = await sb
-      .from('community_replies')
-      .select('*')
-      .eq('post_id', postId)
-      .order('created_at', { ascending: true });
-    if (error) throw error;
-    if (!data || data.length === 0) {
-      listEl.innerHTML = '<div style="text-align:center;padding:14px;color:var(--text-dim);font-size:0.85rem;">还没有评论，来做第一个</div>';
-      return;
-    }
-    const cNames = await Promise.all(data.map(c => userName(c.user_id)));
-    listEl.innerHTML = data.map((comment, idx) => {
-      const username = cNames[idx];
-      const avatarChar = username.charAt(0).toUpperCase();
-      const timeAgo = formatTime(comment.created_at);
-      return `
-        <div class="comment-item">
-          <div class="comment-avatar">${avatarChar}</div>
-          <div class="comment-content">
-            <div class="comment-header">
-              <span class="comment-username">${escapeHtml(username)}</span>
-              <span class="comment-time">${timeAgo}</span>
-            </div>
-            <div class="comment-text">${escapeHtml(comment.content || '')}</div>
-            <div class="comment-foot" style="margin-top:6px;font-size:.78rem;color:var(--text-dim);">
-              <span class="comment-like" onclick="likeComment('${comment.id}', this)" style="cursor:pointer;user-select:none;">❤️ <span>${comment.likes || 0}</span></span>
-            </div>
-          </div>
-        </div>
-      `;
-    }).join('');
-  } catch (e) {
-    console.error('加载评论失败:', e);
-    listEl.innerHTML = '<div style="text-align:center;padding:14px;color:var(--text-dim);font-size:0.85rem;">评论加载失败，稍后重试</div>';
-  }
-}
-async function likeComment(replyId, btn) {
-  if (!currentUser) { showToast('登录后才能点赞'); return; }
-  const span = btn.querySelector('span');
-  const wasLiked = btn.classList.contains('liked');
-  const cur = parseInt(span.textContent) || 0;
-  const next = Math.max(0, cur + (wasLiked ? -1 : 1));
-  btn.classList.toggle('liked', !wasLiked);
-  span.textContent = next;
-  try {
-    const { error } = await sb.from('community_replies').update({ likes: next }).eq('id', replyId);
-    if (error) throw error;
-  } catch (e) {
-    btn.classList.toggle('liked', wasLiked);
-    span.textContent = cur;
-    console.error('评论点赞失败:', e);
-    showToast('点赞没保存上，稍后再试');
-  }
-}
+  function postCard(post) {
+    const card = el("div", "post-card");
+    const myUid = uid();
 
-async function submitComment(postId) {
-  const input = document.getElementById('commentInput-' + postId);
-  const content = input.value.trim();
-  if (!content) { showToast('请输入评论内容'); return; }
-  if (!currentUser) { showToast('请先登录'); return; }
-  try {
-    const { data, error } = await sb
-      .from('community_replies')
-      .insert({ post_id: postId, user_id: currentUser.id, content: content, likes: 0 })
-      .select();
-    if (error) throw error;
-    input.value = '';
-    showToast('评论发布成功');
-    try {
-      const { data: rows } = await sb.from('community_posts').select('comments').eq('id', postId);
-      const cur = parseInt(((rows || [])[0] || {}).comments) || 0;
-      await sb.from('community_posts').update({ comments: cur + 1 }).eq('id', postId);
-      const badge = document.querySelector('.post-card[data-id="' + postId + '"] .action-btn[onclick*="toggleComments"] span');
-      if (badge) badge.textContent = cur + 1;
-    } catch (e) { console.error('评论计数更新失败:', e); }
-    await loadComments(postId);
-  } catch (e) {
-    console.error('评论失败:', e);
-    showToast('评论失败：' + e.message);
-  }
-}
-async function toggleFollow(targetId, el) {
-  if (!currentUser) { showToast('登录后才能关注别人'); return; }
-  if (targetId === currentUser.id) { showToast('不能关注自己'); return; }
-  const on = myFollows.has(targetId);
-  try {
-    if (on) {
-      const { data } = await sb.from('follows').select('id').eq('user_id', currentUser.id).eq('target_id', targetId);
-      const row = (data || [])[0];
-      if (row) await sb.from('follows').delete().eq('id', row.id);
-      myFollows.delete(targetId);
-      showToast('已取消关注');
-    } else {
-      await sb.from('follows').insert({ user_id: currentUser.id, target_id: targetId, created_at: new Date().toISOString() });
-      myFollows.add(targetId);
-      showToast('已关注，可在「关注」里只看 TA 的帖子');
+    // 头部
+    const header = el("div", "post-header");
+    header.appendChild(el("div", "avatar", (post.name || "过").charAt(0).toUpperCase()));
+    const userBox = el("div", "post-user");
+    const nameLine = el("div", "post-username", post.name);
+    if (post.uid && post.uid !== myUid) {
+      const follows = readArr("cb_follows");
+      const chip = el("span", "follow-chip" + (follows.indexOf(post.uid) >= 0 ? " on" : ""),
+        follows.indexOf(post.uid) >= 0 ? "已关注" : "关注");
+      chip.addEventListener("click", () => {
+        const cur = readArr("cb_follows");
+        const i = cur.indexOf(post.uid);
+        if (i >= 0) cur.splice(i, 1); else cur.push(post.uid);
+        writeArr("cb_follows", cur);
+        chip.textContent = cur.indexOf(post.uid) >= 0 ? "已关注" : "关注";
+        chip.classList.toggle("on", cur.indexOf(post.uid) >= 0);
+      });
+      nameLine.appendChild(chip);
     }
-    document.querySelectorAll('.follow-chip[onclick*="' + targetId + '"]').forEach(c => {
-      c.classList.toggle('on', myFollows.has(targetId));
-      c.textContent = myFollows.has(targetId) ? '已关注' : '关注';
+    userBox.appendChild(nameLine);
+    userBox.appendChild(el("div", "post-time", timeAgo(post.ts)));
+    header.appendChild(userBox);
+    header.appendChild(el("div", "post-mood", MOOD_EMOJI[post.mood] || "😌"));
+    card.appendChild(header);
+
+    // 正文
+    card.appendChild(el("div", "post-content", post.content));
+
+    // 操作条
+    const actions = el("div", "post-actions");
+
+    const likeBtn = el("div", "action-btn");
+    likeBtn.appendChild(el("span", null, "❤️ "));
+    const likeN = el("span", null, String(post.likes));
+    likeBtn.appendChild(likeN);
+    if (lsGet("cb_pliked:" + post.id)) likeBtn.classList.add("liked");
+    likeBtn.addEventListener("click", () => {
+      if (lsGet("cb_pliked:" + post.id)) { showToast("这帖已经点过赞了。"); return; }
+      post("cLike", { id: post.id, dir: 1 }).then((d) => {
+        if (d && d.ok) {
+          lsSet("cb_pliked:" + post.id, "1");
+          likeBtn.classList.add("liked");
+          likeN.textContent = d.likes;
+          post.likes = d.likes;
+        } else showToast("点赞没保存上，稍后再试。");
+      }).catch(() => showToast("网络没通，稍后再试。"));
     });
-    if (currentView === '关注') renderCurrent();
-  } catch (e) {
-    console.error('关注失败:', e);
-    showToast('关注失败：' + (e.message || e));
+    actions.appendChild(likeBtn);
+
+    const cmtBtn = el("div", "action-btn");
+    cmtBtn.appendChild(el("span", null, "💬 "));
+    const cmtN = el("span", null, String(post.comments));
+    cmtBtn.appendChild(cmtN);
+    const replySection = el("div", "comments-section");
+    cmtBtn.addEventListener("click", () => {
+      const show = replySection.classList.toggle("show");
+      if (show) loadReplies(replySection, post, cmtN);
+    });
+    actions.appendChild(cmtBtn);
+
+    const favBtn = el("div", "action-btn", readArr("cb_fav").indexOf(post.id) >= 0 ? "⭐ 已收藏" : "⭐ 收藏");
+    favBtn.addEventListener("click", () => {
+      const cur = readArr("cb_fav");
+      const i = cur.indexOf(post.id);
+      if (i >= 0) { cur.splice(i, 1); favBtn.textContent = "⭐ 收藏"; }
+      else { cur.push(post.id); favBtn.textContent = "⭐ 已收藏"; }
+      writeArr("cb_fav", cur);
+    });
+    actions.appendChild(favBtn);
+    card.appendChild(actions);
+
+    card.appendChild(replySection);
+    return card;
   }
-}
-async function loadFollows() {
-  myFollows = new Set();
-  if (!currentUser) return;
-  try {
-    const { data } = await sb.from('follows').select('target_id').eq('user_id', currentUser.id);
-    (data || []).forEach(r => myFollows.add(r.target_id));
-  } catch (e) { console.error('读取关注失败:', e); }
-}
-function formatTime(dateStr) {
-  const date = new Date(dateStr);
-  const now = new Date();
-  const diff = now - date;
-  const minutes = Math.floor(diff / 60000);
-  const hours = Math.floor(diff / 3600000);
-  const days = Math.floor(diff / 86400000);
-  if (minutes < 1) return '刚刚';
-  if (minutes < 60) return minutes + '分钟前';
-  if (hours < 24) return hours + '小时前';
-  return days + '天前';
-}
-function escapeHtml(text) {
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
-}
-function showToast(msg) {
-  const toast = document.getElementById('toast');
-  toast.textContent = msg;
-  toast.classList.add('show');
-  setTimeout(() => toast.classList.remove('show'), 2000);
-}
-function switchTab(el, name) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  el.classList.add('active');
-  applyView(name);
-}
-function switchNav(el, name) {
-  el.parentElement.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  el.classList.add('active');
-  // 「我的回复」「我收藏的」在左栏是导航，不在心情频道里
-  if (['最新', '热门', '我的回复', '我收藏的'].indexOf(name) >= 0) applyView(name);
-  else applyMood(name);
-}
-async function applyView(name) {
-  currentView = name;
-  await renderCurrent();
-}
-async function applyMood(mood) {
-  currentMood = (currentMood === mood) ? null : mood;
-  showToast(currentMood ? '只看「' + mood + '」' : '取消心情筛选');
-  await renderCurrent();
-}
-async function renderCurrent() {
-  const list = await computeViewPosts();
-  await renderPosts(list);
-}
-async function computeViewPosts() {
-  let list = posts.slice();
-  if (currentQuery) {
-    const q = currentQuery.toLowerCase();
-    list = list.filter(p => (p.content || '').toLowerCase().indexOf(q) >= 0);
+
+  // ---------- 回复 ----------
+  async function loadReplies(section, post, cmtN) {
+    const listBox = el("div", "comment-list");
+    listBox.appendChild(el("div", null, "加载中…"));
+    section.innerHTML = "";
+    section.appendChild(listBox);
+
+    const d = await get("cReplies", "&postId=" + encodeURIComponent(post.id));
+    const replies = (d && d.ok && d.list) || [];
+    listBox.innerHTML = "";
+    if (replies.length === 0) {
+      listBox.appendChild(el("div", "reply-empty", "还没有回复，来做第一个。"));
+    } else {
+      replies.forEach((r) => listBox.appendChild(replyItem(r)));
+    }
+
+    // 输入区
+    const inputArea = el("div", "comment-input-area");
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "comment-input";
+    input.maxLength = 600;
+    input.placeholder = "写下你的回复…";
+    const sendBtn = el("button", "comment-submit", "发送");
+    function send() {
+      const text = input.value.trim();
+      if (!text) { showToast("回复不能为空。"); return; }
+      sendBtn.disabled = true;
+      post("cReply", { postId: post.id, name: lsGet("cb_nick") || "", uid: uid(), content: text })
+        .then((res) => {
+          if (res && res.ok) {
+            const mine = readArr("cb_myreplies");
+            mine.push(post.id);
+            writeArr("cb_myreplies", mine);
+            input.value = "";
+            post.comments += 1;
+            cmtN.textContent = post.comments;
+            loadReplies(section, post, cmtN);
+          } else {
+            showToast((res && res.err) || "回复没发出去。");
+            sendBtn.disabled = false;
+          }
+        })
+        .catch(() => { showToast("网络没通。"); sendBtn.disabled = false; });
+    }
+    sendBtn.addEventListener("click", send);
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") send(); });
+    inputArea.appendChild(input);
+    inputArea.appendChild(sendBtn);
+    section.appendChild(inputArea);
   }
-  if (currentMood) {
-    list = list.filter(p => ((p.mood || '') + '').indexOf(currentMood) >= 0);
+
+  function replyItem(r) {
+    const wrap = el("div", "comment-item");
+    wrap.appendChild(el("div", "comment-avatar", (r.name || "过").charAt(0).toUpperCase()));
+    const box = el("div", "comment-content");
+    const head = el("div", "comment-header");
+    head.appendChild(el("span", "comment-username", r.name));
+    head.appendChild(el("span", "comment-time", timeAgo(r.ts)));
+    box.appendChild(head);
+    box.appendChild(el("div", "comment-text", r.content));
+    const foot = el("div", "comment-foot");
+    const like = el("span", "comment-like" + (lsGet("cb_rliked:" + r.id) ? " liked" : ""));
+    like.appendChild(el("span", null, "❤️ "));
+    const n = el("span", null, String(r.likes));
+    like.appendChild(n);
+    like.addEventListener("click", () => {
+      if (lsGet("cb_rliked:" + r.id)) { showToast("已经点过了。"); return; }
+      post("cReplyLike", { id: r.id }).then((d) => {
+        if (d && d.ok) {
+          lsSet("cb_rliked:" + r.id, "1");
+          like.classList.add("liked");
+          n.textContent = d.likes;
+        }
+      }).catch(() => {});
+    });
+    foot.appendChild(like);
+    box.appendChild(foot);
+    wrap.appendChild(box);
+    return wrap;
   }
-  if (currentView === '热门') {
-    list.sort((a, b) => (b.likes || 0) - (a.likes || 0));
-  } else if (currentView === '我的回复') {
-    if (!currentUser) return [];
-    const { data } = await sb.from('community_replies').select('post_id').eq('user_id', currentUser.id);
-    const ids = new Set((data || []).map(r => r.post_id));
-    list = list.filter(p => ids.has(p.id));
-  } else if (currentView === '关注') {
-    if (!currentUser) return [];
-    list = list.filter(p => myFollows.has(p.user_id));
-  } else if (currentView === '我收藏的') {
-    if (!currentUser) return [];
-    const { data } = await sb.from('favorites').select('post_id').eq('user_id', currentUser.id);
-    const ids = new Set((data || []).map(r => r.post_id));
-    list = list.filter(p => ids.has(p.id));
+
+  // ---------- 发帖 ----------
+  function publishPost() {
+    const input = document.getElementById("postInput");
+    const nickInput = document.getElementById("nickInput");
+    const content = input.value.trim();
+    if (!content) { showToast("内容不能为空。"); return; }
+    if (content.length > 600) { showToast("内容不超过 600 字。"); return; }
+    const last = Number(lsGet("cb_lastpost") || 0);
+    if (Date.now() - last < 45000) {
+      showToast("歇口气，" + Math.ceil((45000 - (Date.now() - last)) / 1000) + " 秒后再发。");
+      return;
+    }
+    const nick = (nickInput && nickInput.value.trim()) || "";
+    if (nick) lsSet("cb_nick", nick);
+    post("cPost", { name: nick, uid: uid(), content: content, mood: selectedMood })
+      .then((d) => {
+        if (d && d.ok) {
+          lsSet("cb_lastpost", String(Date.now()));
+          input.value = "";
+          showToast("发布成功。");
+          loadPosts();
+        } else {
+          showToast((d && d.err) || "发布没成功，稍后再试。");
+        }
+      })
+      .catch(() => showToast("网络没通，稍后再试。"));
   }
-  return list;
-}
-function switchMoodFilter(el, mood) { applyMood(mood); }
-function applySearch(v) {
-  currentQuery = (v || '').trim();
-  renderCurrent();
-}
-function selectMood(el) {
-  document.querySelectorAll('.mood').forEach(m => m.classList.remove('active'));
-  el.classList.add('active');
-  selectedMood = moodName(el.textContent);
-}
-window.addEventListener('load', init);
+
+  // ---------- 右侧真实统计 ----------
+  function updateSidebar() {
+    const totalLikes = posts.reduce((s, p) => s + (p.likes || 0), 0);
+    const totalCmt = posts.reduce((s, p) => s + (p.comments || 0), 0);
+    const set = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = val; };
+    set("stat_posts", String(posts.length));
+    set("stat_likes", String(totalLikes));
+    set("stat_replies", String(totalCmt));
+    MOODS.forEach((m) => {
+      set("stat_mood_" + m, String(posts.filter((p) => p.mood === m).length));
+    });
+  }
+
+  // ---------- 页面适配 ----------
+  function ensureNickInput() {
+    const composer = document.querySelector(".composer");
+    if (!composer || composer.querySelector(".nick-row")) return;
+    const row = el("div", "nick-row");
+    const input = document.createElement("input");
+    input.type = "text";
+    input.id = "nickInput";
+    input.maxLength = 24;
+    input.placeholder = "昵称（可留空，默认「过客」）";
+    input.value = lsGet("cb_nick") || "";
+    row.appendChild(input);
+    composer.insertBefore(row, composer.firstChild);
+  }
+
+  function hideLogin() {
+    document.querySelectorAll('button[onclick*="admin/login"], a[href*="admin/login"]')
+      .forEach((b) => { b.style.display = "none"; });
+  }
+
+  function bindGlobals() {
+    if (globalsBound) return;
+    globalsBound = true;
+    window.publishPost = publishPost;
+    window.switchTab = function (node, name) {
+      document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+      node.classList.add("active");
+      currentView = name;
+      render();
+    };
+    window.switchNav = function (node, name) {
+      node.parentElement.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
+      node.classList.add("active");
+      if (MOODS.indexOf(name) >= 0) {
+        currentMood = currentMood === name ? null : name;
+        showToast(currentMood ? "只看「" + name + "」。" : "取消心情筛选。");
+      } else {
+        currentView = name;
+      }
+      render();
+    };
+    window.switchMoodFilter = function (node, mood) {
+      window.switchNav(node, mood);
+    };
+    window.applySearch = function (v) {
+      currentQuery = (v || "").trim();
+      render();
+    };
+    window.selectMood = function (node) {
+      document.querySelectorAll(".composer .mood").forEach((m) => m.classList.remove("active"));
+      node.classList.add("active");
+      selectedMood = node.getAttribute("data-mood") || "平静";
+    };
+  }
+
+  async function mount() {
+    if (!document.getElementById("postsList")) return;
+    bindGlobals();
+    hideLogin();
+    ensureNickInput();
+    // 心情按钮补上 data-mood，避免依赖 emoji 反查
+    document.querySelectorAll(".composer .mood").forEach((m, i) => {
+      m.setAttribute("data-mood", MOODS[i]);
+      if (MOODS[i] === selectedMood) m.classList.add("active");
+    });
+    await loadPosts();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mount, { once: true });
+  } else {
+    mount();
+  }
+
+  // pjax 切页后重挂
+  function hookPjax() {
+    if (window.btf && typeof window.btf.addGlobalFn === "function") {
+      window.btf.addGlobalFn("pjaxComplete", mount, "community-main");
+      return true;
+    }
+    return false;
+  }
+  if (!hookPjax()) {
+    let tries = 0;
+    const timer = setInterval(() => {
+      if (hookPjax() || ++tries > 20) clearInterval(timer);
+    }, 150);
+  }
+})();

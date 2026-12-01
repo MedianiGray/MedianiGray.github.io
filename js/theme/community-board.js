@@ -1,11 +1,8 @@
-/* community-board.js —— 同频相聚 · 临时留言通道
+/* community-board.js —— 同频相聚 · GitHub 深度讨论通道
  *
- * 社区主功能（发帖、心情、收藏、关注）依赖云开发后端，套餐开通前一直处于维护态。
- * 维护态里读者没有任何可以说话的地方，所以这里挂一条 giscus 讨论对应帖：
- * 所有 community 页共用同一个 discussion（mapping=specific + term 固定），
- * 不需要服务器，不受域名白名单限制。
- *
- * 后端恢复后，把本文件从 community/index.html 摘掉即可，不留耦合。
+ * 免登录快聊走云函数（community.js）；这里挂一条全站共用的 giscus
+ * 讨论对应帖，给需要 GitHub 通知、可留档的长讨论用，不受域名白名单限制。
+ * 两条通道互补，共用同一个 community 页面。
  */
 (() => {
   const GISCUS = {
@@ -38,7 +35,7 @@
     h.textContent = "同频留言";
     const sub = document.createElement("div");
     sub.className = "cb-sub";
-    const subBase = "社区主功能在等后端恢复，这里先用一条公共讨论收话。用 GitHub 账号登录后可发言，未登录也能读。";
+    const subBase = "上面是免登录的快聊；这里接 GitHub Discussions，适合需要留档、能收到回复通知的长讨论。用 GitHub 账号可发言，未登录也能读。";
     sub.textContent = subBase;
     const holder = document.createElement("div");
     holder.className = "giscus";
