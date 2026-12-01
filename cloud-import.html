@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文章导入云开发 · 观照之境</title>
+<style>
+  :root { --main:#689f89; --text:#2b2b2b; --dim:#787878; --border:#e2e4e2; --bg:#fafbf9; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:28px 16px 60px; background:var(--bg); color:var(--text);
+         font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  h1 { font-size:1.2rem; margin:0 0 6px; }
+  .sub { color:var(--dim); font-size:.85rem; line-height:1.7; margin:0 0 18px; }
+  .card { background:#fff; border:1px solid var(--border); border-radius:12px; padding:18px; margin-bottom:14px; }
+  label { display:block; font-size:.82rem; color:var(--dim); margin-bottom:4px; }
+  input { width:100%; min-height:40px; padding:8px 10px; border:1px solid var(--border); border-radius:8px;
+          font-size:.9rem; margin-bottom:10px; background:#fff; color:var(--text); }
+  .row { display:flex; gap:10px; }
+  .row > div { flex:1; }
+  button { min-height:44px; padding:0 18px; border:0; border-radius:9px; background:var(--main); color:#fff;
+           font-size:.9rem; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--dim); border:1px solid var(--border); }
+  button:disabled { opacity:.55; cursor:not-allowed; }
+  table { width:100%; border-collapse:collapse; font-size:.85rem; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--border); vertical-align:top; }
+  th { color:var(--dim); font-weight:500; }
+  .tag { display:inline-block; padding:1px 8px; border-radius:9px; font-size:.75rem; }
+  .tag.add { background:#e8f4ee; color:#2f7a58; }
+  .tag.skip { background:#f1f1f0; color:#787878; }
+  .tag.bad { background:#fdeaea; color:#b23b3b; }
+  .hint { font-size:.82rem; color:var(--dim); line-height:1.7; }
+  .hint b { color:var(--text); font-weight:600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>把博客文章导入云开发</h1>
+  <p class="sub">
+    这个页面只做一件事：把 <code>js/post-seed.json</code> 里的 <span id="seedCount">5</span> 篇文章写进云开发 <code>posts</code> 集合，已存在的按标题跳过，可以反复点。
+    真环境需要先在控制台开启「匿名登录」或「邮箱密码登录」，否则登录这一步会失败。
+  </p>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label>邮箱（管理员，可留空用已有登录态）</label>
+        <input id="email" type="email" placeholder="you@example.com" autocomplete="username">
+      </div>
+      <div>
+        <label>密码</label>
+        <input id="password" type="password" placeholder="••••••" autocomplete="current-password">
+      </div>
+    </div>
+    <div class="row" style="align-items:center">
+      <button id="run">登录并导入</button>
+      <button id="dry" class="ghost">只检查不写入</button>
+    </div>
+    <p class="hint" id="status" style="margin:10px 0 0">等待开始。</p>
+    <p class="hint" style="margin:4px 0 0">当前驱动：<b id="driver">?</b>　环境：<b id="env">未配置</b></p>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead><tr><th style="width:52%">文章标题</th><th>分类</th><th style="width:90px">结果</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="3" class="hint">还没开始。</td></tr></tbody>
+    </table>
+  </div>
+
+  <p class="hint">
+    写完后去 <a href="/admin/posts.html">后台文章列表</a> 核对；真环境还要在控制台建好
+    <code>posts</code> 集合（权限「所有用户可读，仅创建者可写」）。
+  </p>
+</div>
+
+<script src="/js/cloudbase-config.js"></script>
+<script src="/js/cloud-compat.js"></script>
+<script>
+(function(){
+  var sb = CloudSB.createClient();
+  var postRows = [];
+
+  document.getElementById('driver').textContent = CloudSB.driver;
+  document.getElementById('env').textContent = CloudBase.envId() || '未配置（可用 ?env= 或 localStorage.cb_env_id 指定）';
+
+  function setStatus(html){ document.getElementById('status').innerHTML = html; }
+
+  async function loadSeed(){
+    var r = await fetch('/js/post-seed.json', { cache: 'no-store' });
+    if (!r.ok) throw new Error('读不到 /js/post-seed.json（' + r.status + '）');
+    var d = await r.json();
+    postRows = (d && d.posts) || [];
+    return postRows;
+  }
+
+  function renderRow(post, tag, note){
+    var tbody = document.getElementById('rows');
+    if (tbody.dataset.ready !== '1') { tbody.innerHTML = ''; tbody.dataset.ready = '1'; }
+    var tr = document.createElement('tr');
+    var cls = tag === '写入' ? 'add' : tag === '跳过' ? 'skip' : 'bad';
+    tr.innerHTML =
+      '<td>' + esc(post.title) + (note ? '<div class="hint">' + esc(note) + '</div>' : '') + '</td>' +
+      '<td>' + esc(post.category || '随笔') + '</td>' +
+      '<td><span class="tag ' + cls + '">' + esc(tag) + '</span></td>';
+    tbody.appendChild(tr);
+  }
+
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  async function ensureLogin(){
+    var email = document.getElementById('email').value.trim();
+    var password = document.getElementById('password').value;
+    if (email) {
+      var r = await sb.auth.signInWithPassword({ email: email, password: password });
+      if (r.error) throw new Error('登录失败：' + (r.error.message || r.error));
+      return r.data.user;
+    }
+    var me = await sb.auth.getCurrentUser();
+    if (me && me.id) return me;
+    var me2 = await sb.auth.getUser();
+    if (me2 && me2.id) return me2;
+    throw new Error('没有登录态：填邮箱密码登录，或先在 /admin/login.html 登录');
+  }
+
+  async function run(dryRun){
+    document.getElementById('run').disabled = true;
+    document.getElementById('dry').disabled = true;
+    try {
+      setStatus('读取种子文件…');
+      await loadSeed();
+      var me = await ensureLogin();
+      setStatus('已登录：<b>' + esc(me.username || me.email || me.id) + '</b>，共 ' + postRows.length + ' 篇，开始逐条检查…');
+      var added = 0, skipped = 0, failed = 0;
+      for (var i = 0; i < postRows.length; i++) {
+        var post = postRows[i];
+        try {
+          var q = await sb.from('posts').select('id').eq('title', post.title);
+          if (q.error) throw q.error;
+          var exist = (q.data || [])[0];
+          if (exist) { skipped++; renderRow(post, '跳过', '库里已有（id=' + exist.id + '）'); continue; }
+          if (dryRun) { renderRow(post, '跳过', '只检查：库里没有，正式跑会写入'); skipped++; continue; }
+          var ins = await sb.from('posts').insert({
+            title: post.title, category: post.category || '随笔', excerpt: post.excerpt || '',
+            tags: post.tags || [], status: 'published', source: post.source || '', created_at: post.created_at || new Date().toISOString()
+          });
+          if (ins.error) throw ins.error;
+          added++; renderRow(post, '写入', '');
+        } catch (e) {
+          failed++; renderRow(post, '失败', (e && e.message) || String(e));
+        }
+      }
+      setStatus('完成：写入 <b>' + added + '</b> 篇，跳过 <b>' + skipped + '</b> 篇，失败 <b>' + failed + '</b> 篇。'
+        + (failed ? ' 失败的多半是 posts 集合没建或权限不对。' : ' 去 <a href="/admin/posts.html">后台文章列表</a> 核对。'));
+    } catch (e) {
+      setStatus('没跑成：' + esc((e && e.message) || e));
+    } finally {
+      document.getElementById('run').disabled = false;
+      document.getElementById('dry').disabled = false;
+    }
+  }
+
+  document.getElementById('run').addEventListener('click', function(){ run(false); });
+  document.getElementById('dry').addEventListener('click', function(){ run(true); });
+  loadSeed().then(function(list){
+    var el = document.getElementById('seedCount'); if (el) el.textContent = list.length;
+    setStatus('待开始，共 ' + list.length + ' 篇。当前驱动：<b>' + CloudSB.driver + '</b>');
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>
