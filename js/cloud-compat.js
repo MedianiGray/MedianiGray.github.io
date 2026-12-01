@@ -120,10 +120,24 @@
       .catch(function (e) { return { data: null, error: err(e.message || e, e.code) }; });
   };
   CloudBackend.prototype.authMe = function () {
+    // 真机上 getLoginState() 有时只回状态码不带 user，必须能退到 getCurrentUser()
+    function toUser(u) {
+      return u ? { id: u.uid || u.id, email: u.email, user_metadata: u } : null;
+    }
     return this._app().then(function (a) {
-      return a.auth().getLoginState().then(function (st) {
-        if (!st || !st.user) return null;
-        var u = st.user; return { id: u.uid || u.id, email: u.email, user_metadata: u };
+      var auth = a.auth();
+      var viaCurrent = function () {
+        if (typeof auth.getCurrentUser !== 'function') return Promise.reject(new Error('no getCurrentUser'));
+        return auth.getCurrentUser().then(function (r) {
+          var u = (r && (r.user || (r.data && (r.data.user || r.data)))) || (r && (r.uid || r.id) ? r : null);
+          return toUser(u);
+        });
+      };
+      return viaCurrent().catch(function () {
+        return auth.getLoginState().then(function (st) {
+          var u = (st && (st.user || (st.data && st.data.user))) || null;
+          return toUser(u);
+        });
       });
     }).catch(function () { return null; });
   };
