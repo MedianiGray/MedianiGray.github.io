@@ -28,6 +28,13 @@
   function get(action, query) {
     return fetch(API + action + (query || "")).then((r) => r.json());
   }
+  function post(action, body) {
+    return fetch(API + action, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }).then((r) => r.json());
+  }
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -46,20 +53,47 @@
   }
 
   function card(post) {
-    const c = el("div", "item");
-    const head = el("div", "item-head");
-    head.appendChild(el("span", "mood", post.mood || "平静"));
-    head.appendChild(el("span", "meta", post.name + " · " + ago(post.ts)));
-    c.appendChild(head);
-    const body = el("p", "text", post.content.length > 220 ? post.content.slice(0, 220) + "…" : post.content);
-    c.appendChild(body);
+    const row = el("div", "item");
+    const body = el("div", "item-body");
+
+    const top = el("div", "item-top");
+    top.appendChild(el("span", "mood", post.mood || "平静"));
+    top.appendChild(el("span", null, post.name + " · " + ago(post.ts)));
+    body.appendChild(top);
+
+    body.appendChild(el("div", "text", post.content));
+
     const foot = el("div", "item-foot");
-    foot.appendChild(el("span", "meta", "♥ " + post.likes + " · 💬 " + post.comments));
-    const a = el("a", "go", "去社区看 →");
+    foot.appendChild(el("span", null, "♥ " + post.likes + " · 💬 " + post.comments));
+    const ops = el("span", null, null);
+    const a = el("a", "go", "查看");
     a.href = "/community/";
-    foot.appendChild(a);
-    c.appendChild(foot);
-    return c;
+    ops.appendChild(a);
+    const del = el("button", "del", "取消收藏");
+    del.style.marginLeft = ".7rem";
+    del.addEventListener("click", async () => {
+      if (del.dataset.busy === "1") return;
+      del.dataset.busy = "1";
+      del.textContent = "取消中…";
+      let ok = false;
+      try {
+        const d = await post("fav", { uid: uid(), id: post.id, dir: -1 });
+        ok = !!(d && d.ok);
+      } catch (e) { ok = false; }
+      del.dataset.busy = "0";
+      if (!ok) { del.textContent = "取消收藏"; return; }
+      row.remove();
+      const n = document.querySelectorAll(".item").length;
+      const stat = document.getElementById("favStat");
+      if (stat) stat.textContent = n ? "共 " + n + " 条" : "";
+      if (!n) run();
+    });
+    ops.appendChild(del);
+    foot.appendChild(ops);
+    body.appendChild(foot);
+
+    row.appendChild(body);
+    return row;
   }
 
   async function run() {
@@ -93,7 +127,7 @@
       return;
     }
 
-    if (stat) stat.textContent = favs.length ? "云端记着 " + favs.length + " 条收藏" : "";
+    if (stat) stat.textContent = favs.length ? "共 " + favs.length + " 条" : "";
 
     list.innerHTML = "";
     const byId = {};
@@ -104,11 +138,14 @@
     if (!shown.length) {
       const tip = el("div", "empty");
       if (favs.length) {
-        tip.appendChild(el("div", "empty-t", "收藏的帖子已经被作者删掉了"));
-        tip.appendChild(el("div", "empty-d", "云端还记着 " + favs.length + " 条，但社区里已经找不到它们。"));
+        tip.appendChild(el("b", null, "帖子已经不在社区"));
+        tip.appendChild(el("span", null, "云端还记着 " + favs.length + " 条，但社区里找不到它们了。"));
       } else {
-        tip.appendChild(el("div", "empty-t", "还没有收藏"));
-        tip.appendChild(el("div", "empty-d", "在社区里看到值得留下的想法，点一下帖子下面的「⭐ 收藏」，它就会出现在这里。"));
+        tip.appendChild(el("b", null, "还没有收藏"));
+        tip.appendChild(el("span", null, "社区里看到想留下的，点帖子下面的「⭐ 收藏」。"));
+        const go = el("a", null, "去社区看看");
+        go.href = "/community/";
+        tip.appendChild(go);
       }
       list.appendChild(tip);
       return;
