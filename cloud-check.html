@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>云开发环境连通自检 · 观照之境</title>
+<style>
+  :root{--accent:#689F89;--ink:#20252b;--dim:#6b7681;--line:#e2e6ea;--bg:#f6f8f7;--ok:#2f855a;--bad:#c53030;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:32px 20px 64px}
+  h1{font-size:22px;margin:0 0 6px}
+  .sub{color:var(--dim);margin:0 0 22px;font-size:14px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  input[type=text]{flex:1;min-width:220px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit}
+  button{padding:10px 16px;min-height:44px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:inherit;cursor:pointer}
+  button[disabled]{opacity:.5;cursor:not-allowed}
+  .ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  ol{list-style:none;margin:0;padding:0}
+  li{padding:11px 0;border-bottom:1px dashed var(--line)}
+  li:last-child{border-bottom:0}
+  .st{display:inline-block;width:22px;text-align:center;font-weight:700}
+  .ok{color:var(--ok)} .bad{color:var(--bad)} .wait{color:var(--dim)}
+  .msg{color:var(--dim);font-size:13px;margin-top:3px;white-space:pre-wrap;word-break:break-word}
+  .hint{background:#fff8e6;border:1px solid #f0e0b0;border-radius:10px;padding:12px 14px;font-size:13.5px;margin-top:12px;display:none}
+  pre{background:#0f1419;color:#d9e2ec;padding:14px;border-radius:10px;overflow:auto;font-size:12.5px;margin:12px 0 0}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>云开发环境连通自检</h1>
+  <p class="sub">填环境 ID，跑六步：SDK 载入 → 初始化 → 匿名登录 → 数据库读 → 数据库写 → 清理。每步把原始报错留在下面，不猜、不吞。</p>
+
+  <div class="card">
+    <label for="env" style="font-size:13px;color:var(--dim)">环境 ID（控制台「环境 → 环境 ID」，形如 xxx-1a2b3c）</label>
+    <div class="row" style="margin-top:8px">
+      <input id="env" type="text" placeholder="填你的云开发环境 ID" autocomplete="off">
+      <button id="run">开始自检</button>
+      <button id="clear" class="ghost">清掉记忆</button>
+    </div>
+    <div class="hint" id="hint"></div>
+  </div>
+
+  <div class="card">
+    <ol id="steps">
+      <li data-k="sdk"><span class="st wait">·</span><b>SDK 载入</b><div class="msg">等待</div></li>
+      <li data-k="init"><span class="st wait">·</span><b>初始化环境</b><div class="msg">等待</div></li>
+      <li data-k="login"><span class="st wait">·</span><b>匿名登录</b><div class="msg">等待</div></li>
+      <li data-k="read"><span class="st wait">·</span><b>数据库读取</b><div class="msg">等待</div></li>
+      <li data-k="write"><span class="st wait">·</span><b>数据库写入</b><div class="msg">等待</div></li>
+      <li data-k="clean"><span class="st wait">·</span><b>清理测试数据</b><div class="msg">等待</div></li>
+    </ol>
+    <pre id="raw" style="display:none"></pre>
+  </div>
+
+  <p class="sub" style="margin:0">本页只用 <code>/js/cloudbase-config.js</code> 里那一处配置，不碰其他页面。正式页面等你环境通了再改。</p>
+</div>
+
+<script src="/js/cloudbase-config.js"></script>
+<script>
+(function(){
+  var COL = 'probe';                    // 自检用的集合，控制台里先建一个同名集合（权限「所有用户可读，仅创建者可写」即可）
+  var els = {}, log = [];
+  document.querySelectorAll('#steps li').forEach(function(li){ els[li.dataset.k] = li; });
+
+  function mark(k, state, msg){
+    var li = els[k]; if(!li) return;
+    li.querySelector('.st').textContent = state === 'ok' ? '✓' : state === 'bad' ? '✗' : '·';
+    li.querySelector('.st').className = 'st ' + (state === 'ok' ? 'ok' : state === 'bad' ? 'bad' : 'wait');
+    li.querySelector('.msg').textContent = msg || '';
+  }
+  function dump(){
+    var pre = document.getElementById('raw');
+    pre.style.display = 'block';
+    pre.textContent = log.map(function(x){ return x; }).join('\n');
+  }
+  function hint(text){ var h = document.getElementById('hint'); h.style.display='block'; h.innerHTML = text; }
+
+  var app = null, db = null, probeId = null, failed = false;
+
+  function step(k){ return { ok: function(m){ mark(k,'ok',m); log.push('[' + k + '] OK: ' + m); },
+                             bad: function(m){ failed = true; mark(k,'bad',m); log.push('[' + k + '] FAIL: ' + m); } }; }
+
+  function errText(e){
+    if(!e) return '未知错误';
+    if(typeof e === 'string') return e;
+    var o = {};
+    try{
+      ['message','code','error_description','error','msg','status'].forEach(function(k){ if(e[k] !== undefined) o[k] = e[k]; });
+      if(Object.keys(o).length === 0) return JSON.stringify(e).slice(0, 300);
+    }catch(x){ return String(e); }
+    return Object.keys(o).map(function(k){ return k + '=' + o[k]; }).join(' | ');
+  }
+
+  async function run(){
+    ['sdk','init','login','read','write','clean'].forEach(function(k){ mark(k,'wait','等待'); });
+    document.getElementById('raw').style.display='none'; log = [];
+    var env = document.getElementById('env').value.trim();
+    if(env) CloudBase.setEnv(env); else env = CloudBase.envId();
+    if(!env){ hint('先填环境 ID：<a href="https://console.cloud.tencent.com/tcb" target="_blank" rel="noopener">云开发控制台</a> → 环境 → 环境 ID。'); mark('sdk','bad','没有环境 ID'); return; }
+
+    document.getElementById('run').disabled = true;
+    var stopped = false;
+    function stop(k){ mark(k,'wait','未执行（前一步失败）'); stopped = true; }
+    try{
+      // 1 SDK
+      var s = step('sdk');
+      try { await CloudBase.loadSDK(); s.ok('cloudbase 全局就绪'); log.push('SDK: ' + (window.cloudbase && window.cloudbase.version ? window.cloudbase.version : 'loaded')); }
+      catch(e){ s.bad(errText(e)); }
+
+      // 2 init
+      var i = step('init');
+      if(failed){ stop('init'); } else {
+        try { app = await CloudBase.getApp(); i.ok('init({env:"' + env + '"}) 返回实例'); }
+        catch(e){ i.bad(errText(e)); }
+      }
+
+      // 3 匿名登录
+      var l = step('login');
+      if(failed){ stop('login'); } else {
+        try{
+          var st = await app.auth().getLoginState();
+          if(st && st.user){ l.ok('已有登录态：' + (st.user.uid || st.user.id || '匿名用户')); }
+          else { await app.auth().signInAnonymously(); var st2 = await app.auth().getLoginState();
+                 if(st2 && st2.user){ l.ok('匿名登录成功：' + (st2.user.uid || st2.user.id || 'ok')); }
+                 else { l.bad('调用没抛错但拿不到登录态——凭据未生效（环境 ID 不对，或控制台没开「匿名登录」）'); } }
+        }catch(e){ l.bad(errText(e) + '（多半是控制台没开「匿名登录」或域名未加白）'); }
+      }
+
+      // 4 读
+      var r = step('read');
+      if(failed){ stop('read'); } else {
+        try{ db = app.database(); var q = await db.collection(COL).limit(1).get();
+             r.ok('读取 ' + COL + ' 成功，返回 ' + ((q && q.data && q.data.length) || 0) + ' 条'); }
+        catch(e){ r.bad(errText(e) + '（集合 ' + COL + ' 不存在或权限未设）'); }
+      }
+
+      // 5 写
+      var w = step('write');
+      if(failed){ stop('write'); } else {
+        try{ var add = await db.collection(COL).add({ t: 'probe-' + Date.now(), from: 'cloud-check' });
+             probeId = add && add.id; w.ok('写入成功，_id=' + (probeId || '(未返回)')); }
+        catch(e){ w.bad(errText(e) + '（权限若为「仅创建者可写」，匿名用户也能写；只读则必失败）'); }
+      }
+
+      // 6 清理
+      var c = step('clean');
+      if(failed){ stop('clean'); }
+      else if(!probeId){ c.ok('无写入，跳过清理'); }
+      else { try{ await db.collection(COL).doc(probeId).remove(); c.ok('已删除测试记录'); }
+             catch(e){ c.bad(errText(e)); } }
+    } finally {
+      document.getElementById('run').disabled = false;
+      dump();
+    }
+  }
+
+  document.getElementById('run').addEventListener('click', run);
+  document.getElementById('clear').addEventListener('click', function(){
+    try{ localStorage.removeItem('cb_env_id'); }catch(e){}
+    document.getElementById('env').value = '';
+    hint('已清掉本地记忆的环境 ID。');
+  });
+  document.getElementById('env').value = CloudBase.envId() || '';
+})();
+</script>
+</body>
+</html>
