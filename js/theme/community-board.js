@@ -42,9 +42,13 @@
     sub.textContent = subBase;
     const holder = document.createElement("div");
     holder.className = "giscus";
+    const all = document.createElement("p");
+    all.style.cssText = "margin:10px 0 0;font-size:.8rem;color:var(--text-dim,#7a8595)";
+    all.innerHTML = '想看全部讨论（含各篇文章下的留言）：<a href="https://github.com/MedianiGray/MedianiGray.github.io/discussions" target="_blank" rel="noopener" style="text-decoration:underline">仓库 Discussions</a>';
     sec.appendChild(h);
     sec.appendChild(sub);
     sec.appendChild(holder);
+    sec.appendChild(all);
     feed.appendChild(sec);
 
     const s = document.createElement("script");
