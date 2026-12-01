@@ -63,7 +63,7 @@ jobs:
             fi
             rm -f data/backup/BACKUP-ERROR.txt
             rows=$(jq -r '[.data[]? | length] | add // 0' /tmp/payload.json)
-            echo "$(date -u +%F\ %T)  OK via=github-token 行数合计=$rows" >> data/backup/backup.log
+            echo "$(date -u +%F\ %T)  OK via=actions 行数合计=$rows" >> data/backup/backup.log
           else
             {
               echo "备份失败于 $(date -u +%F\ %T)Z"
