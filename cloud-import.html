@@ -85,6 +85,17 @@
 
   function setStatus(html){ document.getElementById('status').innerHTML = html; }
 
+  // 先探云端是否可用：不通就直接说出原因，免得点了导入只看到一句原始报错
+  (async function precheck(){
+    var ok = false;
+    try { ok = await CloudSB.health(); } catch (e) { ok = false; }
+    if (ok) return;
+    setStatus('<b style="color:#b45309">云开发鉴权未通，导入暂时跑不通。</b><br>' +
+      '原因：体验版套餐不允许把站点域名加进安全域名白名单，网关对 medianigray.github.io 返回 403。' +
+      '这条限制在套餐级别，不是配置写错。<br>' +
+      '文章评论已改走 GitHub Discussions，不受此影响；本页留到套餐支持自定义域名后再用。');
+  })();
+
   async function loadSeed(){
     var r = await fetch('/js/post-seed.json', { cache: 'no-store' });
     if (!r.ok) throw new Error('读不到 /js/post-seed.json（' + r.status + '）');

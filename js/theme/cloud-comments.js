@@ -103,13 +103,26 @@
       mapping: "pathname",
       strict: "0",
       "reactions-enabled": "1",
-      "emit-metadata": "0",
+      "emit-metadata": "1",
       "input-position": "top",
       theme: curTheme(),
       lang: "zh-CN",
     };
     Object.keys(attrs).forEach((k) => s.setAttribute("data-" + k, attrs[k]));
     holder.appendChild(s);
+
+    // 云端数据回流：giscus 把 discussion 的条数 postMessage 回来，
+    // 标题就从静态说明变成真实的「N 条评论」，读者一眼看到这里有没有人说过话。
+    const onMeta = (ev) => {
+      if (ev.origin !== "https://giscus.app") return;
+      const g = ev.data && ev.data.giscus;
+      if (!g || !("discussion" in g)) return;
+      const d = g.discussion;
+      if (!d) { sub.textContent = "还没有评论，说第一句 · 点表情即点赞"; return; }
+      const n = Number(d.totalCommentCount || 0);
+      sub.textContent = (n > 0 ? n + " 条评论" : "还没有评论，说第一句") + " · 点表情即点赞";
+    };
+    window.addEventListener("message", onMeta);
 
     // 站点明暗切换时把主题同步进 iframe，避免评论区与页面割裂
     const pushTheme = () => {

@@ -38,7 +38,8 @@
     h.textContent = "同频留言";
     const sub = document.createElement("div");
     sub.className = "cb-sub";
-    sub.textContent = "社区主功能在等后端恢复，这里先用一条公共讨论收话。用 GitHub 账号登录后可发言，未登录也能读。";
+    const subBase = "社区主功能在等后端恢复，这里先用一条公共讨论收话。用 GitHub 账号登录后可发言，未登录也能读。";
+    sub.textContent = subBase;
     const holder = document.createElement("div");
     holder.className = "giscus";
     sec.appendChild(h);
@@ -59,13 +60,24 @@
       term: GISCUS.term,
       strict: "0",
       "reactions-enabled": "1",
-      "emit-metadata": "0",
+      "emit-metadata": "1",
       "input-position": "top",
       theme: curTheme(),
       lang: "zh-CN",
     };
     Object.keys(attrs).forEach((k) => s.setAttribute("data-" + k, attrs[k]));
     holder.appendChild(s);
+
+    const onMeta = (ev) => {
+      if (ev.origin !== "https://giscus.app") return;
+      const g = ev.data && ev.data.giscus;
+      if (!g || !("discussion" in g)) return;
+      const d = g.discussion;
+      if (!d) { sub.textContent = "还没有留言，说第一句。" + subBase; return; }
+      const n = Number(d.totalCommentCount || 0);
+      sub.textContent = (n > 0 ? "这条公共讨论里已有 " + n + " 条留言。" : "还没有留言，说第一句。") + subBase;
+    };
+    window.addEventListener("message", onMeta);
 
     const pushTheme = () => {
       const f = document.querySelector(".cb-board iframe.giscus-frame");
