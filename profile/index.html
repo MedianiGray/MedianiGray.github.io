@@ -73,7 +73,7 @@ h1{font-size:1.05rem;color:var(--main);font-weight:600}
   function get(action, query) {
     return fetch(API + action + (query || "")).then((r) => r.json());
   }
-  function post(action, body) {
+  function apiPost(action, body) {
     return fetch(API + action, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -120,7 +120,7 @@ h1{font-size:1.05rem;color:var(--main);font-weight:600}
       del.textContent = "取消中…";
       let ok = false;
       try {
-        const d = await post("fav", { uid: uid(), id: post.id, dir: -1 });
+        const d = await apiPost("fav", { uid: uid(), id: post.id, dir: -1 });
         ok = !!(d && d.ok);
       } catch (e) { ok = false; }
       del.dataset.busy = "0";
