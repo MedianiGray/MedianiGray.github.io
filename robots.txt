@@ -1,7 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
-Disallow: /community/
 Disallow: /profile/
+Disallow: /cloud-check.html
+Disallow: /cloud-import.html
 
 Sitemap: https://medianigray.github.io/sitemap.xml
