@@ -1,20 +1,35 @@
-/* cloud-comments.js —— 文章页评论与点赞（腾讯云开发 CloudBase 版）
+/* cloud-comments.js —— 文章页评论（双驱动）
  *
- * 与 cloudbase-config.js 配套：环境 ID 留空、或匿名登录失败时，本模块**整段静默退出**，
- * 页面不出现评论区、不发请求、不抛异常。这是"可以弱但不能没有"的落地方式——
- * 能力先建好，等环境一填就活，而不是等环境齐了再开发。
+ * 默认走 giscus：评论存在本仓库的 GitHub Discussions 里，不需要服务器、不需要备案、
+ * 永久免费，也不受云开发套餐的域名白名单限制。访客用 GitHub 账号登录即可发言。
  *
- * 依赖两个集合（在云开发控制台「数据库」里建，权限设「所有用户可读，仅创建者可写」）：
- *   comments  { page, author, content, createdAt }
- *   likes     { _id, page, n }
+ * 备用走 cloudbase（腾讯云开发）：需要套餐支持「自定义安全域名」，
+ * 体验版会以 OperationDenied.FreePackageDenied 拒绝 medianigray.github.io。
+ * 切换方式：URL 加 ?comments=cloudbase / ?comments=giscus，或 localStorage 的 cb_comments。
  *
- * 页面用法（放 </head> 前，顺序不能反）：
- *   <script src="/js/cloudbase-config.js" defer></script>
+ * 页面用法（放 </head> 前）：
+ *   <script src="/js/cloudbase-config.js" defer></script>   // 仅 cloudbase 驱动需要
  *   <script src="/js/theme/cloud-comments.js" defer></script>
  */
 (() => {
   const PAGE_RE = /^\/posts\/[A-Za-z0-9]+(?:\.html)?$/;
   if (!PAGE_RE.test(location.pathname)) return;
+
+  // GitHub Discussions 映射（仓库页 Settings → Features 已开启 Discussions；
+  // giscus App 已安装到本仓库，权限：读取元数据 + 读写 discussions）
+  const GISCUS = {
+    repo: "MedianiGray/MedianiGray.github.io",
+    repoId: "R_kgDOTAWwfQ",
+    category: "Announcements",
+    categoryId: "53572197",
+  };
+  const DRIVER = (() => {
+    try {
+      const q = new URLSearchParams(location.search).get("comments");
+      if (q === "cloudbase" || q === "giscus") { localStorage.setItem("cb_comments", q); return q; }
+      return localStorage.getItem("cb_comments") || "giscus";
+    } catch (e) { return "giscus"; }
+  })();
 
   const pageKey = location.pathname.replace(/\.html$/, ".html");
   const CSS = `
@@ -44,6 +59,70 @@
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
   };
 
+  /* ---------- 驱动一：giscus（默认，免服务器） ---------- */
+  const curTheme = () => (document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
+
+  function bootGiscus() {
+    const art = document.querySelector("#post #article-container") || document.querySelector("#article-container");
+    if (!art || art.querySelector(".cloud-comments")) return;
+
+    const style = document.createElement("style");
+    style.textContent = `
+  .cloud-comments{margin:38px 0 8px}
+  .cloud-comments .cc-head{display:flex;align-items:baseline;gap:12px;font-size:1.1em;font-weight:600;color:var(--main-color,#689F89);margin-bottom:16px}
+  .cloud-comments .cc-head .cc-n{font-weight:400;font-size:.78em;color:var(--light-grey,#999)}
+  .giscus-frame{width:100%;border:0}
+    `;
+    document.head.appendChild(style);
+
+    const box = document.createElement("section");
+    box.className = "cloud-comments";
+    const head = document.createElement("div");
+    head.className = "cc-head";
+    head.appendChild(document.createTextNode("评论"));
+    const sub = document.createElement("span");
+    sub.className = "cc-n";
+    sub.textContent = "GitHub 账号登录后发言 · 未登录可读";
+    head.appendChild(sub);
+    box.appendChild(head);
+
+    const holder = document.createElement("div");
+    holder.className = "giscus";
+    box.appendChild(holder);
+    art.appendChild(box);
+
+    const s = document.createElement("script");
+    s.src = "https://giscus.app/client.js";
+    s.async = true;
+    s.crossOrigin = "anonymous";
+    const attrs = {
+      repo: GISCUS.repo,
+      "repo-id": GISCUS.repoId,
+      category: GISCUS.category,
+      "category-id": GISCUS.categoryId,
+      mapping: "pathname",
+      strict: "0",
+      "reactions-enabled": "1",
+      "emit-metadata": "0",
+      "input-position": "top",
+      theme: curTheme(),
+      lang: "zh-CN",
+    };
+    Object.keys(attrs).forEach((k) => s.setAttribute("data-" + k, attrs[k]));
+    holder.appendChild(s);
+
+    // 站点明暗切换时把主题同步进 iframe，避免评论区与页面割裂
+    const pushTheme = () => {
+      const f = document.querySelector("iframe.giscus-frame");
+      if (!f || !f.contentWindow) return;
+      try { f.contentWindow.postMessage({ giscus: { setConfig: { theme: curTheme() } } }, "https://giscus.app"); } catch (e) {}
+    };
+    try {
+      new MutationObserver(pushTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    } catch (e) {}
+  }
+
+  /* ---------- 驱动二：腾讯云开发 ---------- */
   async function boot() {
     if (!window.CloudBase) return;              // 配置入口没加载：静默
     let app;
@@ -166,9 +245,10 @@
     refresh();
   }
 
+  const start = () => { if (DRIVER === "cloudbase") boot(); else bootGiscus(); };
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", boot, { once: true });
+    document.addEventListener("DOMContentLoaded", start, { once: true });
   } else {
-    boot();
+    start();
   }
 })();
