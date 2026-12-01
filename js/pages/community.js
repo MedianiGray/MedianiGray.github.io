@@ -146,9 +146,17 @@
         我的回复: "你还没有回复过帖子。",
         我收藏的: "你还没有收藏帖子。",
       };
-      listEl.appendChild(el("div", "empty-state", currentQuery
+      const box = el("div", "empty-state", currentQuery
         ? "没有找到包含「" + currentQuery + "」的帖子。"
-        : (tips[currentView] || "这里还没有内容。")));
+        : (tips[currentView] || "这里还没有内容。"));
+      // 收藏已经在云端存着，给它一个固定入口，别只藏在 localStorage 里
+      if (currentView === "我收藏的" && !currentQuery) {
+        const a = el("a", "empty-link", "打开「我的收藏」页 →");
+        a.href = "/profile/";
+        box.appendChild(document.createElement("br"));
+        box.appendChild(a);
+      }
+      listEl.appendChild(box);
       return;
     }
     list.forEach((p) => listEl.appendChild(postCard(p)));
