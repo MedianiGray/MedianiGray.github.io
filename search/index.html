@@ -85,6 +85,17 @@
   .recent .clr { background:none; border:0; color:var(--mute); font-size:11.5px; cursor:pointer; text-decoration:underline; }
   .count { margin-left:auto; font-size:12.5px; color:var(--mute); }
 
+  .cbox { margin-top:34px; }
+  .cbox[hidden] { display:none; }
+  .cbox .hd { font-size:11.5px; color:var(--mute); letter-spacing:.1em; margin-bottom:10px; }
+  .cbox .hd a { color:var(--gold); text-decoration:none; }
+  ul.clist { list-style:none; margin:0; padding:0; }
+  li.crow { border-left:2px solid rgba(201,168,106,.35); background:var(--panel); border-radius:8px; padding:12px 16px; margin-bottom:8px; }
+  li.crow a { display:block; text-decoration:none; color:inherit; }
+  li.crow .who { font-size:12px; color:var(--mute); margin-bottom:5px; }
+  li.crow .tx { font-size:14px; color:#b9c1cd; line-height:1.7; }
+  li.crow .tx mark { background:rgba(201,168,106,.22); color:#f3ead3; padding:0 2px; border-radius:3px; }
+
   ul.results { list-style:none; margin:26px 0 0; padding:0; }
   li.hit {
     padding:20px 20px 18px; border:1px solid var(--line-soft); border-radius:12px;
@@ -141,6 +152,8 @@
   <div id="stage">
     <div class="state" id="loading">正在读索引…</div>
   </div>
+
+  <div id="cbox" class="cbox" hidden></div>
 
   <footer>
     <a href="/">← 回思想</a>
@@ -306,9 +319,52 @@
     return (from > 0 ? '…' : '') + out + (from + 118 < raw.length ? '…' : '');
   }
 
+  // 社区帖也进搜索结果：文章是静态的，社区是活的，两边别再各搜各的
+  var SITE_API = 'https://class-cloud-d0gpmd6vg58eab7aa-1533844902.ap-shanghai.app.tcloudbase.com/site';
+  var cSeq = 0, cTimer = null;
+  function cWhen(ts) {
+    var t = Number(ts) || 0;
+    if (!t) { return ''; }
+    var d = new Date(t * 1000), now = Date.now() / 1000;
+    var diff = now - t;
+    if (diff < 3600) { return Math.max(1, Math.floor(diff / 60)) + ' 分钟前'; }
+    if (diff < 86400) { return Math.floor(diff / 3600) + ' 小时前'; }
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日';
+  }
+
+  function cSearch(q) {
+    var box = document.getElementById('cbox');
+    if (!box) { return; }
+    clearTimeout(cTimer);
+    if (!q || q.length < 2) { box.hidden = true; box.innerHTML = ''; return; }
+    var seq = ++cSeq;
+    cTimer = setTimeout(function () {
+      fetch(SITE_API + '?action=cSearch&kw=' + encodeURIComponent(q))
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (seq !== cSeq) { return; }
+          var list = (d && d.list) || [];
+          if (!list.length) { box.hidden = true; box.innerHTML = ''; return; }
+          var head = '<div class="hd">社区里 ' + list.length + ' 条提到「' + esc(q) + '」 · <a href="/community/">去社区</a></div>';
+          var ul = '<ul class="clist">';
+          list.forEach(function (it) {
+            ul += '<li class="crow"><a href="/community/">' +
+              '<div class="who">' + esc(it.name) + '<span style="opacity:.5;margin:0 6px">·</span>' +
+              esc(it.mood) + '<span style="opacity:.5;margin:0 6px">·</span>' + esc(cWhen(it.ts)) + '</div>' +
+              '<div class="tx">' + esc(it.text) + '</div></a></li>';
+          });
+          ul += '</ul>';
+          box.innerHTML = head + ul;
+          box.hidden = false;
+        })
+        .catch(function () { if (seq === cSeq) { box.hidden = true; box.innerHTML = ''; } });
+    }, 260);
+  }
+
   function run() {
     var q = input.value.trim();
     var terms = q ? norm(q).split(/\s+/) : [];
+    cSearch(q);
 
     var pool = docs.filter(function (d) {
       if (activeCat && (d.categories || []).indexOf(activeCat) < 0) { return false; }
