@@ -454,6 +454,11 @@
         currentView = name;
       }
       render();
+      // 「热门 / 关注 / 我的回复 / 我收藏的」同样不能只看首屏 20 条
+      if (currentView !== "最新") {
+        clearTimeout(searchFillTimer);
+        searchFillTimer = setTimeout(fillForSearch, 200);
+      }
     };
     window.switchMoodFilter = function (node, mood) {
       window.switchNav(node, mood);
