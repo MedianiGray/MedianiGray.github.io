@@ -125,6 +125,24 @@
     btn.style.display = show ? "" : "none";
   }
 
+  let searchFillTimer = null;
+  let fillBusy = false;
+
+  // 搜索时把帖子补到 120 条上限：每次 20 条，最多 6 次请求，到无更多即停
+  async function fillForSearch() {
+    if (fillBusy) return;
+    fillBusy = true;
+    try {
+      let guard = 0;
+      while (hasMore && posts.length < 120 && guard++ < 8) {
+        await loadPosts(true);
+      }
+    } catch (e) {
+    } finally {
+      fillBusy = false;
+    }
+  }
+
   // ---------- 视图过滤 ----------
   function viewPosts() {
     let list = posts.slice();
@@ -443,6 +461,10 @@
     window.applySearch = function (v) {
       currentQuery = (v || "").trim();
       render();
+      if (!currentQuery) return;
+      // 搜索不能只搜已加载的那 20 条：边搜边把后面的补齐，补到 120 条或到底为止
+      clearTimeout(searchFillTimer);
+      searchFillTimer = setTimeout(fillForSearch, 320);
     };
     window.selectMood = function (node) {
       document.querySelectorAll(".composer .mood").forEach((m) => m.classList.remove("active"));
