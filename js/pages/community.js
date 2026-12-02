@@ -194,6 +194,16 @@
       return;
     }
     list.forEach((p) => listEl.appendChild(postCard(p)));
+    // 收藏不只这一屏：有收藏时把「收藏页」摆到列表底下，别让人以为就这些
+    if (currentView === "我收藏的" && !currentQuery) {
+      const a = el("a", "empty-link", "在收藏页看全部 " + list.length + " 条 →");
+      a.href = "/profile/";
+      const wrap = el("div", "empty-state");
+      wrap.style.borderStyle = "none";
+      wrap.style.paddingTop = "6px";
+      wrap.appendChild(a);
+      listEl.appendChild(wrap);
+    }
     syncMoreBtn();
   }
 
