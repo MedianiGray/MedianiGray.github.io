@@ -325,8 +325,8 @@
   function cWhen(ts) {
     var t = Number(ts) || 0;
     if (!t) { return ''; }
-    var d = new Date(t * 1000), now = Date.now() / 1000;
-    var diff = now - t;
+    var d = new Date(t);   // 社区 ts 是毫秒，别当秒用
+    var diff = (Date.now() - t) / 1000;
     if (diff < 3600) { return Math.max(1, Math.floor(diff / 60)) + ' 分钟前'; }
     if (diff < 86400) { return Math.floor(diff / 3600) + ' 小时前'; }
     return (d.getMonth() + 1) + '月' + d.getDate() + '日';
