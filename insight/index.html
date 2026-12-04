@@ -590,7 +590,7 @@ CATEGORIES.forEach((cat, ci) => {
     // 在类别节点周围的球面上分布
     const phi = Math.acos(-1 + (2*ni)/detailCount);
     const theta = Math.sqrt(detailCount*Math.PI)*phi;
-    const r = 3.2;
+    const r = 4.8;   // 原本 3.2，标签会互相压住；拉开让每个节点名读得出来
     const offset = new THREE.Vector3(
       r*Math.cos(theta)*Math.sin(phi),
       r*Math.cos(phi)*0.7,
