@@ -93,7 +93,7 @@
   .detail-meta strong{color:#64748b;font-weight:500;}
 
   /* ===== 中心标签 ===== */
-  .center-label{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:4;
+  .center-label{position:fixed;top:calc(50% + 86px);left:50%;transform:translate(-50%,-50%);z-index:4;
     pointer-events:none;text-align:center;opacity:0;transition:opacity 0.8s ease 0.6s;
     padding:8px 18px;border-radius:24px;background:rgba(3,3,8,0.62);
     box-shadow:0 0 0 1px rgba(252,211,77,0.12),0 8px 28px rgba(0,0,0,0.5);}
@@ -568,6 +568,7 @@ CATEGORIES.forEach((cat, ci) => {
   labelDiv.style.borderLeftColor = cat.color;
   labelDiv.style.color = cat.color;
   labelDiv.innerHTML = `${cat.name}<span class="count">${cat.nodes.length}</span>`;
+  labelDiv.classList.add('visible');   // 默认 opacity:0，不加这句类别球就没有名字
   const label = new CSS2DObject(labelDiv);
   label.position.set(0, 1.6, 0);
   catMesh.add(label);
