@@ -23,6 +23,7 @@
 - [关于作者](https://medianigray.github.io/about/)
 - [归档](https://medianigray.github.io/archives/)
 - [标签](https://medianigray.github.io/tags/)
+- [信息星图](https://medianigray.github.io/insight/)
 - [知识](https://medianigray.github.io/knowledge/)
 - [空间](https://medianigray.github.io/space/)
 - [工具箱](https://medianigray.github.io/tools/)
