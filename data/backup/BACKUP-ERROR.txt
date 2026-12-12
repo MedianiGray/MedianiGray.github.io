@@ -1,7 +1,7 @@
-备份失败于 2026-12-11 08:38:07Z
+备份失败于 2026-12-12 08:55:02Z
 HTTP 状态：400
 curl 信息：
-接口响应：{"code":"FUNCTIONS_INVOCATION_FAILED","message":"Function is Unavailable, AvailableStatus = InsufficientBalance. (305a9f02-f53e-11f1-8e10-525400229959). For more information, please refer to https://docs.cloudbase.net/error-code/service/FUNCTIONS_INVOCATION_FAILED","requestId":"b07d841f-97a6-47d3-a9de-25bac2462529"}
+接口响应：{"code":"FUNCTIONS_INVOCATION_FAILED","message":"Function is Unavailable, AvailableStatus = InsufficientBalance. (b7a666b4-f609-11f1-9efc-5254008b6653). For more information, please refer to https://docs.cloudbase.net/error-code/service/FUNCTIONS_INVOCATION_FAILED","requestId":"7c18f121-1e08-4ada-b240-bc922708ae0c"}
 
 排查顺序：
   1. 若 why=gh-http-XXX：云端用 Actions token 回查 GitHub 时报了这个状态码
