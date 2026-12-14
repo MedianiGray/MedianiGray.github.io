@@ -144,6 +144,31 @@ footer a:hover { color: var(--gold); }
 }
 .note b { color: var(--ink); font-weight: 600; }
 
+/* ---------- 总账 ----------
+   索引页顶部一行，由数据现场算：多少项、多少现在真能打开。
+   看目录的人先要知道这一册有多少货，而不是先看排版。 */
+.tally {
+  margin: 22px 0 0;
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--mute);
+  letter-spacing: 0.08em;
+}
+.tally b { color: var(--ink); font-weight: 600; }
+.tally b.gold { color: var(--gold); }
+
+/* ---------- 仓库事实 --------------
+   语言、许可、最近推送：都能去 GitHub 核对的那几项。
+   放在页面尾部，是让人核，不是拿来做装饰。 */
+.repo-meta {
+  margin: 26px 0 0;
+  font-size: 11.5px;
+  color: var(--mute);
+  letter-spacing: 0.05em;
+}
+
 @media (max-width: 760px) {
   h1 { font-size: 30px; }
   .hero { padding: 34px 0 6px; }
