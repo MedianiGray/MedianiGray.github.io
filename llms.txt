@@ -27,6 +27,7 @@
 - [知识](https://medianigray.github.io/knowledge/)
 - [空间](https://medianigray.github.io/space/)
 - [工具箱](https://medianigray.github.io/tools/)
+- [载体 · 十三个做出来的东西](https://medianigray.github.io/works/)
 - [元门户](https://medianigray.github.io/home/)
 - [站点地图页](https://medianigray.github.io/map/)
 - [统计](https://medianigray.github.io/stats/)

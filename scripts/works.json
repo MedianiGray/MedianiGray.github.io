@@ -1,0 +1,581 @@
+{
+  "site": "https://medianigray.github.io",
+  "github": "https://github.com/MedianiGray",
+  "updated": "2026-12-14",
+  "groups": {
+    "given": {
+      "cn": "给别人用的",
+      "en": "GIVEN TO OTHERS"
+    },
+    "hands": {
+      "cn": "能自己动手的",
+      "en": "HANDS-ON"
+    },
+    "building": {
+      "cn": "还在造的",
+      "en": "STILL BUILDING"
+    },
+    "old": {
+      "cn": "旧门",
+      "en": "OLD DOOR"
+    }
+  },
+  "items": [
+    {
+      "slug": "lingdu",
+      "no": "01",
+      "group": "given",
+      "state": "live",
+      "stateText": "在线 · 能做题",
+      "name": "灵度工坊",
+      "en": "LINGDU",
+      "htmlTitle": "灵度工坊 · 题库索引与统一做题模型",
+      "desc": "五例共 3060 题，按题型抽卷、答完自动切题，答案以原始文档为准；另有期末冲刺。只收元数据与结构统计，不含原题。",
+      "one": "题库索引与统一做题模型。只收元数据与结构统计，不含原题。",
+      "facts": [
+        {
+          "k": "是什么",
+          "v": "把五套题库的题按结构统一起来，做题时按题型抽卷，答完自动切下一题。"
+        },
+        {
+          "k": "现在到哪",
+          "v": "五例共 3060 题在线：HCIA-AI、云赛道、基础软件、网络赛道、我的上传。另有期末冲刺（Linux / Python / 华为路由与交换）。"
+        },
+        {
+          "k": "怎么用",
+          "v": "浏览器直接打开，不用装。答案以原始文档为准，本站不存原题。"
+        }
+      ],
+      "body": [
+        "为什么只收元数据？因为原题有出处。抄一遍就失真，还容易和版权、教学口径打架。所以它保存的是「题在哪、属于哪一类、结构如何」，做题时按结构抽，答案回原文核对。这样题库能长，又不会长歪。",
+        "名字取「灵度工坊」，不叫「平台」。平台暗示规模和用户，工坊只服务一个具体的进度：你现在刷到哪一套，下一题该是什么。"
+      ],
+      "acts": [
+        {
+          "label": "打开灵度工坊",
+          "href": "https://medianigray.github.io/lingdu/",
+          "i": "ONLINE"
+        },
+        {
+          "label": "看仓库",
+          "href": "https://github.com/MedianiGray/lingdu",
+          "i": "GITHUB",
+          "quiet": true
+        }
+      ]
+    },
+    {
+      "slug": "class-cloud-2502",
+      "no": "02",
+      "group": "given",
+      "state": "live",
+      "stateText": "在线 · 能打开",
+      "name": "班级云库",
+      "en": "CLASS CLOUD 2502",
+      "htmlTitle": "班级云库 · 网络工程技术（本）2502班",
+      "desc": "2502 班的班级云库与学校入口索引。定位是「班里的每一件事都有一条路」，资料只是最初卖点。",
+      "one": "网络工程技术（本）2502 班的班级云库与学校入口索引。",
+      "facts": [
+        {
+          "k": "是什么",
+          "v": "把班级会遇到的事收在一处：常用系统入口、材料要求、通知去向、办事路径。"
+        },
+        {
+          "k": "现在到哪",
+          "v": "在线可打开。服务骨架先立住，真实条目按需要逐步落，不预先堆满。"
+        },
+        {
+          "k": "怎么用",
+          "v": "打开就是入口索引，按事务分类点进去。需要真人办的，页面会告诉你去哪找谁。"
+        }
+      ],
+      "body": [
+        "它的定位不是「资料站」。资料只是最初卖点，真正的目的是：班里会遇到的事，这里都能找到一条路。所以取舍看的是可达性、效率、陪伴、展示四档，而不是「看起来丰富」。",
+        "它也刻意不催素材。需要外部信息的模块，条件不齐就先挂起，不主动向班委要名单、要条目。协助不包办——真人班委与官方渠道才是终点，这里只把路铺平。"
+      ],
+      "acts": [
+        {
+          "label": "打开班级云库",
+          "href": "https://medianigray.github.io/class-cloud-2502/",
+          "i": "ONLINE"
+        },
+        {
+          "label": "看仓库",
+          "href": "https://github.com/MedianiGray/class-cloud-2502",
+          "i": "GITHUB",
+          "quiet": true
+        }
+      ]
+    },
+    {
+      "slug": "class-console",
+      "no": "03",
+      "group": "given",
+      "state": "doc",
+      "stateText": "说明页 · 本地跑",
+      "name": "班级操作台",
+      "en": "CLASS CONSOLE",
+      "htmlTitle": "班级操作台 · 材料收集与留痕",
+      "desc": "离线优先的本地桌面工作台：学生交材料、班委收档审核催交、教师看进度收证据包，数据留在本机。",
+      "one": "离线优先的本地桌面材料收集、审核归档与留痕工作台。",
+      "facts": [
+        {
+          "k": "是什么",
+          "v": "一条材料链：学生提交 → 班委收档、审核、催交 → 教师看进度、收证据包。"
+        },
+        {
+          "k": "现在到哪",
+          "v": "在线提供说明与入口；本体是本地桌面程序，需要在本机运行。"
+        },
+        {
+          "k": "怎么用",
+          "v": "点一项服务直接进入办理，全程留痕；数据不出本机。"
+        }
+      ],
+      "body": [
+        "材料这件事最怕两件：丢，和对不上账。所以它离线优先、数据不出本机，每一步留痕。谁交了什么、谁还没交、哪份被退回，翻记录就能答，不用翻三个月聊天记录。",
+        "不追求「云」。云意味着要账号、要运维、要合规；一个班真正需要的只有三件事——东西在，能查，不丢。"
+      ],
+      "acts": [
+        {
+          "label": "打开说明页",
+          "href": "https://medianigray.github.io/class-console/",
+          "i": "ONLINE"
+        },
+        {
+          "label": "看仓库",
+          "href": "https://github.com/MedianiGray/class-console",
+          "i": "GITHUB",
+          "quiet": true
+        }
+      ]
+    },
+    {
+      "slug": "plant-factory-inspection-demo",
+      "no": "04",
+      "group": "given",
+      "state": "live",
+      "stateText": "在线 · 能点完",
+      "name": "植物工厂巡检",
+      "en": "PLANT FACTORY",
+      "htmlTitle": "数智植物工厂 · 固定监测＋移动复核巡检",
+      "desc": "可操作的三维巡检演示：固定监测告警、派单、导航、到点拍照、记录生成、人工确认，六步能自己点完。",
+      "one": "数智植物工厂「固定监测 + 移动复核」智能巡检的可操作演示。",
+      "facts": [
+        {
+          "k": "是什么",
+          "v": "把「机器发现异常」和「人到场复核」接成一条链，而不是两套互不相认的系统。"
+        },
+        {
+          "k": "现在到哪",
+          "v": "单文件网页，离线可跑，六步全部点得完：告警 → 派单 → 导航 → 拍照 → 记录 → 确认。"
+        },
+        {
+          "k": "怎么用",
+          "v": "浏览器打开即可操作；底栏两块面板，一块给证据出处，一块给模式与实测。"
+        }
+      ],
+      "body": [
+        "巡检的老问题是：监测看到了，人没去；人去了，证据没留。这个演示把两段接起来——机器报异常，人必须到场，到场必须留证，留证必须能被复核。",
+        "底栏的两块面板是刻意分开的：左边官方资料给证据出处，右边汇报材料给模式与实测数据。一块用来答辩，一块用来干活，混在一起两头都不成立。"
+      ],
+      "acts": [
+        {
+          "label": "打开演示",
+          "href": "https://medianigray.github.io/plant-factory-inspection-demo/",
+          "i": "ONLINE"
+        },
+        {
+          "label": "看仓库",
+          "href": "https://github.com/MedianiGray/plant-factory-inspection-demo",
+          "i": "GITHUB",
+          "quiet": true
+        }
+      ]
+    },
+    {
+      "slug": "heir-agent-site",
+      "no": "05",
+      "group": "given",
+      "state": "live",
+      "stateText": "在线 · 能读",
+      "name": "继承者 · 交接文档",
+      "en": "HEIRAGENT DOCS",
+      "htmlTitle": "继承者 HeirAgent · 岗位交接文档",
+      "desc": "让一个岗位的经验不随人走：五层架构、岗位模型、交接手册、验收包与部署方案。由主仓库 Markdown 生成。",
+      "one": "继承者 HeirAgent 的在线文档：让一个岗位的经验不随人走。",
+      "facts": [
+        {
+          "k": "是什么",
+          "v": "一套可验收的交接方法：五层架构、岗位模型、交接手册、验收包、部署方案。"
+        },
+        {
+          "k": "现在到哪",
+          "v": "已成文并在线可读，由主仓库 Markdown 生成，随主仓库更新。"
+        },
+        {
+          "k": "怎么用",
+          "v": "按侧栏顺序读；要落地就照部署方案走。"
+        }
+      ],
+      "body": [
+        "组织里最贵的东西不是设备，是一个人走掉时带走的那部分经验。这份文档要回答的是：怎么把「他会」变成「岗位会」——不是留一份笔记，而是留一套能被验收的交接包。",
+        "文档先行，骨架在后。架构没想清楚就写代码，写出来一定返工；所以先把五层讲透，再去动工程。"
+      ],
+      "acts": [
+        {
+          "label": "打开文档",
+          "href": "https://medianigray.github.io/heir-agent-site/",
+          "i": "ONLINE"
+        },
+        {
+          "label": "看仓库",
+          "href": "https://github.com/MedianiGray/heir-agent-site",
+          "i": "GITHUB",
+          "quiet": true
+        },
+        {
+          "label": "看骨架",
+          "href": "/works/heir-agent/",
+          "i": "→",
+          "quiet": true
+        }
+      ]
+    },
+    {
+      "slug": "paly",
+      "no": "06",
+      "group": "hands",
+      "state": "live",
+      "stateText": "在线 · 能玩",
+      "name": "paly",
+      "en": "GODLIKE FUN ZONE",
+      "htmlTitle": "paly · 四十二条纯前端作品",
+      "desc": "四档分类、四十二条纯前端作品：小游戏排在最前，往后是浏览器栅格化、垃圾回收、事件循环、三方合并、WordPress 钩子契约这些真机制拆成的残局。",
+      "one": "四十二条纯前端作品，分四档。点开就能玩，不装任何东西。",
+      "facts": [
+        {
+          "k": "是什么",
+          "v": "四档分类的纯前端作品集：小游戏在最前，机制残局在后。"
+        },
+        {
+          "k": "现在到哪",
+          "v": "在线，四十二条全部可点开。"
+        },
+        {
+          "k": "怎么用",
+          "v": "从最前面的小游戏开始；想拆机制就往后面的残局走。无需安装。"
+        }
+      ],
+      "body": [
+        "第一层是娱乐，但不止娱乐。前面是顺手的小游戏，后面那些「残局」把浏览器栅格化、垃圾回收、事件循环、三方合并、WordPress 钩子契约拆开，让机制自己说话。",
+        "名字即承诺：说好玩，就得好玩；说拆机制，就得真拆。不拿「学习」当不好玩的借口。"
+      ],
+      "acts": [
+        {
+          "label": "打开 paly",
+          "href": "https://medianigray.github.io/paly/",
+          "i": "ONLINE"
+        },
+        {
+          "label": "看仓库",
+          "href": "https://github.com/MedianiGray/paly",
+          "i": "GITHUB",
+          "quiet": true
+        }
+      ]
+    },
+    {
+      "slug": "stillframe",
+      "no": "07",
+      "group": "hands",
+      "state": "doc",
+      "stateText": "说明页 · 本地跑",
+      "name": "定格 Stillframe",
+      "en": "STILLFRAME",
+      "htmlTitle": "定格 Stillframe · 跨平台屏幕捕捉工具箱",
+      "desc": "区域截图、滚动长图、录屏、取字、译屏、标注与贴图，一套界面跑浏览器、桌面与 Android；界面规格对照 QQ 9.9.38。",
+      "one": "跨平台屏幕捕捉工具箱：区域截图、滚动长图、录屏、取字、译屏、标注与贴图。",
+      "facts": [
+        {
+          "k": "是什么",
+          "v": "七件事收在一个界面里：截图、长图、录屏、OCR 取字、译屏、标注、钉屏。"
+        },
+        {
+          "k": "现在到哪",
+          "v": "一套界面覆盖浏览器、桌面与 Android；线上为项目说明与入口，工具本体在本地运行。"
+        },
+        {
+          "k": "怎么用",
+          "v": "桌面端为主；界面规格对照 QQ 9.9.38，熟悉感直接可用。"
+        }
+      ],
+      "body": [
+        "做它是因为「截个图发给别人」这件小事，在大多数工具里被拆成七八个步骤。定格的想法是：一次操作拿到你要的那块，长图、取字、翻译、钉屏都在同一个地方。",
+        "界面规格刻意对照 QQ，不是为了像，是因为班委、老师、同学都熟那套手感。零学习成本比新设计值钱。"
+      ],
+      "acts": [
+        {
+          "label": "打开说明页",
+          "href": "https://medianigray.github.io/stillframe/",
+          "i": "ONLINE"
+        },
+        {
+          "label": "看仓库",
+          "href": "https://github.com/MedianiGray/stillframe",
+          "i": "GITHUB",
+          "quiet": true
+        }
+      ]
+    },
+    {
+      "slug": "harmonyos-notes",
+      "no": "08",
+      "group": "hands",
+      "state": "live",
+      "stateText": "在线 · 能读",
+      "name": "鸿蒙四课笔记",
+      "en": "HARMONYOS NOTES",
+      "htmlTitle": "鸿蒙学习记录 · 从零到上架",
+      "desc": "从零到上架的鸿蒙应用开发笔记：环境、ArkUI、Navigation、持久化与网络、服务卡片与打包，附可直接落地的 ArkTS 源码。",
+      "one": "鸿蒙应用开发四课笔记与 ArkTS 源码，按「从零到上架」的顺序排。",
+      "facts": [
+        {
+          "k": "是什么",
+          "v": "四课走通一条路：环境搭建、ArkUI、Navigation、持久化与网络、服务卡片、打包上架。"
+        },
+        {
+          "k": "现在到哪",
+          "v": "在线可读，附 ArkTS 源码，可直接拿来跑。"
+        },
+        {
+          "k": "怎么用",
+          "v": "按顺序读；要上手就直接抄源码再改。"
+        }
+      ],
+      "body": [
+        "写它的原因很朴素：鸿蒙的资料散，版本换得快，学一次要翻十几个地方。所以把走通过的那一条路记下来，按「从零到上架」排，不按官方目录排。",
+        "笔记里的代码都是跑通过的，不是抄文档。跑不通的地方如实标出来，不装作会。"
+      ],
+      "acts": [
+        {
+          "label": "打开笔记",
+          "href": "https://medianigray.github.io/harmonyos-notes/",
+          "i": "ONLINE"
+        },
+        {
+          "label": "看仓库",
+          "href": "https://github.com/MedianiGray/harmonyos-notes",
+          "i": "GITHUB",
+          "quiet": true
+        }
+      ]
+    },
+    {
+      "slug": "python-path-basics",
+      "no": "09",
+      "group": "hands",
+      "state": "live",
+      "stateText": "在线 · 能看",
+      "name": "Python 路径三概念",
+      "en": "PATH BASICS",
+      "htmlTitle": "Python 路径三概念 · 硬编码 / 绝对 / 相对 / pathlib",
+      "desc": "Python 路径三概念的对照演示：硬编码、绝对路径、相对路径、pathlib，另配两页可直接投屏的课件。",
+      "one": "硬编码、绝对路径、相对路径、pathlib 的对照演示，另配两页可投屏课件。",
+      "facts": [
+        {
+          "k": "是什么",
+          "v": "把「路径怎么写才对」摊开讲：反例、边界、改法，一个页面里对照。"
+        },
+        {
+          "k": "现在到哪",
+          "v": "在线，演示与课件都能直接投屏。"
+        },
+        {
+          "k": "怎么用",
+          "v": "先看反例怎么炸，再看四种写法各自的边界，最后换成 pathlib。"
+        }
+      ],
+      "body": [
+        "机房那批脚本一开始只有一条要求：别把路径写死。这个演示就是把那条要求摊开——硬编码会怎么炸，绝对路径为什么也不够，相对路径的边界在哪，pathlib 怎么把这件事收住。",
+        "两页课件是给上课用的，不是给自学用的。一页讲错，一页讲改，讲完就让人上手改自己的脚本。"
+      ],
+      "acts": [
+        {
+          "label": "打开演示",
+          "href": "https://medianigray.github.io/python-path-basics/",
+          "i": "ONLINE"
+        },
+        {
+          "label": "看仓库",
+          "href": "https://github.com/MedianiGray/python-path-basics",
+          "i": "GITHUB",
+          "quiet": true
+        }
+      ]
+    },
+    {
+      "slug": "daometa",
+      "no": "10",
+      "group": "building",
+      "state": "build",
+      "stateText": "说明页 · 在造",
+      "name": "大道元灵 DaoMeta",
+      "en": "DAOMETA",
+      "htmlTitle": "大道元灵 DaoMeta · 从裸机到统一语义层",
+      "desc": "从裸机启动到统一语义层的自反式底层系统。RV64GC 机器模式、零运行时依赖，已在 QEMU virt 全量复验。",
+      "one": "从裸机启动到统一语义层的自反式底层系统。",
+      "facts": [
+        {
+          "k": "是什么",
+          "v": "一个不用操作系统的底层系统：从机器模式起步，向上只做语义翻译，不做篡改。"
+        },
+        {
+          "k": "现在到哪",
+          "v": "P0-1 阶段（boot & HAL）；RV64GC 机器模式、零运行时依赖，已在 QEMU virt 全量复验。"
+        },
+        {
+          "k": "怎么用",
+          "v": "目前是代码与说明，需要自己构建；还没有能直接点开的成品。"
+        }
+      ],
+      "body": [
+        "它想解决的是一个很旧的问题：每一层都在替下一层做决定，最后没人知道最初的语义去哪了。DaoMeta 的做法是把语义收到最底下，一层一层往上只做翻译，不做篡改。",
+        "名字里的「元」是元语言的元，不是玄。自反的意思是这套系统能描述自己——它既是实现，也是这份实现的说明书。现在只走到 P0-1，离说成还远。"
+      ],
+      "acts": [
+        {
+          "label": "打开说明页",
+          "href": "https://medianigray.github.io/daometa/",
+          "i": "ONLINE"
+        },
+        {
+          "label": "看仓库",
+          "href": "https://github.com/MedianiGray/daometa",
+          "i": "GITHUB",
+          "quiet": true
+        }
+      ],
+      "note": "<b>分寸。</b>这一页写的是这个仓库自己走到了哪，不是整体系的完成度。体系层面的东西另说，别在这儿混着读。"
+    },
+    {
+      "slug": "heir-agent",
+      "no": "11",
+      "group": "building",
+      "state": "code",
+      "stateText": "代码 · 私有",
+      "name": "继承者 · 工作区骨架",
+      "en": "HEIRAGENT CORE",
+      "htmlTitle": "继承者 HeirAgent · 可部署工作区骨架",
+      "desc": "岗位能力传承智能体的可部署骨架，基于 OpenClaw。私有仓库；配套文档已公开，骨架还在收。",
+      "one": "岗位能力传承智能体的可部署工作区骨架，基于 OpenClaw。",
+      "facts": [
+        {
+          "k": "是什么",
+          "v": "把「岗位怎么被交接」做成能跑的东西：目录、权限、流程、验收四样齐备。"
+        },
+        {
+          "k": "现在到哪",
+          "v": "私有仓库，骨架还在收；配套文档已先行并公开。"
+        },
+        {
+          "k": "怎么用",
+          "v": "暂无可直接使用的入口。要理解它，先读公开的交接文档。"
+        }
+      ],
+      "body": [
+        "这是「继承者 · 交接文档」的骨头。文档讲清楚岗位要怎么被交接，骨架负责让它真能跑起来——目录、权限、流程、验收，一样都不能少。",
+        "之所以分成两个仓库，是因为文档该被公开读，骨架还不该被公开用。想清楚了再开门。"
+      ],
+      "acts": [
+        {
+          "label": "读交接文档",
+          "href": "/works/heir-agent-site/",
+          "i": "→"
+        },
+        {
+          "label": "读线上文档",
+          "href": "https://medianigray.github.io/heir-agent-site/",
+          "i": "ONLINE",
+          "quiet": true
+        }
+      ],
+      "note": "<b>状态。</b>仓库为私有，暂无公开入口。此处不提供仓库链接，因为点了也进不去。"
+    },
+    {
+      "slug": "tailspin-toys",
+      "no": "12",
+      "group": "building",
+      "state": "code",
+      "stateText": "代码 · 私有",
+      "name": "tailspin-toys",
+      "en": "TAILSPIN",
+      "htmlTitle": "tailspin-toys · TypeScript 工程（私有）",
+      "desc": "TypeScript 工程，仓库未公开，暂无线上页面。留一页是因为它还在造。",
+      "one": "TypeScript 工程，仓库私有，暂无线上页。",
+      "facts": [
+        {
+          "k": "是什么",
+          "v": "一个 TypeScript 工程，MIT 许可。"
+        },
+        {
+          "k": "现在到哪",
+          "v": "仓库未公开，没有部署，没有对外入口。"
+        },
+        {
+          "k": "怎么用",
+          "v": "暂无。等它能见人时，这页会被重写。"
+        }
+      ],
+      "body": [
+        "这一页现在只有一件事能确定：仓库存在，还在造。它是私有的，没有部署，也没有对外入口。留一页，是因为删掉就等于假装它不存在。",
+        "等它能见人的时候，这里会有真东西。"
+      ],
+      "acts": [],
+      "note": "<b>暂无入口。</b>仓库私有且未部署，因此不提供链接。"
+    },
+    {
+      "slug": "tiku-hub",
+      "no": "13",
+      "group": "old",
+      "state": "old",
+      "stateText": "已迁 · 指向灵度",
+      "name": "tiku-hub",
+      "en": "OLD DOOR",
+      "htmlTitle": "tiku-hub · 旧地址，已指向灵度",
+      "desc": "题库站的旧地址，现在只做跳转，指向灵度正式站。旧书签还有人用，所以不退场。",
+      "one": "题库站的旧地址，现在指向灵度。",
+      "facts": [
+        {
+          "k": "是什么",
+          "v": "一块路牌：访问它，会把你带到灵度正式站。"
+        },
+        {
+          "k": "现在到哪",
+          "v": "只剩跳转页，内容已全部迁走。"
+        },
+        {
+          "k": "怎么用",
+          "v": "不用特意来。旧书签、旧二维码会自己把你送到对的地方。"
+        }
+      ],
+      "body": [
+        "站改名字、换结构的时候，最难处理的不是新页面，是旧链接。旧书签、旧二维码、别人发过的截图，都还指着老地址。",
+        "所以这扇门不拆，钉一块路牌。多留一个仓库，比让一群人点进 404 便宜。"
+      ],
+      "acts": [
+        {
+          "label": "去灵度",
+          "href": "https://medianigray.github.io/lingdu/",
+          "i": "ONLINE"
+        },
+        {
+          "label": "看仓库",
+          "href": "https://github.com/MedianiGray/tiku-hub",
+          "i": "GITHUB",
+          "quiet": true
+        }
+      ]
+    }
+  ]
+}

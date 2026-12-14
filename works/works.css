@@ -1,0 +1,155 @@
+/* 载体 · works 共用样式
+   取 /map/ 的骨（serif + 暗底 + 细线 + 金色强调），因为载体与脉络地图同属"目录类"页面。
+   不做无根装饰：没有渐变光斑叠加、没有动画炫技，只保留必要的层级与留白。 */
+
+:root {
+  --bg: #0d1014;
+  --panel: #141821;
+  --line: #2a3140;
+  --line-soft: #20262f;
+  --ink: #e8eaed;
+  --sub: #9aa4b2;
+  --mute: #6f7887;
+  --gold: #c9a227;
+  --serif: "Songti SC", "Noto Serif SC", Georgia, "Times New Roman", serif;
+  --sans: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+
+body {
+  background:
+    radial-gradient(1100px 520px at 82% -14%, rgba(201, 168, 106, 0.08), transparent 62%),
+    var(--bg);
+  color: var(--ink);
+  font: 16px/1.75 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; }
+
+/* 中文没有西文的词间距，孤字换行比英文更刺眼；能避就避 */
+.lede, .group-note, .item-say, .note { text-wrap: pretty; }
+
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px 72px; }
+
+/* ---------- 顶栏 ---------- */
+header.top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 22px 0 18px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.brand { font-family: var(--serif); font-size: 19px; letter-spacing: 0.02em; text-decoration: none; }
+.brand b { color: var(--gold); font-weight: 400; }
+.top nav { margin-left: auto; display: flex; gap: 18px; font-size: 13.5px; color: var(--sub); }
+.top nav a { text-decoration: none; }
+.top nav a:hover { color: var(--gold); }
+
+/* ---------- 标题区 ---------- */
+.hero { padding: 46px 0 8px; }
+.eyebrow { font: 600 11px/1 var(--sans); letter-spacing: 0.32em; color: var(--gold); margin-bottom: 16px; }
+h1 { font-family: var(--serif); font-weight: 400; font-size: 38px; margin: 0 0 12px; letter-spacing: 0.04em; }
+h1.one { font-size: 34px; }
+.lede { color: var(--sub); font-size: 14.5px; margin: 0; max-width: 62ch; }
+
+/* ---------- 索引：分组 ---------- */
+.group { margin: 40px 0 0; border-top: 1px solid var(--line-soft); padding-top: 26px; }
+.group-head { margin-bottom: 18px; }
+.group-en { font: 600 9.5px/1 var(--sans); letter-spacing: 0.3em; color: var(--mute); display: block; margin-bottom: 9px; }
+.group-name { font-family: var(--serif); font-size: 24px; letter-spacing: 0.06em; margin: 0 0 6px; font-weight: 400; }
+.group-note { font-size: 12.5px; color: var(--sub); margin: 0; max-width: 64ch; }
+
+.items { display: grid; gap: 2px; }
+.item {
+  display: grid;
+  grid-template-columns: 46px 1fr auto;
+  gap: 14px;
+  align-items: baseline;
+  text-decoration: none;
+  padding: 15px 12px 16px;
+  border-top: 1px solid var(--line-soft);
+  transition: background 0.18s;
+}
+.item:hover { background: rgba(255, 255, 255, 0.022); }
+.no { font: 600 10px/1 var(--sans); letter-spacing: 0.16em; color: var(--mute); }
+.item-name { font-family: var(--serif); font-size: 18px; letter-spacing: 0.03em; display: block; margin-bottom: 3px; }
+.item:hover .item-name { color: var(--gold); }
+.item-say { font-size: 12.5px; color: var(--sub); margin: 0; line-height: 1.7; }
+.item-meta { text-align: right; font-size: 11px; color: var(--mute); letter-spacing: 0.06em; white-space: nowrap; }
+/* 金色只留给"现在真能在线打开"的；说明页/私有/旧门用哑色，免得把说成当成了做出来 */
+.state-live { color: var(--gold); }
+.state-code { color: var(--mute); }
+.state-old { color: var(--mute); font-style: italic; }
+
+/* ---------- 页脚 ---------- */
+footer { margin-top: 46px; padding-top: 18px; border-top: 1px solid var(--line-soft); color: var(--mute); font-size: 12.5px; display: flex; gap: 16px; flex-wrap: wrap; }
+footer a { text-decoration: none; }
+footer a:hover { color: var(--gold); }
+
+/* ---------- 子页 ---------- */
+.crumb { font-size: 12px; color: var(--mute); letter-spacing: 0.06em; margin-bottom: 22px; }
+.crumb a { text-decoration: none; border-bottom: 1px solid var(--line); }
+.crumb a:hover { color: var(--gold); border-color: var(--gold); }
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  margin: 30px 0 0;
+  border-top: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
+}
+.fact { padding: 18px 20px 20px; border-right: 1px solid var(--line-soft); }
+.fact:last-child { border-right: 0; }
+.fact-k { font: 600 10px/1 var(--sans); letter-spacing: 0.14em; color: var(--mute); display: block; margin-bottom: 10px; }
+.fact-v { font-size: 13.5px; color: var(--ink); line-height: 1.7; margin: 0; }
+
+.body-copy { margin: 32px 0 0; max-width: 66ch; }
+.body-copy p { font-size: 14px; color: var(--sub); margin: 0 0 16px; line-height: 1.9; }
+.body-copy p.first { font-family: var(--serif); font-size: 16px; color: var(--ink); line-height: 1.95; }
+
+.acts { display: flex; gap: 12px; flex-wrap: wrap; margin: 30px 0 0; }
+.act {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 9px;
+  text-decoration: none;
+  border: 1px solid rgba(201, 168, 106, 0.4);
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-family: var(--serif);
+  font-size: 15px;
+  color: #f0e6cc;
+  background: rgba(201, 168, 106, 0.08);
+}
+.act:hover { background: rgba(201, 168, 106, 0.16); }
+.act i { font-style: normal; font-size: 11px; color: var(--gold); letter-spacing: 0.08em; }
+.act.quiet { border-color: var(--line); color: var(--sub); background: transparent; }
+.act.quiet:hover { border-color: var(--sub); }
+.act.quiet i { color: var(--mute); }
+
+/* 说明性小注：用于"这条路还没走完"之类，不装成事实 */
+.note {
+  margin: 30px 0 0;
+  padding: 14px 18px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  font-size: 12.5px;
+  color: var(--sub);
+  line-height: 1.85;
+}
+.note b { color: var(--ink); font-weight: 600; }
+
+@media (max-width: 760px) {
+  h1 { font-size: 30px; }
+  .hero { padding: 34px 0 6px; }
+  .facts { grid-template-columns: 1fr; }
+  .fact { border-right: 0; border-bottom: 1px solid var(--line-soft); }
+  .fact:last-child { border-bottom: 0; }
+  .item { grid-template-columns: 34px 1fr; }
+  .item-meta { grid-column: 2; grid-row: 2; text-align: left; margin-top: 2px; white-space: normal; }
+}
