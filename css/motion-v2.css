@@ -1,0 +1,506 @@
+/* ============================================================
+   观照之境 · Motion System v2
+   统一设计令牌 + 跟手动态 UI 层（2026-12）
+
+   设计原则：
+   1. 一屏一个主角效果，动效跟手（scroll/pointer-linked），不定时播放
+   2. 单一权威层：用本文件覆盖历史 meta-style.css 的冲突规则，
+      不改动 Hexo/Butterfly 的 index.css，便于回滚与交接
+   3. 所有动效都可通过 data-motion="off" 或系统偏好关闭
+   4. 语义内容仍在 HTML 中，Canvas/动效不替代文字
+   ============================================================ */
+
+/* ---------- 1. 设计令牌 ---------- */
+:root {
+  --v2-accent: #689f89;
+  --v2-accent-deep: #4e7a68;
+  --v2-accent-soft: rgba(104, 159, 137, 0.12);
+  --v2-gold: #c9a227;
+  --v2-bg: #f4f6f4;
+  --v2-surface: rgba(255, 255, 255, 0.78);
+  --v2-surface-solid: #ffffff;
+  --v2-text: #24312c;
+  --v2-text-dim: #5c6d66;
+  --v2-text-muted: #84948d;
+  --v2-border: rgba(104, 159, 137, 0.18);
+  --v2-shadow: 0 10px 36px rgba(36, 49, 44, 0.07);
+  --v2-shadow-lg: 0 24px 64px rgba(36, 49, 44, 0.12);
+  --v2-radius: 18px;
+  --v2-radius-sm: 12px;
+  --v2-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --v2-dur: 0.55s;
+  --v2-space: 8px;
+  --v2-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --v2-font-serif: "Noto Serif SC", "Songti SC", "STSong", serif;
+  --v2-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+[data-theme="dark"] {
+  --v2-bg: #101614;
+  --v2-surface: rgba(25, 34, 31, 0.78);
+  --v2-surface-solid: #19221f;
+  --v2-text: #e8eeea;
+  --v2-text-dim: #a3b2aa;
+  --v2-text-muted: #77877f;
+  --v2-border: rgba(164, 206, 188, 0.14);
+  --v2-shadow: 0 10px 36px rgba(0, 0, 0, 0.28);
+  --v2-shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.42);
+  --v2-accent: #7ec0a6;
+  --v2-accent-deep: #a6dbc6;
+}
+
+/* ---------- 2. 基底与历史冲突收敛 ---------- */
+html.motion-v2 {
+  scroll-behavior: smooth;
+  color-scheme: light;
+}
+html.motion-v2[data-theme="dark"] { color-scheme: dark; }
+
+html.motion-v2 body {
+  background: var(--v2-bg) !important;
+  background-image:
+    radial-gradient(ellipse 70% 45% at 12% 0%, rgba(104, 159, 137, 0.14), transparent 65%),
+    radial-gradient(ellipse 55% 40% at 92% 18%, rgba(201, 162, 39, 0.08), transparent 60%) !important;
+  background-attachment: fixed !important;
+  color: var(--v2-text);
+  font-family: var(--v2-font-sans);
+}
+
+/* 修复：浅色模式 .post-title 使用 #e8eaf0 渐变白字导致几乎不可见 */
+html.motion-v2 .post-title,
+html.motion-v2 #article-container h1,
+html.motion-v2 #article-container h2,
+html.motion-v2 #article-container h3 {
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  -webkit-text-fill-color: var(--v2-text) !important;
+  animation: none !important;
+  color: var(--v2-text) !important;
+  font-family: var(--v2-font-serif);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+html.motion-v2[data-theme="dark"] .post-title {
+  background: linear-gradient(100deg, #e8eeea 15%, var(--v2-accent) 85%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+/* 修复：卡片文字层视差选择器原为 .post-info，与实际 DOM .recent-post-info 不符 */
+html.motion-v2 #recent-posts > .recent-post-item .recent-post-info {
+  transition: transform 0.3s var(--v2-ease);
+}
+
+/* 统一玻璃质感，去掉 5 层叠加阴影与随机标签颜色 */
+html.motion-v2 #aside-content .card-widget,
+html.motion-v2 #recent-posts > .recent-post-item,
+html.motion-v2 .mz-lead,
+html.motion-v2 .mz-next {
+  background: var(--v2-surface) !important;
+  border: 1px solid var(--v2-border) !important;
+  border-radius: var(--v2-radius) !important;
+  box-shadow: var(--v2-shadow) !important;
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  transition: transform var(--v2-dur) var(--v2-ease),
+              box-shadow var(--v2-dur) var(--v2-ease),
+              border-color var(--v2-dur) var(--v2-ease) !important;
+}
+html.motion-v2 #recent-posts > .recent-post-item:hover,
+html.motion-v2 #aside-content .card-widget:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: var(--v2-shadow-lg) !important;
+  border-color: rgba(104, 159, 137, 0.38) !important;
+}
+
+html.motion-v2 .card-tag-cloud a,
+html.motion-v2 .tag-cloud-list a {
+  color: var(--v2-accent-deep) !important;
+  background: var(--v2-accent-soft) !important;
+  border: 1px solid var(--v2-border);
+  border-radius: 99px;
+  padding: 3px 11px;
+  font-size: 1.05em !important;
+  font-weight: 500;
+  transition: transform 0.25s var(--v2-ease), background 0.25s;
+}
+html.motion-v2 .card-tag-cloud a:hover,
+html.motion-v2 .tag-cloud-list a:hover {
+  background: rgba(104, 159, 137, 0.24) !important;
+  transform: translateY(-2px);
+}
+
+/* ---------- 3. Hero：滚动缩框 + 逐行升起 + 颗粒肌理 ---------- */
+html.motion-v2 #page-header.full_page {
+  position: relative;
+  min-height: 74vh;
+  background-attachment: scroll !important;
+  background-size: cover !important;
+  background-position: center !important;
+  overflow: hidden;
+  /* 滚动缩框：由 JS 写入 --v2-hero (0..1)，纯 CSS 渐进增强 */
+  clip-path: inset(
+    calc(var(--v2-hero, 0) * 7%) round calc(18px + var(--v2-hero, 0) * 6px)
+  );
+  transform: scale(calc(1 - var(--v2-hero, 0) * 0.025));
+  transform-origin: top center;
+}
+
+/* 电影感遮罩：保证任意背景图下文字对比度 */
+html.motion-v2 #page-header.full_page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(10, 18, 15, 0.42) 0%, rgba(10, 18, 15, 0.68) 100%),
+    radial-gradient(circle at 50% 35%, rgba(104, 159, 137, 0.22), transparent 62%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 细腻噪点肌理，对抗模板感 */
+html.motion-v2 #page-header.full_page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.16;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+html.motion-v2 #page-header #site-info {
+  position: relative;
+  z-index: 2;
+  transform: translateY(calc(var(--v2-hero, 0) * -26px));
+  opacity: calc(1 - var(--v2-hero, 0) * 0.75);
+}
+
+/* 逐行升起：每个 .v2-line 从行缝里升起，错峰 0.12s */
+html.motion-v2 #site-title .v2-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+html.motion-v2 #site-title .v2-line > span {
+  display: inline-block;
+}
+/* 仅在引擎就绪后启用入场动画：JS 未加载时标题仍静态可见 */
+html.motion-v2.v2-ready #site-title .v2-line > span {
+  transform: translateY(115%);
+  opacity: 0;
+  animation: v2-line-up 0.9s var(--v2-ease) forwards;
+  animation-delay: calc(var(--v2-i, 0) * 0.12s + 0.15s);
+}
+/* 第二行作为定位副题，字号收敛，形成主次层级 */
+html.motion-v2 #site-title .v2-line:nth-child(2) > span {
+  font-size: 0.38em;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  color: rgba(247, 250, 248, 0.88);
+  margin-top: 10px;
+}
+@keyframes v2-line-up {
+  to { transform: translateY(0); opacity: 1; }
+}
+
+html.motion-v2 #site-title {
+  font-family: var(--v2-font-serif);
+  font-weight: 800;
+  font-size: clamp(2.1rem, 5.2vw, 3.9rem);
+  line-height: 1.16;
+  letter-spacing: 0.02em;
+  color: #f7faf8;
+  text-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+html.motion-v2 #site-subtitle {
+  font-size: clamp(0.95rem, 1.6vw, 1.15rem);
+  letter-spacing: 0.16em;
+  color: rgba(247, 250, 248, 0.9);
+  min-height: 1.8em;
+  margin-top: 14px;
+}
+html.motion-v2 #site_social_icons .social-icon {
+  color: #f7faf8 !important;
+  border: 1px solid rgba(247, 250, 248, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  transition: transform 0.3s var(--v2-ease), background 0.3s;
+}
+html.motion-v2 #site_social_icons .social-icon:hover {
+  transform: translateY(-3px);
+  background: rgba(104, 159, 137, 0.35);
+}
+html.motion-v2 #site_social_icons .social-icon i { color: inherit !important; }
+
+/* ---------- 4. 顶部导航与滚动进度 ---------- */
+html.motion-v2 #nav {
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  background: rgba(14, 22, 19, 0.62) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+html.motion-v2 #nav .site-name,
+html.motion-v2 #nav .site-page {
+  color: #f2f7f4 !important;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+html.motion-v2 #nav .site-page:hover { color: #a6dbc6 !important; }
+html.motion-v2 #nav .active .site-page { color: #a6dbc6 !important; }
+
+#v2-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 100%;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--v2-scroll, 0));
+  background: linear-gradient(90deg, var(--v2-accent), var(--v2-gold));
+  z-index: 2000;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* ---------- 5. 三条路 Bento 路径卡 ---------- */
+html.motion-v2 .mz-lead {
+  padding: 28px 30px;
+  margin-bottom: 28px;
+}
+html.motion-v2 .mz-lead-line {
+  font-family: var(--v2-font-serif);
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  opacity: 1;
+  color: var(--v2-text);
+  margin-bottom: 12px;
+}
+html.motion-v2 .mz-lead-road {
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  color: var(--v2-text-dim);
+}
+html.motion-v2 .mz-lead-ways {
+  gap: 14px;
+}
+html.motion-v2 .mz-way {
+  position: relative;
+  padding: 18px 18px 18px 20px;
+  border: 1px solid var(--v2-border);
+  border-left: 3px solid var(--v2-gold);
+  border-radius: 14px;
+  background: rgba(104, 159, 137, 0.045);
+  overflow: hidden;
+  transform: perspective(700px) rotateX(calc(var(--v2-ty, 0) * 4deg)) rotateY(calc(var(--v2-tx, 0) * 4deg)) translateY(calc(var(--v2-hover, 0) * -4px));
+  transition: transform 0.3s var(--v2-ease), border-color 0.3s, background 0.3s;
+  will-change: transform;
+}
+html.motion-v2 .mz-way::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(220px circle at calc(var(--v2-px, 50%) ) calc(var(--v2-py, 50%)), rgba(104, 159, 137, 0.16), transparent 65%);
+  opacity: var(--v2-hover, 0);
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+html.motion-v2 .mz-way:hover {
+  border-color: var(--v2-accent);
+  background: rgba(104, 159, 137, 0.09);
+}
+html.motion-v2 .mz-way i {
+  font-size: 10px;
+  color: var(--v2-gold);
+  opacity: 0.9;
+}
+html.motion-v2 .mz-way a {
+  font-family: var(--v2-font-serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--v2-text);
+}
+html.motion-v2 .mz-way em {
+  color: var(--v2-accent-deep);
+  opacity: 0.95;
+}
+html.motion-v2 .mz-way span {
+  color: var(--v2-text-dim);
+  opacity: 0.95;
+}
+
+/* ---------- 6. 首页文章卡片：摘要受控 vs 全文堆叠 ---------- */
+html.motion-v2 #recent-posts > .recent-post-item {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  align-items: stretch;
+  min-height: 250px;
+  overflow: hidden;
+  perspective: 900px;
+}
+html.motion-v2 #recent-posts > .recent-post-item .post_cover {
+  height: 100% !important;
+  min-height: 250px;
+  border-radius: 0;
+}
+html.motion-v2 #recent-posts > .recent-post-item .post_cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s var(--v2-ease);
+}
+html.motion-v2 #recent-posts > .recent-post-item:hover .post_cover img {
+  transform: scale(1.06);
+}
+html.motion-v2 #recent-posts > .recent-post-item .recent-post-info {
+  padding: 26px 30px !important;
+  display: flex;
+  flex-direction: column;
+}
+html.motion-v2 #recent-posts > .recent-post-item .article-title {
+  font-size: 1.35rem !important;
+  line-height: 1.4;
+  margin-bottom: 12px !important;
+}
+html.motion-v2 #recent-posts > .recent-post-item .article-meta-wrap {
+  font-size: 12px;
+  color: var(--v2-text-muted);
+  margin-bottom: 14px;
+}
+html.motion-v2 #recent-posts > .recent-post-item .content {
+  position: relative;
+  max-height: 5.4em;
+  overflow: hidden;
+  color: var(--v2-text-dim);
+  font-size: 14px;
+  line-height: 1.85;
+  text-indent: 0 !important;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+}
+html.motion-v2 #recent-posts > .recent-post-item:hover .content {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+html.motion-v2 #recent-posts > .recent-post-item .v2-read-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--v2-accent-deep);
+  text-decoration: none;
+}
+html.motion-v2 #recent-posts > .recent-post-item .v2-read-more::after {
+  content: "→";
+  transition: transform 0.3s var(--v2-ease);
+}
+html.motion-v2 #recent-posts > .recent-post-item .v2-read-more:hover::after {
+  transform: translateX(5px);
+}
+
+/* ---------- 7. 跟手光晕 + 交错揭示 ---------- */
+#v2-cursor-glow {
+  position: fixed;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(104, 159, 137, 0.1), rgba(201, 162, 39, 0.04) 45%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+  transform: translate3d(-50%, -50%, 0);
+  opacity: 0;
+  transition: opacity 0.4s;
+  will-change: transform;
+}
+/* 渐进增强：JS 未就绪时不隐藏任何内容 */
+html.motion-v2.v2-ready [data-v2-reveal] {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.75s var(--v2-ease), transform 0.75s var(--v2-ease);
+  transition-delay: calc(var(--v2-delay, 0) * 80ms);
+}
+html.motion-v2.v2-ready [data-v2-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ---------- 8. 动效开关与无障碍底线 ---------- */
+html.motion-v2[data-motion="off"] *,
+html.motion-v2[data-motion="off"] *::before,
+html.motion-v2[data-motion="off"] *::after {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+}
+html.motion-v2[data-motion="off"] #site-title .v2-line > span,
+html.motion-v2[data-motion="off"] [data-v2-reveal],
+html.motion-v2.v2-ready[data-motion="off"] [data-v2-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+html.motion-v2[data-motion="off"] #page-header.full_page {
+  clip-path: none;
+  transform: none;
+}
+#v2-motion-toggle {
+  position: fixed;
+  right: 20px;
+  bottom: 92px;
+  z-index: 1500;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--v2-border);
+  background: var(--v2-surface-solid);
+  color: var(--v2-accent-deep);
+  box-shadow: var(--v2-shadow);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  transition: transform 0.25s var(--v2-ease);
+}
+#v2-motion-toggle:hover { transform: translateY(-2px); }
+
+@media (prefers-reduced-motion: reduce) {
+  html.motion-v2 {
+    scroll-behavior: auto;
+    --v2-hero: 0 !important;
+  }
+  html.motion-v2 #site-title .v2-line > span,
+  html.motion-v2 [data-v2-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  html.motion-v2 #page-header.full_page { clip-path: none; transform: none; }
+  #v2-cursor-glow { display: none; }
+}
+
+@media (max-width: 900px) {
+  html.motion-v2 #recent-posts > .recent-post-item {
+    grid-template-columns: 1fr;
+  }
+  html.motion-v2 #recent-posts > .recent-post-item .post_cover {
+    height: 200px !important;
+    min-height: 200px;
+  }
+  html.motion-v2 #recent-posts > .recent-post-item .recent-post-info {
+    padding: 20px 22px !important;
+  }
+  html.motion-v2 .mz-lead { padding: 20px; }
+  #v2-cursor-glow { display: none; }
+}
