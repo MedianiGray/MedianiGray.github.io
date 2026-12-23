@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-labelledby="t d">
+  <title id="t">观照之境 · MedianiGray 的思想站点</title>
+  <desc id="d">技术是载体，哲学是内核，人是终极。以衡、观照、宇宙观想为三条路。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1512"/>
+      <stop offset="0.55" stop-color="#131e1a"/>
+      <stop offset="1" stop-color="#0b110f"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="0.78" cy="0.42" r="0.55">
+      <stop offset="0" stop-color="#689f89" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#689f89" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.18" cy="0.85" r="0.5">
+      <stop offset="0" stop-color="#c9a227" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#c9a227" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#689f89" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#7ec0a6" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#c9a227" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#8fc9b3" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+    <filter id="noise">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.055"/></feComponentTransfer>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#glow1)"/>
+  <rect width="1280" height="640" fill="url(#glow2)"/>
+  <rect width="1280" height="640" fill="url(#grid)"/>
+  <rect width="1280" height="640" filter="url(#noise)"/>
+
+  <!-- 右侧：三条路轨道 -->
+  <g transform="translate(950 310)" fill="none">
+    <circle r="228" stroke="#7ec0a6" stroke-opacity="0.14" stroke-width="1"/>
+    <circle r="176" stroke="#7ec0a6" stroke-opacity="0.22" stroke-width="1"/>
+    <circle r="122" stroke="#c9a227" stroke-opacity="0.28" stroke-width="1"/>
+    <circle r="64" stroke="#7ec0a6" stroke-opacity="0.35" stroke-width="1.5"/>
+    <circle r="12" fill="#7ec0a6" fill-opacity="0.9"/>
+    <ellipse rx="228" ry="86" transform="rotate(-24)" stroke="#7ec0a6" stroke-opacity="0.2"/>
+    <ellipse rx="176" ry="64" transform="rotate(32)" stroke="#c9a227" stroke-opacity="0.16"/>
+    <circle cx="176" cy="0" r="6" fill="#c9a227"/>
+    <circle cx="-86" cy="-148" r="5" fill="#7ec0a6"/>
+    <circle cx="62" cy="150" r="5" fill="#a6dbc6"/>
+  </g>
+
+  <!-- 左侧：标识与标题 -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <text x="86" y="106" fill="#7ec0a6" font-size="15" letter-spacing="5" opacity="0.9">MEDIANIGRAY · GITHUB.IO</text>
+    <rect x="86" y="128" width="56" height="2" fill="#c9a227"/>
+
+    <text x="86" y="268" fill="#f3f8f5" font-family="'Noto Serif SC', 'Songti SC', 'SimSun', serif" font-size="96" font-weight="700" letter-spacing="10">观照之境</text>
+    <text x="88" y="330" fill="#c7d8d0" font-size="25" letter-spacing="3">技术是载体，哲学是内核，人是终极。</text>
+
+    <rect x="86" y="386" width="640" height="1" fill="url(#line)"/>
+
+    <text x="86" y="438" fill="#c9a227" font-size="15" letter-spacing="2">01 衡</text>
+    <text x="162" y="438" fill="#9db3a9" font-size="15">怎么站</text>
+    <text x="288" y="438" fill="#c9a227" font-size="15" letter-spacing="2">02 观照</text>
+    <text x="386" y="438" fill="#9db3a9" font-size="15">怎么看</text>
+    <text x="512" y="438" fill="#c9a227" font-size="15" letter-spacing="2">03 宇宙观想</text>
+    <text x="642" y="438" fill="#9db3a9" font-size="15">站在哪里看</text>
+
+    <text x="86" y="548" fill="#698077" font-size="14" letter-spacing="1.5">向内观照的思考，也留技术折腾的痕迹</text>
+  </g>
+</svg>
