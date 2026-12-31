@@ -46,6 +46,18 @@ DATA = ROOT / "scripts" / "works.json"
 META = ROOT / "scripts" / "repo_meta.json"
 GH_BIN = os.environ.get("GH_BIN") or r"I:\ProgramFiles\GitHub CLI\gh.exe"
 
+def write(path, text):
+    """写盘统一 CRLF。
+
+    为什要显式指定：Path.write_text 的换行跟着平台走——Windows 上写出 CRLF、
+    Linux 上写出 LF。同一个生成器在两个平台各跑一次，十三页全变成「整文件删了
+    再加一遍」，git 里看不出改了什么，review 也就没法做。这里钉死 \r\n，
+    与仓库已有文件一致，跑在哪个平台结果都一样。
+    """
+    with open(path, "w", encoding="utf-8", newline="\r\n") as f:
+        f.write(text)
+
+
 # 允许出现的目标只有两类：自己的站、自己的 GitHub。多一个域名进来就该有人问一句。
 ALLOWED_HOSTS = (
     "https://medianigray.github.io/",
@@ -554,7 +566,7 @@ def update_sitemap(data: dict) -> str:
 """ for loc, pr, cf in entries
     )
     text = text.replace("</urlset>", block + "</urlset>")
-    path.write_text(text, encoding="utf-8")
+    write(path, text)
     return f"sitemap: 追加 {len(entries)} 条"
 
 
@@ -569,7 +581,7 @@ def update_llms(data: dict) -> str:
     text = text.replace(
         anchor, anchor + "- [载体 · 十三个做出来的东西](https://medianigray.github.io/works/)\n"
     )
-    path.write_text(text, encoding="utf-8")
+    write(path, text)
     return "llms.txt: 已加入载体入口"
 
 
@@ -587,7 +599,7 @@ def update_nav() -> str:
     if not n:
         return "首页导航: 未找到锚点，跳过"
     text = text.replace(old, new)
-    path.write_text(text, encoding="utf-8")
+    write(path, text)
     return f"首页导航: 替换 {n} 处"
 
 
@@ -603,7 +615,7 @@ def update_map_footer() -> str:
     if old not in text:
         return "地图页脚: 未找到锚点，跳过"
     text = text.replace(old, old + '    <a href="/works/">载体</a>\n', 1)
-    path.write_text(text, encoding="utf-8")
+    write(path, text)
     return "地图页脚: 已加入载体"
 
 
@@ -708,21 +720,21 @@ def main() -> int:
 
     out = ROOT / "works"
     out.mkdir(exist_ok=True)
-    (out / "index.html").write_text(render_index(data), encoding="utf-8")
+    write(out / "index.html", render_index(data))
     print("写入 works/index.html")
 
     live = [it for it in items if not it.get("alias_of")]
     for i, it in enumerate(live):
         d = out / it["slug"]
         d.mkdir(exist_ok=True)
-        (d / "index.html").write_text(render_item(it, data, i), encoding="utf-8")
+        write(d / "index.html", render_item(it, data, i))
         print(f"写入 works/{it['slug']}/index.html")
     for it in items:
         if not it.get("alias_of"):
             continue
         d = out / it["slug"]
         d.mkdir(exist_ok=True)
-        (d / "index.html").write_text(render_alias(it, data), encoding="utf-8")
+        write(d / "index.html", render_alias(it, data))
         print(f"写入 works/{it['slug']}/index.html（旧地址 → {it['alias_of']}）")
 
     print(update_sitemap(data))
